@@ -1308,7 +1308,7 @@ hs11: {
       showToast("Vui lòng chọn tệp hình ảnh (PNG, JPG, WebP...)");
       return;
     }
-    compressUploadImage(file, 1000, "image/jpeg", 0.75, (dataUrl) => {
+    compressUploadImage(file, 960, "image/webp", 0.74, (dataUrl) => {
       img.src = dataUrl;
       card.classList.add("has-custom-img");
       if (assetKey.startsWith("custom_fig_")) {
@@ -2513,7 +2513,7 @@ hs11: {
     let processed = 0;
     const total = files.length;
     files.forEach((file, idx) => {
-      compressUploadImage(file, 1000, "image/jpeg", 0.75, (dataUrl) => {
+      compressUploadImage(file, 960, "image/webp", 0.74, (dataUrl) => {
         const id = "custom_fig_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6);
         const capVi = total > 1 ? (baseVi + " (" + (idx + 1) + ")") : baseVi;
         const capEn = total > 1 ? (baseEn + " (" + (idx + 1) + ")") : baseEn;

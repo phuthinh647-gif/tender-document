@@ -8145,18 +8145,78 @@ CREATE POLICY "Admin Write" ON tender_projects FOR ALL TO authenticated USING (t
       if (window.lucide) window.lucide.createIcons();
     }
 
-    // Lấy 1 dự án (đầy đủ dữ liệu)
-    async function fetchCloudProject(slug) {
+    // Cache IndexedDB theo updated_at để giảm 95-99% Supabase PostgREST Egress
+    const CBC_CLOUD_CACHE_DB = 'CBC_CloudRowCache_v1';
+    const CBC_CLOUD_CACHE_STORE = 'rows';
+    function openCbcCloudCacheDb() {
+      return new Promise((resolve, reject) => {
+        if (typeof indexedDB === 'undefined') return reject(new Error('No IDB'));
+        const req = indexedDB.open(CBC_CLOUD_CACHE_DB, 1);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains(CBC_CLOUD_CACHE_STORE)) {
+            db.createObjectStore(CBC_CLOUD_CACHE_STORE, { keyPath: 'slug' });
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+    async function getCachedCloudRow(slug) {
+      try {
+        const db = await openCbcCloudCacheDb();
+        return await new Promise((resolve) => {
+          const tx = db.transaction(CBC_CLOUD_CACHE_STORE, 'readonly');
+          const req = tx.objectStore(CBC_CLOUD_CACHE_STORE).get(slug);
+          req.onsuccess = () => resolve(req.result || null);
+          req.onerror = () => resolve(null);
+        });
+      } catch (e) { return null; }
+    }
+    async function putCachedCloudRow(slug, updated_at, data) {
+      try {
+        if (!slug || !data) return;
+        const db = await openCbcCloudCacheDb();
+        await new Promise((resolve) => {
+          const tx = db.transaction(CBC_CLOUD_CACHE_STORE, 'readwrite');
+          tx.objectStore(CBC_CLOUD_CACHE_STORE).put({ slug, updated_at: updated_at || '', data, cachedAt: Date.now() });
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => resolve();
+        });
+      } catch (e) {}
+    }
+
+    // Lấy 1 dự án (kiểm tra updated_at ~150 bytes trước, chỉ tải cột data khi có thay đổi mới)
+    async function fetchCloudProject(slug, forceFull = false) {
       const cfg = getActiveCloudConfig();
       if (!cfg.supabaseUrl || !cfg.supabaseAnonKey) return { status: 'nocloud' };
       try {
+        if (!forceFull) {
+          const metaRes = await fetch(
+            `${cfg.supabaseUrl}/rest/v1/tender_projects?slug=eq.${encodeURIComponent(slug)}&select=updated_at`,
+            { cache: 'no-store', headers: { ...cloudAuthHeaders(cfg), 'Cache-Control': 'no-cache' } }
+          );
+          if (!metaRes.ok) return { status: 'error' };
+          const metaRows = await metaRes.json();
+          if (!Array.isArray(metaRows) || metaRows.length === 0) return { status: 'notfound' };
+          const remoteTs = metaRows[0].updated_at || '';
+          if (remoteTs) {
+            const cached = await getCachedCloudRow(slug);
+            if (cached && cached.updated_at === remoteTs && cached.data) {
+              return { status: 'ok', data: cached.data, fromCache: true };
+            }
+          }
+        }
         const res = await fetch(
-          `${cfg.supabaseUrl}/rest/v1/tender_projects?slug=eq.${encodeURIComponent(slug)}&select=data`,
+          `${cfg.supabaseUrl}/rest/v1/tender_projects?slug=eq.${encodeURIComponent(slug)}&select=data,updated_at`,
           { cache: 'no-store', headers: { ...cloudAuthHeaders(cfg), 'Cache-Control': 'no-cache' } }
         );
         if (!res.ok) return { status: 'error' };
         const rows = await res.json();
-        if (Array.isArray(rows) && rows.length > 0 && rows[0].data) return { status: 'ok', data: rows[0].data };
+        if (Array.isArray(rows) && rows.length > 0 && rows[0].data) {
+          putCachedCloudRow(slug, rows[0].updated_at || '', rows[0].data);
+          return { status: 'ok', data: rows[0].data };
+        }
         return { status: 'notfound' };
       } catch (e) {
         console.warn('Supabase load skipped:', e);
@@ -8190,7 +8250,7 @@ CREATE POLICY "Admin Write" ON tender_projects FOR ALL TO authenticated USING (t
       const r = await fetchCloudProject(target);
       if (r.status === 'ok') {
         await hydrateUnifiedPayload(r.data, target);
-        await loadCttFromCloud(target);
+        window._cttCloudLoadedSlug = null;
         loadedSlug = target;
         projectStatus = 'ok';
         return true;
@@ -8271,12 +8331,14 @@ CREATE POLICY "Admin Write" ON tender_projects FOR ALL TO authenticated USING (t
       }
       if (!snap) return { ok: true, skipped: true };
       try {
+        const cttTs = new Date().toISOString();
         const res = await fetch(`${cfg.supabaseUrl}/rest/v1/tender_projects?on_conflict=slug`, {
           method: 'POST',
           headers: { ...cloudAuthHeaders(cfg, adminAccessToken), 'Content-Type': 'application/json', Prefer: 'resolution=merge-duplicates' },
-          body: JSON.stringify({ slug: '_ctt_' + target, data: snap, updated_at: new Date().toISOString() })
+          body: JSON.stringify({ slug: '_ctt_' + target, data: snap, updated_at: cttTs })
         });
         if (res.ok) {
+          putCachedCloudRow('_ctt_' + target, cttTs, snap);
           if (typeof state !== 'undefined' && state) {
             state.cttDossierData = snap;
             if (typeof saveStateLocal === 'function') saveStateLocal();
@@ -8342,12 +8404,15 @@ CREATE POLICY "Admin Write" ON tender_projects FOR ALL TO authenticated USING (t
       if (!(await axConfirm(msg, 'Lưu & Xuất bản lên Cloud'))) return;
       // 2) Ghi lên Cloud
       try {
+        const savePayload = serializeUnifiedPayload();
+        const saveTs = new Date().toISOString();
         const res = await fetch(`${cfg.supabaseUrl}/rest/v1/tender_projects?on_conflict=slug`, {
           method: 'POST',
           headers: { ...cloudAuthHeaders(cfg, adminAccessToken), 'Content-Type': 'application/json', Prefer: 'resolution=merge-duplicates' },
-          body: JSON.stringify({ slug, data: serializeUnifiedPayload(), updated_at: new Date().toISOString() })
+          body: JSON.stringify({ slug, data: savePayload, updated_at: saveTs })
         });
         if (res.ok) {
+          putCachedCloudRow(slug, saveTs, savePayload);
           loadedSlug = slug;
           projectStatus = 'ok';
           explicitSlug = true;
@@ -8406,7 +8471,7 @@ CREATE POLICY "Admin Write" ON tender_projects FOR ALL TO authenticated USING (t
         if (r.status === 'ok') {
           const viewerLang = appState.lang;
           await hydrateUnifiedPayload(r.data, slug, true);
-          await loadCttFromCloud(slug);
+          window._cttCloudLoadedSlug = null;
           if (!isAdmin && viewerLang) appState.lang = viewerLang; // giữ ngôn ngữ khách đang chọn
           currentSlug = slug; loadedSlug = slug; explicitSlug = true; projectStatus = 'ok';
           setUrlSlug(slug);
@@ -20789,7 +20854,7 @@ Trả về JSON array: [{"id":"ID vị trí","jdDuties":"Nhiệm vụ trích xu�
         st.ready = true;
         pushStateToDossierFrame(mod);
       }, { once: true });
-      frame.src = 'dossiers/viewer.html?id=' + encodeURIComponent(st.dossierId) + '&embedded=1&v=9';
+      frame.src = 'dossiers/viewer.html?id=' + encodeURIComponent(st.dossierId) + '&embedded=1&v=10';
     }
 
     function selectEmbeddedDossier(mod, groupId, dossierId) {
@@ -20803,6 +20868,13 @@ Trả về JSON array: [{"id":"ID vị trí","jdDuties":"Nhiệm vụ trích xu�
         ensureEmbeddedDossierMounted(mod);
       } else {
         pushStateToDossierFrame(mod);
+      }
+      if (mod === 'narrative' && dossierId === 'ctt' && typeof loadCttFromCloud === 'function') {
+        const targetSlug = (typeof currentSlug !== 'undefined' && currentSlug) ? currentSlug : '';
+        if (targetSlug && window._cttCloudLoadedSlug !== targetSlug) {
+          window._cttCloudLoadedSlug = targetSlug;
+          loadCttFromCloud(targetSlug);
+        }
       }
       // Close mobile sidebar if open
       const sb = document.getElementById(mod + '-left-sidebar');
