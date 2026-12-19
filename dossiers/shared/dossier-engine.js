@@ -685,7 +685,7 @@ hs11: {
     if (loader) loader.classList.add("show");
 
     try {
-      const resp = await fetch("items/" + dId + ".html");
+      const resp = await fetch("items/" + dId + ".html?v=5");
       if (!resp.ok) throw new Error("HTTP " + resp.status);
       const html = await resp.text();
       if (seq !== _loadSeq) return; // superseded by newer click
@@ -1292,14 +1292,34 @@ hs11: {
     });
   }
 
+  function getCardFigureMeta(card) {
+    if (!card) return null;
+    const img = card.querySelector("img[data-asset]") || card.querySelector("img");
+    if (!img) return null;
+    let assetKey = img.dataset.asset || "";
+    if (!assetKey) {
+      const srcAttr = img.getAttribute("src") || "";
+      const m = srcAttr.match(/([^/?#]+)\.[a-z0-9]+(?:[?#].*)?$/i);
+      if (m) {
+        assetKey = m[1];
+        img.dataset.asset = assetKey;
+      }
+    }
+    if (!assetKey) return null;
+    if (!img.dataset.origSrc) {
+      img.dataset.origSrc = img.getAttribute("src") || SHARED_ASSETS[assetKey] || ("assets/" + assetKey + ".webp");
+    }
+    return { img, assetKey };
+  }
+
   function initFigureUploadControls() {
     loadCustomFigImgs();
     document.querySelectorAll("#ctt-docBody .diagram-card").forEach((card) => {
       if (card._cttUploadWired) return;
       card._cttUploadWired = true;
-      const img = card.querySelector("img[data-asset]");
-      if (!img) return;
-      const assetKey = img.dataset.asset;
+      const meta = getCardFigureMeta(card);
+      if (!meta) return;
+      const { img, assetKey } = meta;
       if (customFigImgs[assetKey]) {
         img.src = customFigImgs[assetKey];
         card.classList.add("has-custom-img");
@@ -1455,8 +1475,9 @@ hs11: {
 
     // 2. Sync deleted state on all cards
     docBody.querySelectorAll(".diagram-card").forEach(card => {
-      const img = card.querySelector("img[data-asset]");
-      const key = img ? img.dataset.asset : "";
+      const meta = getCardFigureMeta(card);
+      const img = meta ? meta.img : null;
+      const key = meta ? meta.assetKey : "";
       const isDel = key && deletedFigKeys.has(key);
       card.classList.toggle("is-deleted", !!isDel);
       card.classList.remove("fig-solo", "fig-span-full");
@@ -1561,9 +1582,10 @@ hs11: {
 
     let count = 0;
     docBody.querySelectorAll(".diagram-card").forEach(card => {
-      const img = card.querySelector("img[data-asset]");
-      if (!img) return;
-      const key = img.dataset.asset;
+      const meta = getCardFigureMeta(card);
+      if (!meta) return;
+      const img = meta.img;
+      const key = meta.assetKey;
       if (!deletedFigKeys.has(key)) return;
       count++;
       const capVi = card.querySelector("figcaption .lang-vi");
@@ -2167,7 +2189,8 @@ hs11: {
 
     // 3. Figure captions inside .diagram-card
     docBody.querySelectorAll(".diagram-card").forEach((card, idx) => {
-      const img = card.querySelector("img[data-asset]");
+      const meta = getCardFigureMeta(card);
+      const img = meta ? meta.img : null;
       const figcap = card.querySelector("figcaption");
       if (!figcap) return;
       const capViDiv = figcap.querySelector(".lang-vi");
