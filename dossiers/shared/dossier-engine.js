@@ -468,33 +468,36 @@ hs11: {
     updateKPIs(dId);
   }
 
-  // Bind filter pills, date/inspector inputs, export & reset buttons for both dossiers
-  Object.keys(DOSSIERS).forEach(dId => {
-    if (!DOSSIERS[dId].hasMatrix) return;
-    initLogState(dId);
+  // Bind filter pills, date/inspector inputs, export & reset buttons lazily when a matrix dossier is loaded
+  function bindMatrixControls(dId) {
+    if (!DOSSIERS[dId] || !DOSSIERS[dId].hasMatrix) return;
+    if (!logStates[dId]) initLogState(dId);
     const inpDate = document.getElementById(dId + "-inpDate");
     const inpInspector = document.getElementById(dId + "-inpInspector");
-    inpDate.value = logStates[dId].date || "";
-    inpInspector.value = logStates[dId].inspector || "";
-
-    inpDate.addEventListener("change", () => { logStates[dId].date = inpDate.value; saveLogState(dId); });
-    inpInspector.addEventListener("input", () => { logStates[dId].inspector = inpInspector.value; saveLogState(dId); });
+    if (inpDate) {
+      inpDate.value = logStates[dId].date || "";
+      inpDate.onchange = () => { logStates[dId].date = inpDate.value; saveLogState(dId); };
+    }
+    if (inpInspector) {
+      inpInspector.value = logStates[dId].inspector || "";
+      inpInspector.oninput = () => { logStates[dId].inspector = inpInspector.value; saveLogState(dId); };
+    }
 
     const fGroup = document.querySelector(`.filter-pills[data-filter-group="${dId}"]`);
     if (fGroup) {
       fGroup.querySelectorAll(".pill-btn").forEach(btn => {
-        btn.addEventListener("click", () => {
+        btn.onclick = () => {
           fGroup.querySelectorAll(".pill-btn").forEach(b => b.classList.remove("active"));
           btn.classList.add("active");
           filterState[dId] = btn.dataset.filter;
           renderMatrix(dId);
-        });
+        };
       });
     }
 
     const btnExp = document.querySelector(`[data-export-json="${dId}"]`);
     if (btnExp) {
-      btnExp.addEventListener("click", () => {
+      btnExp.onclick = () => {
         const payload = {
           dossier: DOSSIERS[dId].code,
           dossierTitle: DOSSIERS[dId].shortTitle,
@@ -522,20 +525,23 @@ hs11: {
         a.click();
         URL.revokeObjectURL(url);
         showToast("Đã xuất nhật ký kiểm tra " + DOSSIERS[dId].code + " (JSON)");
-      });
+      };
     }
 
     const btnReset = document.querySelector(`[data-reset-log="${dId}"]`);
     if (btnReset) {
-      btnReset.addEventListener("click", () => {
+      btnReset.onclick = () => {
         logStates[dId] = { date: new Date().toISOString().slice(0, 10), inspector: "", items: {} };
-        inpDate.value = logStates[dId].date;
-        inpInspector.value = "";
+        if (inpDate) inpDate.value = logStates[dId].date;
+        if (inpInspector) inpInspector.value = "";
         saveLogState(dId);
         renderMatrix(dId);
         showToast("Đã đặt lại nhật ký " + DOSSIERS[dId].code);
-      });
+      };
     }
+  }
+  Object.keys(DOSSIERS).forEach(dId => {
+    if (DOSSIERS[dId].hasMatrix) initLogState(dId);
   });
 
   // ---- Multi-Dossier Switching ----
@@ -585,7 +591,7 @@ hs11: {
       dz._cbcWired = true;
       dz.addEventListener("click", () => {
         if (document.body.classList.contains("cbc-viewer-only")) return;
-        const inp = document.getElementById("logoFileInput");
+        const inp = document.getElementById("clientLogoInput");
         if (inp) inp.click();
       });
     });
@@ -595,7 +601,7 @@ hs11: {
       btn.addEventListener("click", (ev) => {
         ev.stopPropagation();
         if (document.body.classList.contains("cbc-viewer-only")) return;
-        const inp = document.getElementById("coverImgFileInput");
+        const inp = document.getElementById("coverImgInput");
         if (inp) inp.click();
       });
     });
@@ -627,25 +633,7 @@ hs11: {
     });
     // Initialize matrix for HS-01 / HS-02 if present
     if (DOSSIERS[dId] && DOSSIERS[dId].hasMatrix) {
-      if (!logStates[dId]) initLogState(dId);
-      const dtEl = document.getElementById(DOSSIERS[dId].dateInputId);
-      const insEl = document.getElementById(DOSSIERS[dId].inspectorInputId);
-      if (dtEl) {
-        dtEl.value = logStates[dId].date || "";
-        dtEl.onchange = () => { logStates[dId].date = dtEl.value; saveLogState(dId); };
-      }
-      if (insEl) {
-        insEl.value = logStates[dId].inspector || "";
-        insEl.oninput = () => { logStates[dId].inspector = insEl.value; saveLogState(dId); };
-      }
-      document.querySelectorAll(`#dossierStage [data-filter-dossier="${dId}"]`).forEach(btn => {
-        btn.addEventListener("click", () => {
-          document.querySelectorAll(`#dossierStage [data-filter-dossier="${dId}"]`).forEach(b => b.classList.remove("active"));
-          btn.classList.add("active");
-          filterState[dId] = btn.dataset.filter || "all";
-          renderMatrix(dId);
-        });
-      });
+      bindMatrixControls(dId);
       renderMatrix(dId);
       updateKPIs(dId);
     }
