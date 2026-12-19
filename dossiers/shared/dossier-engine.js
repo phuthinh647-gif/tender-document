@@ -1180,8 +1180,9 @@ hs11: {
       if (typeof applyEditModeState === "function" && activeDossierId === "ctt") {
         applyEditModeState();
       }
-      if (!hostIsAdmin && typeof closeDeletedModal === "function") {
-        closeDeletedModal();
+      if (!hostIsAdmin) {
+        if (typeof closeDeletedModal === "function") closeDeletedModal();
+        if (typeof closeInsertFigModal === "function") closeInsertFigModal();
       }
     }
     if (meta.project) projectMeta.project = String(meta.project).trim();
@@ -1297,6 +1298,13 @@ hs11: {
     compressUploadImage(file, 1400, "image/jpeg", 0.84, (dataUrl) => {
       img.src = dataUrl;
       card.classList.add("has-custom-img");
+      if (assetKey.startsWith("custom_fig_")) {
+        const rec = insertedFigsList.find(x => x.id === assetKey);
+        if (rec) {
+          rec.dataUrl = dataUrl;
+          saveInsertedFigs();
+        }
+      }
       customFigImgs[assetKey] = dataUrl;
       const saved = saveCustomFigImgs();
       showToast(saved ? "Đã thay hình ảnh & lưu tự động" : "Đã thay hình ảnh (lưu trong phiên hiện tại)");
@@ -1562,6 +1570,10 @@ hs11: {
   function deleteFigureCard(assetKey) {
     if (isViewerOnly()) return;
     if (!assetKey) return;
+    if (assetKey.startsWith("custom_fig_")) {
+      removeInsertedFigure(assetKey);
+      return;
+    }
     deletedFigKeys.add(assetKey);
     saveDeletedFigs();
     rebalanceDocumentLayout();
@@ -2268,6 +2280,365 @@ hs11: {
   }
 
 
+
+  // ---- Insert Additional Figures (Admin-only, Auto-Renumbering & Bilingual Caption) ----
+  const INSERTED_FIGS_KEY = "cbc_ctt_inserted_imgs_v1";
+  let insertedFigsList = [];
+  let pendingQuickInsertSectionId = null;
+
+  function loadInsertedFigs() {
+    try {
+      const raw = localStorage.getItem(INSERTED_FIGS_KEY);
+      if (raw) {
+        const arr = JSON.parse(raw);
+        if (Array.isArray(arr)) insertedFigsList = arr;
+      }
+    } catch (e) {}
+  }
+
+  function saveInsertedFigs() {
+    try {
+      localStorage.setItem(INSERTED_FIGS_KEY, JSON.stringify(insertedFigsList));
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function getCttSectionTargets(docBody) {
+    const targets = [];
+    if (!docBody) return targets;
+    docBody.querySelectorAll(".doc-section").forEach(sec => {
+      const headings = [...sec.children].filter(el =>
+        el.id && (el.matches("h3.doc-h3") || el.classList.contains("me-diamond-h"))
+      );
+      if (!headings.length) return;
+      headings.forEach((h, idx) => {
+        // Skip parent h3 if immediately followed by sub-headings (.me-diamond-h) before next h3
+        const nextH = headings[idx + 1] || null;
+        if (h.matches("h3.doc-h3") && nextH && nextH.classList.contains("me-diamond-h")) {
+          return;
+        }
+        const viEl = h.querySelector(".lang-vi");
+        const label = (viEl ? viEl.textContent : h.textContent).replace(/\s+/g, " ").trim();
+        targets.push({
+          id: h.id,
+          label: label,
+          sectionEl: sec,
+          insertBeforeEl: nextH
+        });
+      });
+    });
+    return targets;
+  }
+
+  function createInsertedFigureElement(rec) {
+    const fig = document.createElement("figure");
+    fig.className = "diagram-card ctt-inserted-fig";
+    fig.dataset.insertedId = rec.id;
+
+    const img = document.createElement("img");
+    img.src = rec.dataUrl;
+    img.dataset.asset = rec.id;
+    img.dataset.origSrc = rec.dataUrl;
+    img.alt = rec.capVi || "Hình ảnh bổ sung";
+    img.loading = "lazy";
+    img.decoding = "async";
+
+    const figcap = document.createElement("figcaption");
+    const viDiv = document.createElement("div");
+    viDiv.className = "lang-vi";
+    viDiv.textContent = rec.capVi || "Hình ảnh minh họa công tác tạm bổ sung";
+    const enDiv = document.createElement("div");
+    enDiv.className = "lang-en";
+    enDiv.textContent = rec.capEn || "Supplementary Temporary Site Facilities Illustration";
+
+    figcap.appendChild(viDiv);
+    figcap.appendChild(enDiv);
+    fig.appendChild(img);
+    fig.appendChild(figcap);
+    return fig;
+  }
+
+  function wireSingleInsertedFigure(fig, rec) {
+    // 1. Wire upload/replace & delete controls
+    if (!fig._cttUploadWired) {
+      fig._cttUploadWired = true;
+      const img = fig.querySelector("img");
+      const assetKey = rec.id;
+
+      const bar = document.createElement("div");
+      bar.className = "img-upload-bar no-print";
+
+      const btnUpload = document.createElement("button");
+      btnUpload.type = "button";
+      btnUpload.className = "img-upload-btn";
+      btnUpload.title = "Tải lên hình ảnh khác để thay thế ảnh này";
+      btnUpload.textContent = "📷 Thay ảnh";
+      btnUpload.addEventListener("click", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        if (isViewerOnly()) return;
+        activeFigureTarget = { card: fig, img, assetKey };
+        if (figureImgInput) figureImgInput.click();
+      });
+
+      const btnDelete = document.createElement("button");
+      btnDelete.type = "button";
+      btnDelete.className = "img-upload-btn img-delete-btn";
+      btnDelete.title = "Xoá hình ảnh này & tự động cập nhật thứ tự hình";
+      btnDelete.textContent = "🗑 Xoá ảnh";
+      btnDelete.addEventListener("click", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        deleteFigureCard(assetKey);
+      });
+
+      bar.appendChild(btnUpload);
+      bar.appendChild(btnDelete);
+      fig.appendChild(bar);
+
+      fig.addEventListener("dragover", (e) => {
+        if (isViewerOnly()) return;
+        e.preventDefault();
+        fig.classList.add("drag-over");
+      });
+      fig.addEventListener("dragleave", () => fig.classList.remove("drag-over"));
+      fig.addEventListener("drop", (e) => {
+        if (isViewerOnly()) return;
+        e.preventDefault();
+        fig.classList.remove("drag-over");
+        const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+        if (f) applyCustomFigureImage(fig, img, assetKey, f);
+      });
+    }
+
+    // 2. Wire bilingual editable caption & auto-translation
+    const figcap = fig.querySelector("figcaption");
+    const img = fig.querySelector("img");
+    if (figcap && !figcap._cttCapWired) {
+      figcap._cttCapWired = true;
+      const capViDiv = figcap.querySelector(".lang-vi");
+      const capEnDiv = figcap.querySelector(".lang-en");
+      if (capViDiv && capEnDiv) {
+        const capKey = "cap_" + rec.id;
+        const origVi = extractCaptionPureText(capViDiv);
+        const origEn = extractCaptionPureText(capEnDiv);
+        const viSpan = wrapCaptionEditableSpan(capViDiv, origVi);
+        const enSpan = wrapCaptionEditableSpan(capEnDiv, origEn);
+        wireBilingualPair({
+          key: capKey,
+          hostEl: fig,
+          barParent: figcap,
+          viEl: viSpan,
+          enEl: enSpan,
+          allCaps: false,
+          imgEl: img
+        });
+      }
+    }
+  }
+
+  function removeInsertedFigure(assetKey) {
+    if (isViewerOnly()) return;
+    insertedFigsList = insertedFigsList.filter(x => x.id !== assetKey);
+    saveInsertedFigs();
+    delete customFigImgs[assetKey];
+    saveCustomFigImgs();
+    const capKey = "cap_" + assetKey;
+    if (customContentMap[capKey]) {
+      delete customContentMap[capKey];
+      saveContentEdits();
+      updateResetAllButton();
+    }
+    const fig = document.querySelector('#ctt-docBody .diagram-card[data-inserted-id="' + assetKey + '"]');
+    if (fig) fig.remove();
+    rebalanceDocumentLayout();
+    showToast("Đã xoá ảnh & tự động cập nhật lại thứ tự hình");
+  }
+
+  function mountInsertedFigureIntoDom(rec) {
+    const docBody = document.getElementById("ctt-docBody");
+    if (!docBody) return;
+    if (docBody.querySelector('.diagram-card[data-inserted-id="' + rec.id + '"]')) return;
+
+    // Unwrap auto-fig-rows first so we insert into clean base tree right before the section's add-img bar
+    unwrapAutoFigRows(docBody);
+    const bar = docBody.querySelector('.ctt-add-img-bar[data-target-sec="' + rec.sectionId + '"]');
+    const fig = createInsertedFigureElement(rec);
+    if (bar && bar.parentNode) {
+      bar.parentNode.insertBefore(fig, bar);
+    } else {
+      const fallbackSec = docBody.querySelector("#sec-2-wrap") || docBody;
+      fallbackSec.appendChild(fig);
+    }
+    wireSingleInsertedFigure(fig, rec);
+  }
+
+  async function addInsertedImagesToSection(sectionId, fileList, customCapVi) {
+    if (isViewerOnly()) return;
+    const files = Array.from(fileList || []).filter(f => f && f.type && f.type.startsWith("image/"));
+    if (!files.length) {
+      showToast("Vui lòng chọn ít nhất 1 tệp hình ảnh (PNG, JPG, WebP...)");
+      return;
+    }
+    const baseVi = (customCapVi || "").trim() || "Hình ảnh minh họa công tác tạm bổ sung";
+    let baseEn = "Supplementary Temporary Site Facilities Illustration";
+    if ((customCapVi || "").trim()) {
+      try {
+        baseEn = await translateTechnicalViToEn(baseVi, { allCaps: false });
+      } catch (e) {
+        baseEn = translateOfflineTechnical(baseVi, false);
+      }
+    }
+
+    let processed = 0;
+    const total = files.length;
+    files.forEach((file, idx) => {
+      compressUploadImage(file, 1400, "image/jpeg", 0.84, (dataUrl) => {
+        const id = "custom_fig_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6);
+        const capVi = total > 1 ? (baseVi + " (" + (idx + 1) + ")") : baseVi;
+        const capEn = total > 1 ? (baseEn + " (" + (idx + 1) + ")") : baseEn;
+        const rec = { id, sectionId, dataUrl, capVi, capEn };
+        insertedFigsList.push(rec);
+        mountInsertedFigureIntoDom(rec);
+        processed++;
+        if (processed === total) {
+          const saved = saveInsertedFigs();
+          rebalanceDocumentLayout();
+          applyEditModeState();
+          const lastFig = document.querySelector('#ctt-docBody .diagram-card[data-inserted-id="' + rec.id + '"]');
+          if (lastFig) lastFig.scrollIntoView({ behavior: "smooth", block: "center" });
+          showToast(
+            (saved ? "Đã chèn " + total + " hình ảnh & tự động cập nhật thứ tự hình" : "Đã chèn " + total + " hình ảnh (lưu phiên hiện tại)")
+          );
+        }
+      });
+    });
+  }
+
+  function openInsertFigModal(preselectSecId) {
+    if (isViewerOnly()) return;
+    const modal = document.getElementById("insertFigureModal");
+    const sel = document.getElementById("insertFigSectionSelect");
+    const capInp = document.getElementById("insertFigCaptionVi");
+    const fileInp = document.getElementById("insertFigModalFileInput");
+    const docBody = document.getElementById("ctt-docBody");
+    if (!modal || !sel || !docBody) return;
+
+    const targets = getCttSectionTargets(docBody);
+    sel.innerHTML = "";
+    targets.forEach(t => {
+      const opt = document.createElement("option");
+      opt.value = t.id;
+      opt.textContent = t.label;
+      sel.appendChild(opt);
+    });
+    if (preselectSecId && targets.some(t => t.id === preselectSecId)) {
+      sel.value = preselectSecId;
+    }
+    if (capInp) capInp.value = "";
+    if (fileInp) fileInp.value = "";
+    modal.classList.add("open");
+  }
+
+  function closeInsertFigModal() {
+    const modal = document.getElementById("insertFigureModal");
+    if (modal) modal.classList.remove("open");
+  }
+
+  function initInsertFigureControls() {
+    loadInsertedFigs();
+    const docBody = document.getElementById("ctt-docBody");
+    if (!docBody) return;
+
+    // 1. Place inline "➕ Chèn thêm hình ảnh" bar at the end of every leaf subsection
+    const targets = getCttSectionTargets(docBody);
+    targets.forEach(t => {
+      if (docBody.querySelector('.ctt-add-img-bar[data-target-sec="' + t.id + '"]')) return;
+      const bar = document.createElement("div");
+      bar.className = "ctt-add-img-bar no-print";
+      bar.dataset.targetSec = t.id;
+
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "ctt-add-img-btn";
+      btn.title = "Chèn thêm 1 hoặc nhiều hình ảnh vào mục: " + t.label;
+      btn.textContent = "➕ Chèn thêm hình ảnh";
+      btn.addEventListener("click", (e) => {
+        e.preventDefault();
+        if (isViewerOnly()) return;
+        pendingQuickInsertSectionId = t.id;
+        const qInp = document.getElementById("quickInsertFigInput");
+        if (qInp) qInp.click();
+      });
+
+      bar.appendChild(btn);
+      if (t.insertBeforeEl && t.insertBeforeEl.parentNode === t.sectionEl) {
+        t.sectionEl.insertBefore(bar, t.insertBeforeEl);
+      } else {
+        t.sectionEl.appendChild(bar);
+      }
+    });
+
+    // 2. Mount previously saved inserted figures from localStorage
+    insertedFigsList.forEach(rec => {
+      if (customFigImgs[rec.id]) rec.dataUrl = customFigImgs[rec.id];
+      mountInsertedFigureIntoDom(rec);
+    });
+
+    // 3. Wire global quick file input & topbar Insert Modal once
+    const qInp = document.getElementById("quickInsertFigInput");
+    if (qInp && !qInp._cttWired) {
+      qInp._cttWired = true;
+      qInp.addEventListener("change", (e) => {
+        if (e.target.files && e.target.files.length && pendingQuickInsertSectionId) {
+          addInsertedImagesToSection(pendingQuickInsertSectionId, e.target.files, "");
+        }
+        qInp.value = "";
+      });
+    }
+
+    const btnTopInsert = document.getElementById("btnInsertFigure");
+    if (btnTopInsert && !btnTopInsert._cttWired) {
+      btnTopInsert._cttWired = true;
+      btnTopInsert.addEventListener("click", () => openInsertFigModal(null));
+    }
+    const btnClose1 = document.getElementById("btnCloseInsertFigModal");
+    const btnClose2 = document.getElementById("btnCancelInsertFig");
+    if (btnClose1 && !btnClose1._cttWired) {
+      btnClose1._cttWired = true;
+      btnClose1.addEventListener("click", closeInsertFigModal);
+    }
+    if (btnClose2 && !btnClose2._cttWired) {
+      btnClose2._cttWired = true;
+      btnClose2.addEventListener("click", closeInsertFigModal);
+    }
+    const insModal = document.getElementById("insertFigureModal");
+    if (insModal && !insModal._cttWired) {
+      insModal._cttWired = true;
+      insModal.addEventListener("click", (e) => { if (e.target === insModal) closeInsertFigModal(); });
+    }
+    const btnConfirm = document.getElementById("btnConfirmInsertFig");
+    if (btnConfirm && !btnConfirm._cttWired) {
+      btnConfirm._cttWired = true;
+      btnConfirm.addEventListener("click", () => {
+        if (isViewerOnly()) return;
+        const sel = document.getElementById("insertFigSectionSelect");
+        const capInp = document.getElementById("insertFigCaptionVi");
+        const fileInp = document.getElementById("insertFigModalFileInput");
+        if (!fileInp || !fileInp.files || !fileInp.files.length) {
+          showToast("Vui lòng chọn ít nhất 1 tệp hình ảnh");
+          return;
+        }
+        const secId = sel ? sel.value : "sec-2-1";
+        const capVi = capInp ? capInp.value : "";
+        addInsertedImagesToSection(secId, fileInp.files, capVi);
+        closeInsertFigModal();
+      });
+    }
+  }
+
   function syncCttInteractiveTools(dId) {
     const isCtt = (dId === "ctt");
     document.body.classList.toggle("is-ctt-active", isCtt);
@@ -2282,6 +2653,7 @@ hs11: {
       docBody._cttInited = true;
       initFigureUploadControls();
       initUnifiedBilingualEditor();
+      initInsertFigureControls();
     }
     rebalanceDocumentLayout();
     applyEditModeState();

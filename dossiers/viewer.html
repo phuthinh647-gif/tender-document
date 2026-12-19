@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>CBC Hồ Sơ Số — Trình Xem Chuẩn A4</title>
-<link rel="stylesheet" href="shared/dossier-engine.css?v=6">
+<link rel="stylesheet" href="shared/dossier-engine.css?v=7">
 </head>
 <body class="mode-bi view-a4">
 <div id="dossierLoadingBanner" class="dossier-loading-banner">Đang tải hồ sơ...</div>
@@ -55,6 +55,7 @@
       <button type="button" class="seg-btn" data-view="full">Toàn màn hình</button>
     </div>
 
+    <button type="button" class="icon-btn insert-fig-btn ctt-only-ctrl" id="btnInsertFigure" title="Chèn thêm hình ảnh mới vào bất kỳ mục nào (tự động cập nhật thứ tự hình)">➕ Chèn ảnh</button>
     <button type="button" class="icon-btn auto-on ctt-only-ctrl" id="btnAutoLayout" title="Tự động cân chỉnh bố cục, ghép lưới &amp; đánh lại số hình khi xoá ảnh">✦ Tự cân chỉnh: BẬT</button>
     <button type="button" class="icon-btn restore-btn ctt-only-ctrl" id="btnRestoreDeletedImgs" title="Xem và khôi phục các hình ảnh đã xoá">↺ Ảnh đã xoá (<span id="deletedImgsCount">0</span>)</button>
     <button type="button" class="icon-btn edit-mode-btn active ctt-only-ctrl" id="btnToggleEditMode" title="Bật/tắt chế độ chỉnh sửa trực tiếp nội dung &amp; tự động dịch sang tiếng Anh kỹ thuật">✏ Sửa &amp; Dịch: BẬT</button>
@@ -183,6 +184,7 @@
 <input type="file" id="clientLogoInput" accept="image/*" style="display:none;">
 <input type="file" id="coverImgInput" accept="image/*" style="display:none;">
 <input type="file" id="figureImgInput" accept="image/*" style="display:none;">
+<input type="file" id="quickInsertFigInput" accept="image/*" multiple style="display:none;">
 
 <!-- Project Metadata & Logo Sync Modal -->
 <div class="modal-backdrop no-print" id="projectModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
@@ -264,10 +266,41 @@
   </div>
 </div>
 
+<!-- Insert Additional Figure Modal (CTT Admin-only) -->
+<div class="modal-backdrop no-print" id="insertFigureModal" role="dialog" aria-modal="true" aria-labelledby="insertFigModalTitle">
+  <div class="modal-box" style="max-width:520px;">
+    <div class="modal-head">
+      <h3 id="insertFigModalTitle">➕ Chèn thêm hình ảnh vào hồ sơ</h3>
+      <button type="button" class="modal-close" id="btnCloseInsertFigModal" aria-label="Đóng">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid" style="grid-template-columns:1fr;gap:12px;">
+        <div class="form-field">
+          <label for="insertFigSectionSelect">Chọn mục cần chèn hình ảnh</label>
+          <select id="insertFigSectionSelect" style="width:100%;padding:8px 10px;border:1px solid #cbd5e1;border-radius:8px;font-size:13px;background:#fff;"></select>
+        </div>
+        <div class="form-field">
+          <label for="insertFigCaptionVi">Ghi chú hình ảnh (Tiếng Việt — tự động dịch sang Tiếng Anh kỹ thuật)</label>
+          <input type="text" id="insertFigCaptionVi" placeholder="VD: Mặt bằng bố trí bãi gia công thép tạm khu vực phía Bắc">
+        </div>
+        <div class="form-field">
+          <label for="insertFigModalFileInput">Chọn hình ảnh (hỗ trợ chọn nhiều ảnh cùng lúc: PNG, JPG, WebP)</label>
+          <input type="file" id="insertFigModalFileInput" accept="image/*" multiple style="padding:8px;border:1px dashed #94a3b8;border-radius:8px;background:#f8fafc;font-size:12.5px;">
+        </div>
+      </div>
+      <div style="font-size:11.5px;color:#64748b;margin-top:10px;">Sau khi chèn, thứ tự <strong>Hình 1, 2... / Fig. 1, 2...</strong> và bố cục lưới A4 của toàn bộ hồ sơ sẽ tự động cập nhật.</div>
+    </div>
+    <div class="modal-foot">
+      <button type="button" class="mini-btn" id="btnCancelInsertFig">Huỷ</button>
+      <button type="button" class="icon-btn primary" id="btnConfirmInsertFig">➕ Chèn hình ảnh</button>
+    </div>
+  </div>
+</div>
+
 <div class="toast no-print" id="toast"></div>
 
 
 <div class="cbc-viewer-print-block">Chế độ Chỉ xem — Vui lòng đăng nhập quyền Admin để in hoặc xuất PDF hồ sơ này.</div>
-<script src="shared/dossier-engine.js?v=6"></script>
+<script src="shared/dossier-engine.js?v=7"></script>
 </body>
 </html>
