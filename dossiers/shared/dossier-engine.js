@@ -656,6 +656,7 @@ hs11: {
   async function switchDossier(dId, silent) {
     if (!DOSSIERS[dId]) return;
     activeDossierId = dId;
+    if (typeof syncCttInteractiveTools === "function" && dId !== "ctt") syncCttInteractiveTools(dId);
     clearHighlights();
     const sInp = document.getElementById("searchInput");
     if (sInp) sInp.value = "";
@@ -671,6 +672,7 @@ hs11: {
     try { localStorage.setItem(ACTIVE_DOSSIER_KEY, dId); } catch (e) {}
 
     if (_activeLoadedId === dId && document.querySelector(`#dossierStage #dossier-${dId}`)) {
+      if (typeof syncCttInteractiveTools === "function") syncCttInteractiveTools(dId);
       window.scrollTo({ top: 0, behavior: "instant" });
       if (!silent) showToast("Đang xem " + DOSSIERS[dId].shortTitle);
       return;
@@ -699,6 +701,7 @@ hs11: {
 
       _activeLoadedId = dId;
       wireStageInteractions(dId);
+      if (typeof syncCttInteractiveTools === "function") syncCttInteractiveTools(dId);
       window.scrollTo({ top: 0, behavior: "instant" });
       if (!silent) showToast("Đang xem " + DOSSIERS[dId].shortTitle);
     } catch (err) {
@@ -1227,6 +1230,1015 @@ hs11: {
         });
       });
     }
+  }
+
+
+  // ==================== CTT INTERACTIVE EDITOR & IMAGE/LAYOUT SUITE ====================
+  function compressUploadImage(file, maxW, mime, quality, cb) {
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      const img = new Image();
+      img.onload = () => {
+        const scale = img.width > maxW ? (maxW / img.width) : 1;
+        const w = Math.max(1, Math.round(img.width * scale));
+        const h = Math.max(1, Math.round(img.height * scale));
+        const c = document.createElement("canvas");
+        c.width = w; c.height = h;
+        c.getContext("2d").drawImage(img, 0, 0, w, h);
+        try { cb(c.toDataURL(mime, quality)); } catch (_) { cb(ev.target.result); }
+      };
+      img.onerror = () => cb(ev.target.result);
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  // ---- Per-Figure Image Upload & Replace (All 32 Visual Plates) ----
+  const FIG_IMG_KEY = "cbc_ctt_custom_imgs_v1";
+  const figureImgInput = document.getElementById("figureImgInput");
+  let customFigImgs = {};
+  let activeFigureTarget = null;
+
+  function loadCustomFigImgs() {
+    try {
+      const raw = localStorage.getItem(FIG_IMG_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === "object") customFigImgs = parsed;
+      }
+    } catch (e) {}
+  }
+
+  function saveCustomFigImgs() {
+    try {
+      localStorage.setItem(FIG_IMG_KEY, JSON.stringify(customFigImgs));
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function applyCustomFigureImage(card, img, assetKey, file) {
+    if (!file || !file.type || !file.type.startsWith("image/")) {
+      showToast("Vui lòng chọn tệp hình ảnh (PNG, JPG, WebP...)");
+      return;
+    }
+    compressUploadImage(file, 1400, "image/jpeg", 0.84, (dataUrl) => {
+      img.src = dataUrl;
+      card.classList.add("has-custom-img");
+      customFigImgs[assetKey] = dataUrl;
+      const saved = saveCustomFigImgs();
+      showToast(saved ? "Đã thay hình ảnh & lưu tự động" : "Đã thay hình ảnh (lưu trong phiên hiện tại)");
+    });
+  }
+
+  function initFigureUploadControls() {
+    loadCustomFigImgs();
+    document.querySelectorAll("#ctt-docBody .diagram-card").forEach((card) => {
+      if (card._cttUploadWired) return;
+      card._cttUploadWired = true;
+      const img = card.querySelector("img[data-asset]");
+      if (!img) return;
+      const assetKey = img.dataset.asset;
+      if (customFigImgs[assetKey]) {
+        img.src = customFigImgs[assetKey];
+        card.classList.add("has-custom-img");
+      }
+
+      const bar = document.createElement("div");
+      bar.className = "img-upload-bar no-print";
+
+      const btnUpload = document.createElement("button");
+      btnUpload.type = "button";
+      btnUpload.className = "img-upload-btn";
+      btnUpload.title = "Tải lên hình ảnh khác để thay thế ảnh này";
+      btnUpload.textContent = "📷 Thay ảnh";
+      btnUpload.addEventListener("click", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        activeFigureTarget = { card, img, assetKey };
+        if (figureImgInput) figureImgInput.click();
+      });
+
+      const btnReset = document.createElement("button");
+      btnReset.type = "button";
+      btnReset.className = "img-upload-btn img-reset-btn";
+      btnReset.title = "Khôi phục hình ảnh gốc";
+      btnReset.textContent = "↺ Ảnh gốc";
+      btnReset.addEventListener("click", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        delete customFigImgs[assetKey];
+        saveCustomFigImgs();
+        img.src = img.dataset.origSrc || SHARED_ASSETS[assetKey] || ("assets/" + assetKey + ".webp");
+        card.classList.remove("has-custom-img");
+        showToast("Đã khôi phục hình ảnh gốc");
+      });
+
+      bar.appendChild(btnUpload);
+      bar.appendChild(btnReset);
+      const btnDelete = document.createElement("button");
+      btnDelete.type = "button";
+      btnDelete.className = "img-upload-btn img-delete-btn";
+      btnDelete.title = "Xoá hình ảnh không cần thiết & tự cân chỉnh lại bố cục";
+      btnDelete.textContent = "🗑 Xoá ảnh";
+      btnDelete.addEventListener("click", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        deleteFigureCard(assetKey);
+      });
+
+      bar.appendChild(btnDelete);
+
+      card.appendChild(bar);
+
+      // Drag & drop support onto any figure card
+      card.addEventListener("dragover", (e) => {
+        e.preventDefault();
+        card.classList.add("drag-over");
+      });
+      card.addEventListener("dragleave", () => card.classList.remove("drag-over"));
+      card.addEventListener("drop", (e) => {
+        e.preventDefault();
+        card.classList.remove("drag-over");
+        const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+        if (f) applyCustomFigureImage(card, img, assetKey, f);
+      });
+    });
+
+    if (figureImgInput && !figureImgInput._cttWired) {
+      figureImgInput._cttWired = true;
+      figureImgInput.addEventListener("change", (e) => {
+        const f = e.target.files && e.target.files[0];
+        if (f && activeFigureTarget) {
+          applyCustomFigureImage(activeFigureTarget.card, activeFigureTarget.img, activeFigureTarget.assetKey, f);
+        }
+        figureImgInput.value = "";
+      });
+    }
+  }
+
+  // ---- Delete Unnecessary Figures & Auto-Reflow Presentation Layout ----
+  const DELETED_FIG_KEY = "cbc_ctt_deleted_imgs_v1";
+  const AUTO_LAYOUT_KEY = "cbc_ctt_auto_layout_v1";
+  let deletedFigKeys = new Set();
+  let autoLayoutEnabled = true;
+
+  function loadLayoutPrefs() {
+    try {
+      const rawDel = localStorage.getItem(DELETED_FIG_KEY);
+      if (rawDel) {
+        const arr = JSON.parse(rawDel);
+        if (Array.isArray(arr)) deletedFigKeys = new Set(arr);
+      }
+    } catch (e) {}
+    try {
+      const rawAuto = localStorage.getItem(AUTO_LAYOUT_KEY);
+      if (rawAuto !== null) autoLayoutEnabled = (rawAuto === "1");
+    } catch (e) {}
+  }
+
+  function saveDeletedFigs() {
+    try { localStorage.setItem(DELETED_FIG_KEY, JSON.stringify([...deletedFigKeys])); } catch (e) {}
+  }
+
+  function saveAutoLayoutPref() {
+    try { localStorage.setItem(AUTO_LAYOUT_KEY, autoLayoutEnabled ? "1" : "0"); } catch (e) {}
+  }
+
+  function unwrapAutoFigRows(root) {
+    if (!root) return;
+    root.querySelectorAll(".auto-fig-row").forEach(row => {
+      const parent = row.parentNode;
+      if (!parent) return;
+      while (row.firstChild) {
+        parent.insertBefore(row.firstChild, row);
+      }
+      parent.removeChild(row);
+    });
+  }
+
+  function updateFigureNumbering(root) {
+    if (!root) return;
+    let visIndex = 0;
+    root.querySelectorAll(".diagram-card").forEach(card => {
+      const capVi = card.querySelector("figcaption .lang-vi");
+      const capEn = card.querySelector("figcaption .lang-en");
+      [capVi, capEn].forEach(el => {
+        if (!el) return;
+        const old = el.querySelector(".fig-num-badge");
+        if (old) old.remove();
+      });
+      if (card.classList.contains("is-deleted")) return;
+      visIndex++;
+      if (capVi) {
+        const bVi = document.createElement("span");
+        bVi.className = "fig-num-badge";
+        bVi.textContent = "Hình " + visIndex + ":";
+        capVi.insertBefore(bVi, capVi.firstChild);
+      }
+      if (capEn) {
+        const bEn = document.createElement("span");
+        bEn.className = "fig-num-badge";
+        bEn.textContent = "Fig. " + visIndex + ":";
+        capEn.insertBefore(bEn, capEn.firstChild);
+      }
+    });
+  }
+
+  function rebalanceDocumentLayout() {
+    const docBody = document.getElementById("ctt-docBody");
+    if (!docBody) return;
+
+    // 1. Unwrap previous auto-grid rows to restore clean base tree
+    unwrapAutoFigRows(docBody);
+
+    // 2. Sync deleted state on all cards
+    docBody.querySelectorAll(".diagram-card").forEach(card => {
+      const img = card.querySelector("img[data-asset]");
+      const key = img ? img.dataset.asset : "";
+      const isDel = key && deletedFigKeys.has(key);
+      card.classList.toggle("is-deleted", !!isDel);
+      card.classList.remove("fig-solo", "fig-span-full");
+    });
+
+    // 3. Toggle body auto-layout class & button state
+    document.body.classList.toggle("auto-layout-on", autoLayoutEnabled);
+    const btnAuto = document.getElementById("btnAutoLayout");
+    if (btnAuto) {
+      btnAuto.classList.toggle("auto-on", autoLayoutEnabled);
+      btnAuto.textContent = autoLayoutEnabled ? "✦ Tự cân chỉnh: BẬT" : "✦ Tự cân chỉnh: TẮT";
+    }
+
+    // 4. Re-number visible figures sequentially
+    updateFigureNumbering(docBody);
+
+    // 5. Mark sections with 0 visible figures & group consecutive visible figures cleanly
+    const containers = [...docBody.querySelectorAll(".doc-section")];
+    if (!containers.length) containers.push(docBody);
+
+    containers.forEach(container => {
+      const visibleCards = [...container.querySelectorAll(".diagram-card:not(.is-deleted)")];
+      container.classList.toggle("no-visible-figures", visibleCards.length === 0);
+
+      if (!autoLayoutEnabled) return;
+
+      // Scan direct children for runs of consecutive visible .diagram-card elements
+      // (skipping hidden .is-deleted cards so neighbors re-pair seamlessly)
+      const children = [...container.children];
+      let run = [];
+      const flushRun = () => {
+        if (run.length === 1) {
+          run[0].classList.add("fig-solo");
+        } else if (run.length >= 2) {
+          const row = document.createElement("div");
+          row.className = "auto-fig-row";
+          container.insertBefore(row, run[0]);
+          run.forEach(c => row.appendChild(c));
+          if (run.length % 2 === 1) {
+            run[run.length - 1].classList.add("fig-span-full");
+          }
+        }
+        run = [];
+      };
+
+      children.forEach(ch => {
+        if (ch.classList && ch.classList.contains("diagram-card")) {
+          if (!ch.classList.contains("is-deleted")) {
+            run.push(ch);
+          }
+          // Hidden deleted card is transparent to consecutive grouping
+        } else {
+          flushRun();
+        }
+      });
+      flushRun();
+    });
+
+    // 6. Update Restore button badge
+    const delCount = deletedFigKeys.size;
+    const btnRes = document.getElementById("btnRestoreDeletedImgs");
+    const cntEl = document.getElementById("deletedImgsCount");
+    if (cntEl) cntEl.textContent = String(delCount);
+    if (btnRes) btnRes.classList.toggle("has-deleted", delCount > 0);
+  }
+
+  function deleteFigureCard(assetKey) {
+    if (!assetKey) return;
+    deletedFigKeys.add(assetKey);
+    saveDeletedFigs();
+    rebalanceDocumentLayout();
+    showToast(autoLayoutEnabled
+      ? "Đã xoá ảnh & tự động cân chỉnh lại bố cục hồ sơ"
+      : "Đã xoá hình ảnh khỏi hồ sơ");
+  }
+
+  function restoreFigureCard(assetKey) {
+    if (!assetKey) return;
+    deletedFigKeys.delete(assetKey);
+    saveDeletedFigs();
+    rebalanceDocumentLayout();
+    renderDeletedImgsModal();
+    if (deletedFigKeys.size === 0) closeDeletedModal();
+    showToast("Đã khôi phục hình ảnh & cập nhật bố cục");
+  }
+
+  function restoreAllDeletedFigures() {
+    deletedFigKeys.clear();
+    saveDeletedFigs();
+    rebalanceDocumentLayout();
+    closeDeletedModal();
+    showToast("Đã khôi phục toàn bộ hình ảnh & cân chỉnh bố cục");
+  }
+
+  const deletedImgsModal = document.getElementById("deletedImgsModal");
+  function renderDeletedImgsModal() {
+    const listEl = document.getElementById("deletedImgsList");
+    if (!listEl) return;
+    listEl.innerHTML = "";
+    const docBody = document.getElementById("ctt-docBody");
+    if (!docBody) return;
+
+    let count = 0;
+    docBody.querySelectorAll(".diagram-card").forEach(card => {
+      const img = card.querySelector("img[data-asset]");
+      if (!img) return;
+      const key = img.dataset.asset;
+      if (!deletedFigKeys.has(key)) return;
+      count++;
+      const capVi = card.querySelector("figcaption .lang-vi");
+      const label = (capVi ? capVi.textContent.trim() : (img.alt || key));
+
+      const row = document.createElement("div");
+      row.className = "deleted-item-row";
+
+      const thumb = document.createElement("img");
+      thumb.className = "deleted-item-thumb";
+      thumb.src = img.src || img.dataset.origSrc || SHARED_ASSETS[key] || ("assets/" + key + ".webp");
+      thumb.alt = label;
+
+      const info = document.createElement("div");
+      info.className = "deleted-item-info";
+      info.textContent = label;
+
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "mini-btn";
+      btn.textContent = "↺ Khôi phục";
+      btn.addEventListener("click", () => restoreFigureCard(key));
+
+      row.appendChild(thumb);
+      row.appendChild(info);
+      row.appendChild(btn);
+      listEl.appendChild(row);
+    });
+
+    if (count === 0) {
+      const empty = document.createElement("div");
+      empty.style.cssText = "font-size:12.5px;color:#64748b;text-align:center;padding:16px 0;";
+      empty.textContent = "Hiện không có hình ảnh nào bị xoá.";
+      listEl.appendChild(empty);
+    }
+  }
+
+  function openDeletedModal() {
+    renderDeletedImgsModal();
+    if (deletedImgsModal) deletedImgsModal.classList.add("open");
+  }
+  function closeDeletedModal() {
+    if (deletedImgsModal) deletedImgsModal.classList.remove("open");
+  }
+
+  const btnAutoLayoutEl = document.getElementById("btnAutoLayout");
+  if (btnAutoLayoutEl) {
+    btnAutoLayoutEl.addEventListener("click", () => {
+      autoLayoutEnabled = !autoLayoutEnabled;
+      saveAutoLayoutPref();
+      rebalanceDocumentLayout();
+      showToast(autoLayoutEnabled
+        ? "Đã bật chế độ tự cân chỉnh bố cục hồ sơ"
+        : "Đã tắt tự cân chỉnh (hiển thị xếp dọc tiêu chuẩn)");
+    });
+  }
+  const btnRestoreDeletedEl = document.getElementById("btnRestoreDeletedImgs");
+  if (btnRestoreDeletedEl) btnRestoreDeletedEl.addEventListener("click", openDeletedModal);
+  const btnCloseDel1 = document.getElementById("btnCloseDeletedModal");
+  const btnCloseDel2 = document.getElementById("btnCloseDeletedModal2");
+  if (btnCloseDel1) btnCloseDel1.addEventListener("click", closeDeletedModal);
+  if (btnCloseDel2) btnCloseDel2.addEventListener("click", closeDeletedModal);
+  if (deletedImgsModal) {
+    deletedImgsModal.addEventListener("click", (e) => { if (e.target === deletedImgsModal) closeDeletedModal(); });
+  }
+  const btnRestoreAllEl = document.getElementById("btnRestoreAllDeleted");
+  if (btnRestoreAllEl) btnRestoreAllEl.addEventListener("click", restoreAllDeletedFigures);
+
+  loadLayoutPrefs();
+
+
+
+  // ---- Unified Bilingual Content & Caption Editor + Technical VI->EN Auto-Translator ----
+  const CONTENT_STORAGE_KEY = "cbc_jakob_ctt_custom_content_v2";
+  const EDIT_MODE_STORAGE_KEY = "cbc_jakob_ctt_edit_mode_v2";
+  let customContentMap = {};
+  const originalContentMap = {};
+  let editModeEnabled = true;
+
+  function loadContentEdits() {
+    try {
+      const raw = localStorage.getItem(CONTENT_STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === "object") customContentMap = parsed;
+      }
+      const em = localStorage.getItem(EDIT_MODE_STORAGE_KEY);
+      if (em === "0") editModeEnabled = false;
+    } catch (e) {}
+  }
+
+  function saveContentEdits() {
+    try {
+      localStorage.setItem(CONTENT_STORAGE_KEY, JSON.stringify(customContentMap));
+    } catch (e) {}
+    updateResetAllButton();
+  }
+
+  function updateResetAllButton() {
+    const count = Object.keys(customContentMap).length;
+    const btn = document.getElementById("btnResetAllEdits");
+    const cntEl = document.getElementById("editedBlocksCount");
+    if (cntEl) cntEl.textContent = String(count);
+    if (btn) btn.classList.toggle("has-edits", count > 0);
+  }
+
+  // Standard Construction / FIDIC / MEP-CSA Technical English Glossary (sorted longest-first)
+  const TECH_VI_EN_GLOSSARY = [
+    ["hình ảnh khảo sát hiện trạng khu đất", "Site Survey Photos"],
+    ["đường điện và mương thoát nước kcn", "Existing Power Line & Industrial Park Drainage Ditch"],
+    ["mặt bằng bố trí văn phòng công trường", "Site Office Layout Plan"],
+    ["tổng mặt bằng bố trí công trường", "Construction Master Site Layout"],
+    ["tổng mặt bằng thi công", "Construction Master Site Layout"],
+    ["tổng mặt bằng bố trí", "Master Site Layout"],
+    ["tổng mặt bằng", "Master Site Layout"],
+    ["bảng phối cảnh thông tin dự án", "Project Perspective Information Board"],
+    ["bảng thông tin dự án", "Project Information Board"],
+    ["ban chỉ huy công trường", "Site Management Board (SMB)"],
+    ["bộ phận cung ứng vật tư", "Procurement & Material Supply Department"],
+    ["bộ phận máy móc thiết bị", "Plant & Equipment Department"],
+    ["bộ phận an toàn lao động", "Occupational Health, Safety & Environment (HSE) Department"],
+    ["bộ phận nhân sự", "Human Resources Department"],
+    ["bộ phận tài chính", "Finance & Accounting Department"],
+    ["bộ phận thí nghiệm hiện trường", "Site Quality Testing & Laboratory Division"],
+    ["biện pháp thi công", "Method Statement"],
+    ["kế hoạch công tác tạm", "Site Facilities Plan"],
+    ["công tác chuẩn bị", "Preparation Works"],
+    ["tổ chức bố trí thi công tại công trường", "Site Construction Organization & Layout"],
+    ["công tác nhận mặt bằng thi công", "Site Handover & Survey Works"],
+    ["mạng lưới định vị chuẩn", "Standard Survey Control Network"],
+    ["cao độ chuẩn", "Benchmark Elevation"],
+    ["mốc chuẩn", "Survey Benchmark"],
+    ["máy thủy bình", "Automatic Optical Level"],
+    ["máy toàn đạc điện tử", "Electronic Total Station"],
+    ["tổ trắc đạc", "Surveying Team"],
+    ["cán bộ kỹ thuật", "Site Engineer"],
+    ["tư vấn giám sát", "Supervision Consultant"],
+    ["nhà thầu chính", "Main Contractor"],
+    ["nhà thầu phụ", "Subcontractor"],
+    ["chủ đầu tư", "Employer / Owner"],
+    ["xưởng gia công cốt thép", "Rebar Fabrication Workshop"],
+    ["xưởng gia công thép", "Rebar Fabrication Workshop"],
+    ["điểm tập kết khẩn cấp", "Emergency Muster Point"],
+    ["khu vực hút thuốc", "Designated Smoking Area"],
+    ["nhà vệ sinh công nhân", "Worker Restroom Facilities"],
+    ["nhà vệ sinh", "Restroom / Toilet Facilities"],
+    ["tập kết rác thải", "Waste Collection Area"],
+    ["tập kết rác", "Waste Collection Area"],
+    ["biển báo an toàn", "Safety Signage"],
+    ["nội quy công trường", "Site Rules & Regulations"],
+    ["an toàn lao động", "Occupational Health & Safety (HSE)"],
+    ["phòng cháy chữa cháy", "Fire Protection & Fighting (PCCC)"],
+    ["bình chữa cháy", "Portable Fire Extinguisher"],
+    ["cầu rửa xe", "Wheel Washing Bay"],
+    ["nhà bảo vệ", "Security Guard House"],
+    ["hàng rào tạm", "Temporary Site Hoarding / Fence"],
+    ["cổng ra vào", "Site Access Gate"],
+    ["cổng chính", "Main Access Gate"],
+    ["cổng phụ", "Secondary Access Gate"],
+    ["văn phòng công trường", "Site Office"],
+    ["văn phòng công trình", "Site Office"],
+    ["văn phòng tạm", "Temporary Site Office"],
+    ["bãi đậu xe", "Parking Area"],
+    ["bãi để xe", "Parking Area"],
+    ["kho vật tư", "Material Storage Warehouse"],
+    ["kho bãi", "Material Laydown & Storage Yard"],
+    ["lán trại", "Temporary Site Shed"],
+    ["cẩu tháp", "Tower Crane"],
+    ["vận thăng", "Material Hoist"],
+    ["trạm biến áp", "Transformer Substation"],
+    ["tủ điện tổng", "Main Switchboard (MSB)"],
+    ["tủ điện thi công", "Construction Distribution Board (DB-CONS)"],
+    ["tủ điện", "Electrical Distribution Panel"],
+    ["sơ đồ nguyên lý", "Single-Line Diagram (SLD)"],
+    ["hệ thống cấp điện", "Temporary Power Supply System"],
+    ["cấp điện thi công", "Temporary Construction Power Supply"],
+    ["chiếu sáng thi công", "Construction Site Lighting"],
+    ["hệ thống cấp thoát nước", "Temporary Water Supply & Drainage System"],
+    ["cấp thoát nước", "Water Supply & Drainage"],
+    ["bơm thoát nước", "Stormwater Drainage Pump"],
+    ["mương thoát nước", "Stormwater Drainage Ditch"],
+    ["giao thông nội bộ", "Internal Site Traffic Circulation"],
+    ["đường tạm", "Temporary Access Road"],
+    ["thông tin liên lạc", "Site Communication System"],
+    ["camera an ninh", "Security CCTV System"],
+    ["mặt đứng chi tiết", "Detailed Elevation"],
+    ["mặt cắt chi tiết", "Detailed Cross-Section"],
+    ["mặt bằng bố trí", "Layout Plan"],
+    ["phối cảnh 3d", "3D Perspective"],
+    ["mặt đứng", "Elevation"],
+    ["mặt cắt", "Cross-Section"],
+    ["mặt bằng", "Plan"],
+    ["phối cảnh", "Perspective"],
+    ["hình ảnh thực tế", "Site Reference Photo"],
+    ["hình ảnh minh họa", "Reference Illustration"],
+    ["hình ảnh tham khảo", "Reference Photo"],
+    ["hình ảnh khảo sát", "Site Survey Photo"],
+    ["hiện trạng khu đất", "Existing Site Conditions"],
+    ["đường điện", "Power Line"],
+    ["khu công nghiệp", "Industrial Park"],
+    ["nghiệm thu", "Inspection & Acceptance"],
+    ["chất lượng công trình", "Construction Quality"],
+    ["tiến độ thi công", "Construction Schedule"],
+    ["yêu cầu kỹ thuật", "Technical Specifications"],
+    ["nhà xưởng", "Factory Building"],
+    ["công trường", "Construction Site"],
+    ["công trình", "Project / Works"],
+    ["thi công", "Construction"],
+    ["vật tư", "Materials"],
+    ["thiết bị", "Equipment"],
+    ["phương án 1", "Option 1"],
+    ["phương án 2", "Option 2"],
+    ["loại 1", "Type 1"],
+    ["loại 2", "Type 2"],
+    ["bchct", "SMB"],
+    ["pccc", "Fire Protection (PCCC)"],
+    ["kcn", "Industrial Park"],
+    ["dự án", "Project"],
+    ["giai đoạn", "Phase"],
+    ["chi tiết", "Detail"],
+    ["khu vực", "Area"],
+    ["vị trí", "Location"],
+    ["lắp đặt", "Install"],
+    ["bố trí", "Arrange"],
+    ["xây dựng", "Construct"],
+    ["kiểm tra", "Inspect"],
+    ["bảo trì", "Maintain"],
+    ["tại", "at"],
+    ["và", "&"]
+  ];
+
+  // Post-processing rules to upgrade literal machine output into standard construction engineering English
+  const TECH_EN_POLISH_RULES = [
+    [/\bSite Command (?:Board|Committee)\b/gi, "Site Management Board"],
+    [/\bSite Control Board\b/gi, "Site Management Board"],
+    [/\bConstruction Command Board\b/gi, "Site Management Board"],
+    [/\bconstruction measures?\b/gi, "construction method statement"],
+    [/\bcar wash(?:ing)? bridge\b/gi, "wheel washing bay"],
+    [/\bvehicle wash(?:ing)? bridge\b/gi, "wheel washing bay"],
+    [/\bwater level machine\b/gi, "automatic optical level"],
+    [/\bgradienter\b/gi, "optical level"],
+    [/\blabor safety\b/gi, "occupational health & safety (HSE)"],
+    [/\bwork safety\b/gi, "occupational health & safety (HSE)"],
+    [/\bfire prevention and fighting\b/gi, "fire protection & fighting"],
+    [/\btemporary fence\b/gi, "temporary site hoarding"],
+    [/\brebar processing workshop\b/gi, "rebar fabrication workshop"],
+    [/\bsteel processing workshop\b/gi, "rebar fabrication workshop"],
+    [/\bsupervisory consultant\b/gi, "Supervision Consultant"],
+    [/\btechnical officers?\b/gi, "site engineers"],
+    [/\btechnical staff\b/gi, "site engineering staff"],
+    [/\bsurveying team\b/gi, "surveying team"],
+    [/\bpower cabinet\b/gi, "electrical distribution panel"],
+    [/\bmain electrical cabinet\b/gi, "Main Switchboard (MSB)"],
+    [/\bconstruction electrical cabinet\b/gi, "Construction Distribution Board (DB-CONS)"],
+    [/\bsub-?gate\b/gi, "secondary access gate"],
+    [/\bsecurity\s+security\b/gi, "security"],
+    [/\bemergency assembly point\b/gi, "Emergency Muster Point"],
+    [/\bcollecting garbage\b/gi, "waste collection"],
+    [/\btrash collection area\b/gi, "waste collection area"],
+    [/\bmaster plan\b/gi, "master site layout"],
+    [/\bthe Bidder\b/g, "the Contractor"]
+  ];
+
+  function applyTechnicalEnPolish(enText, isAllCapsHeading) {
+    let out = String(enText || "").trim();
+    if (!out) return "";
+    TECH_EN_POLISH_RULES.forEach(([re, rep]) => {
+      out = out.replace(re, rep);
+    });
+    out = out.replace(/\s{2,}/g, " ").trim();
+    if (isAllCapsHeading) return out.toUpperCase();
+    return out;
+  }
+
+  function translateOfflineTechnical(viText, isAllCapsHeading) {
+    let out = String(viText || "").trim();
+    if (!out) return "";
+    TECH_VI_EN_GLOSSARY.forEach(([vi, en]) => {
+      const esc = vi.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      const re = new RegExp("(^|[\\s,.;:()\\-/])" + esc + "(?=$|[\\s,.;:()\\-/])", "gi");
+      out = out.replace(re, (m, p1) => p1 + en);
+    });
+    out = applyTechnicalEnPolish(out, isAllCapsHeading);
+    if (!isAllCapsHeading && out.length > 0) {
+      out = out.charAt(0).toUpperCase() + out.slice(1);
+    }
+    return out;
+  }
+
+  async function translateTechnicalViToEn(viText, opts) {
+    const options = opts || {};
+    const raw = String(viText || "").trim();
+    if (!raw) return { text: "", mode: "empty" };
+
+    // Preserve leading bullet marker ("- ", "+ ", "• ") or sub-item prefix ("a. ", "b. ")
+    let prefix = "";
+    let core = raw;
+    const mBullet = raw.match(/^([-+•]\s+|[a-z]\.\s+)/i);
+    if (mBullet) {
+      prefix = mBullet[1];
+      core = raw.slice(prefix.length).trim();
+    }
+    if (!core) return { text: raw, mode: "empty" };
+
+    let translated = "";
+    let mode = "offline";
+
+    if (typeof fetch === "function") {
+      // 1. Primary: Google Translate public endpoint
+      try {
+        const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+        const tId = ctrl ? setTimeout(() => ctrl.abort(), 4000) : null;
+        const url = "https://translate.googleapis.com/translate_a/single?client=gtx&sl=vi&tl=en&dt=t&q=" + encodeURIComponent(core);
+        const res = await fetch(url, ctrl ? { signal: ctrl.signal } : undefined);
+        if (tId) clearTimeout(tId);
+        if (res && res.ok) {
+          const data = await res.json();
+          if (Array.isArray(data) && Array.isArray(data[0])) {
+            const joined = data[0].map(seg => (Array.isArray(seg) && seg[0]) ? seg[0] : "").join("").trim();
+            if (joined) {
+              translated = joined;
+              mode = "online";
+            }
+          }
+        }
+      } catch (e) {}
+
+      // 2. Secondary: MyMemory API
+      if (!translated) {
+        try {
+          const ctrl2 = typeof AbortController !== "undefined" ? new AbortController() : null;
+          const tId2 = ctrl2 ? setTimeout(() => ctrl2.abort(), 4000) : null;
+          const url2 = "https://api.mymemory.translated.net/get?q=" + encodeURIComponent(core) + "&langpair=vi|en";
+          const res2 = await fetch(url2, ctrl2 ? { signal: ctrl2.signal } : undefined);
+          if (tId2) clearTimeout(tId2);
+          if (res2 && res2.ok) {
+            const d2 = await res2.json();
+            const txt2 = d2 && d2.responseData && d2.responseData.translatedText;
+            if (txt2 && txt2.trim()) {
+              translated = txt2.trim();
+              mode = "online";
+            }
+          }
+        } catch (e) {}
+      }
+    }
+
+    if (translated) {
+      translated = applyTechnicalEnPolish(translated, !!options.allCaps);
+    } else {
+      translated = translateOfflineTechnical(core, !!options.allCaps);
+      mode = "offline";
+    }
+
+    return { text: prefix + translated, mode };
+  }
+
+  function extractCaptionPureText(el) {
+    if (!el) return "";
+    const existing = el.querySelector(".cap-text");
+    if (existing) return existing.textContent.trim();
+    const clone = el.cloneNode(true);
+    const badge = clone.querySelector(".fig-num-badge");
+    if (badge) badge.remove();
+    return clone.textContent.trim();
+  }
+
+  function wrapCaptionEditableSpan(el, initialText) {
+    if (!el) return null;
+    let span = el.querySelector(".cap-text");
+    if (!span) {
+      const badge = el.querySelector(".fig-num-badge");
+      el.textContent = "";
+      if (badge) {
+        badge.setAttribute("contenteditable", "false");
+        el.appendChild(badge);
+      }
+      span = document.createElement("span");
+      span.className = "cap-text bi-edit-target";
+      span.setAttribute("spellcheck", "false");
+      span.textContent = initialText;
+      el.appendChild(span);
+    } else {
+      span.textContent = initialText;
+    }
+    return span;
+  }
+
+  function syncTocLabelIfHeading(container, newViText) {
+    const hid = container && container.id;
+    if (!hid) return;
+    const tocLink = document.querySelector('#toc-ctt a[href="#' + hid + '"]');
+    if (!tocLink) return;
+    const numEl = container.querySelector(".sec-num, .sub-num");
+    const prefix = numEl ? (numEl.textContent.trim() + " ") : "";
+    tocLink.textContent = prefix + newViText;
+  }
+
+  function applyEditModeState() {
+    document.body.classList.toggle("edit-mode-on", editModeEnabled);
+    const btn = document.getElementById("btnToggleEditMode");
+    if (btn) {
+      btn.classList.toggle("active", editModeEnabled);
+      btn.textContent = editModeEnabled ? "✏ Sửa & Dịch: BẬT" : "✏ Sửa & Dịch: TẮT";
+    }
+    document.querySelectorAll("#ctt-docBody .bi-edit-target").forEach(el => {
+      el.setAttribute("contenteditable", editModeEnabled ? "true" : "false");
+    });
+  }
+
+  function wireBilingualPair(cfg) {
+    const { key, hostEl, barParent, viEl, enEl, allCaps, imgEl, headingEl } = cfg;
+    if (!viEl || !enEl || !hostEl || !barParent) return;
+
+    const origVi = viEl.textContent.trim();
+    const origEn = enEl.textContent.trim();
+    originalContentMap[key] = { vi: origVi, en: origEn };
+
+    hostEl.classList.add("bi-editable");
+    viEl.classList.add("bi-edit-target");
+    enEl.classList.add("bi-edit-target");
+    viEl.setAttribute("spellcheck", "false");
+    enEl.setAttribute("spellcheck", "false");
+    viEl.title = "Bấm để sửa tiếng Việt (tự động dịch sang tiếng Anh kỹ thuật)";
+    enEl.title = "Bấm để chỉnh sửa trực tiếp bản tiếng Anh";
+
+    const saved = customContentMap[key];
+    if (saved) {
+      viEl.textContent = saved.vi;
+      enEl.textContent = saved.en;
+      hostEl.classList.add("has-custom-edit");
+      if (imgEl && saved.vi) imgEl.alt = saved.vi;
+      if (headingEl && saved.vi) syncTocLabelIfHeading(headingEl, saved.vi);
+    }
+
+    const editBar = document.createElement("div");
+    editBar.className = "bi-edit-bar no-print";
+
+    const btnTrans = document.createElement("button");
+    btnTrans.type = "button";
+    btnTrans.className = "bi-action-btn";
+    btnTrans.textContent = "🌐 Dịch chuẩn KT";
+    btnTrans.title = "Dịch lại tiếng Việt sang tiếng Anh chuyên ngành xây dựng";
+
+    const btnReset = document.createElement("button");
+    btnReset.type = "button";
+    btnReset.className = "bi-action-btn bi-reset-btn";
+    btnReset.textContent = "↺ Khôi phục gốc";
+    btnReset.title = "Khôi phục đoạn nội dung song ngữ ban đầu";
+
+    const statusTag = document.createElement("span");
+    statusTag.className = "bi-status-tag";
+
+    editBar.appendChild(btnTrans);
+    editBar.appendChild(btnReset);
+    editBar.appendChild(statusTag);
+    barParent.appendChild(editBar);
+
+    let debounceTimer = null;
+    let translateSeq = 0;
+
+    async function triggerTranslate(showNotice) {
+      const viNow = viEl.textContent.trim();
+      if (!viNow) return;
+      const seq = ++translateSeq;
+      enEl.classList.add("is-translating");
+      hostEl.classList.add("is-busy");
+      barParent.classList.add("is-busy");
+      statusTag.textContent = "Đang dịch chuẩn kỹ thuật...";
+
+      const res = await translateTechnicalViToEn(viNow, { allCaps: !!allCaps });
+      if (seq !== translateSeq) return;
+
+      enEl.classList.remove("is-translating");
+      hostEl.classList.remove("is-busy");
+      barParent.classList.remove("is-busy");
+
+      if (res.text) enEl.textContent = res.text;
+      customContentMap[key] = { vi: viNow, en: enEl.textContent.trim() };
+      saveContentEdits();
+      hostEl.classList.add("has-custom-edit");
+      if (imgEl) imgEl.alt = viNow;
+      if (headingEl) syncTocLabelIfHeading(headingEl, viNow);
+
+      statusTag.textContent = res.mode === "online" ? "✓ Đã dịch tiếng Anh kỹ thuật" : "✓ Đã dịch (từ điển KT offline)";
+      setTimeout(() => {
+        if (statusTag.textContent.startsWith("✓")) statusTag.textContent = "";
+      }, 2800);
+      if (showNotice) {
+        showToast(res.mode === "online"
+          ? "Đã cập nhật & tự động dịch sang tiếng Anh kỹ thuật"
+          : "Đã cập nhật & dịch bằng từ điển kỹ thuật offline");
+      }
+    }
+
+    viEl.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && !e.shiftKey) {
+        e.preventDefault();
+        viEl.blur();
+      }
+    });
+
+    viEl.addEventListener("input", () => {
+      const viNow = viEl.textContent.trim();
+      customContentMap[key] = { vi: viNow, en: enEl.textContent.trim() };
+      saveContentEdits();
+      hostEl.classList.add("has-custom-edit");
+      if (imgEl) imgEl.alt = viNow;
+      if (headingEl) syncTocLabelIfHeading(headingEl, viNow);
+      clearTimeout(debounceTimer);
+      debounceTimer = setTimeout(() => triggerTranslate(false), 950);
+    });
+
+    viEl.addEventListener("blur", () => {
+      clearTimeout(debounceTimer);
+      const viNow = viEl.textContent.trim();
+      if (viNow && viNow !== originalContentMap[key].vi) {
+        triggerTranslate(true);
+      }
+    });
+
+    enEl.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && !e.shiftKey) {
+        e.preventDefault();
+        enEl.blur();
+      }
+    });
+
+    enEl.addEventListener("input", () => {
+      customContentMap[key] = { vi: viEl.textContent.trim(), en: enEl.textContent.trim() };
+      saveContentEdits();
+      hostEl.classList.add("has-custom-edit");
+    });
+
+    enEl.addEventListener("blur", () => {
+      const curEn = enEl.textContent.trim();
+      if (curEn !== originalContentMap[key].en) {
+        customContentMap[key] = { vi: viEl.textContent.trim(), en: curEn };
+        saveContentEdits();
+        showToast("Đã lưu chỉnh sửa tiếng Anh");
+      }
+    });
+
+    btnTrans.addEventListener("click", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      triggerTranslate(true);
+    });
+
+    btnReset.addEventListener("click", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      delete customContentMap[key];
+      saveContentEdits();
+      viEl.textContent = originalContentMap[key].vi;
+      enEl.textContent = originalContentMap[key].en;
+      hostEl.classList.remove("has-custom-edit");
+      if (imgEl) imgEl.alt = originalContentMap[key].vi;
+      if (headingEl) syncTocLabelIfHeading(headingEl, originalContentMap[key].vi);
+      statusTag.textContent = "";
+      showToast("Đã khôi phục nội dung gốc");
+    });
+  }
+
+  function initUnifiedBilingualEditor() {
+    loadContentEdits();
+    const docBody = document.getElementById("ctt-docBody");
+    if (!docBody) return;
+
+    // 1. Headings: doc-h2, doc-h3, me-diamond-h
+    docBody.querySelectorAll(".doc-h2, .doc-h3, .me-diamond-h").forEach((el, idx) => {
+      const viEl = el.querySelector(".lang-vi");
+      const enEl = el.querySelector(".lang-en");
+      if (!viEl || !enEl) return;
+      const key = "hd_" + (el.id || idx);
+      wireBilingualPair({
+        key,
+        hostEl: el,
+        barParent: el,
+        viEl,
+        enEl,
+        allCaps: el.classList.contains("doc-h2"),
+        headingEl: el
+      });
+    });
+
+    // 2. Body bilingual paragraphs & bullet points
+    docBody.querySelectorAll(".bilingual-pair").forEach((pair, idx) => {
+      const viEl = pair.querySelector(".lang-vi");
+      const enEl = pair.querySelector(".lang-en");
+      if (!viEl || !enEl) return;
+      wireBilingualPair({
+        key: "bp_" + idx,
+        hostEl: pair,
+        barParent: pair,
+        viEl,
+        enEl,
+        allCaps: false
+      });
+    });
+
+    // 3. Figure captions inside .diagram-card
+    docBody.querySelectorAll(".diagram-card").forEach((card, idx) => {
+      const img = card.querySelector("img[data-asset]");
+      const figcap = card.querySelector("figcaption");
+      if (!figcap) return;
+      const capViDiv = figcap.querySelector(".lang-vi");
+      const capEnDiv = figcap.querySelector(".lang-en");
+      if (!capViDiv || !capEnDiv) return;
+
+      const capKey = "cap_" + ((img && img.dataset.asset) ? img.dataset.asset : idx);
+      const origVi = extractCaptionPureText(capViDiv);
+      const origEn = extractCaptionPureText(capEnDiv);
+      const viSpan = wrapCaptionEditableSpan(capViDiv, origVi);
+      const enSpan = wrapCaptionEditableSpan(capEnDiv, origEn);
+
+      wireBilingualPair({
+        key: capKey,
+        hostEl: card,
+        barParent: figcap,
+        viEl: viSpan,
+        enEl: enSpan,
+        allCaps: false,
+        imgEl: img
+      });
+    });
+
+    // 4. Bind topbar Edit Mode toggle & Reset All Edits button
+    const btnEdit = document.getElementById("btnToggleEditMode");
+    if (btnEdit && !btnEdit._cttWired) {
+      btnEdit._cttWired = true;
+      btnEdit.addEventListener("click", () => {
+        editModeEnabled = !editModeEnabled;
+        try { localStorage.setItem(EDIT_MODE_STORAGE_KEY, editModeEnabled ? "1" : "0"); } catch (e) {}
+        applyEditModeState();
+        showToast(editModeEnabled
+          ? "Đã bật chế độ chỉnh sửa trực tiếp & tự động dịch song ngữ"
+          : "Đã tắt chế độ chỉnh sửa (chế độ chỉ đọc)");
+      });
+    }
+
+    const btnResetAll = document.getElementById("btnResetAllEdits");
+    if (btnResetAll && !btnResetAll._cttWired) {
+      btnResetAll._cttWired = true;
+      btnResetAll.addEventListener("click", () => {
+        customContentMap = {};
+        saveContentEdits();
+        docBody.querySelectorAll(".has-custom-edit .bi-reset-btn").forEach(b => b.click());
+        showToast("Đã khôi phục toàn bộ nội dung & ghi chú về bản gốc");
+      });
+    }
+
+    applyEditModeState();
+    updateResetAllButton();
+  }
+
+
+  function syncCttInteractiveTools(dId) {
+    const isCtt = (dId === "ctt");
+    document.body.classList.toggle("is-ctt-active", isCtt);
+    if (!isCtt) {
+      document.body.classList.remove("auto-layout-on");
+      document.body.classList.remove("edit-mode-on");
+      return;
+    }
+    const docBody = document.getElementById("ctt-docBody");
+    if (!docBody) return;
+    if (!docBody._cttInited) {
+      docBody._cttInited = true;
+      initFigureUploadControls();
+      initUnifiedBilingualEditor();
+    }
+    rebalanceDocumentLayout();
+    applyEditModeState();
+    updateResetAllButton();
   }
 
   window.cbcHostBridge = {
