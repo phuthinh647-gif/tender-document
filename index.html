@@ -5380,7 +5380,7 @@ CREATE POLICY "Admin Write" ON tender_projects FOR ALL TO authenticated USING (t
                 DỰ ÁN NHÀ MÁY CHẾ BIẾN THỰC PHẨM TẠI TỈNH HƯNG YÊN
               </h1>
               <p class="text-xs sm:text-sm text-slate-300 truncate">
-                Phân hệ 6: Thuyết Minh Hồ Sơ • Vật tư (HS-06,07) • Tiến độ &amp; Thầu phụ (HS-04,05) • Rủi ro (HS-03) • Bảo hành-Bảo trì (HS-01,02)
+                Phân hệ 6: Thuyết Minh Hồ Sơ • Vật tư (HS-06,07) • Tiến độ &amp; Thầu phụ (HS-04,05) • Rủi ro (HS-03) • Bảo hành-Bảo trì (HS-01,02) • Công tác tạm (CTT)
               </p>
             </div>
           </div>
@@ -5521,6 +5521,26 @@ CREATE POLICY "Admin Write" ON tender_projects FOR ALL TO authenticated USING (t
               <span class="min-w-0">
                 <span class="block text-xs font-bold leading-snug">Vận hành &amp; Bảo trì Cơ điện (M&amp;E)</span>
                 <span class="block text-[10px] text-slate-500 truncate">M&amp;E O&amp;M Manual • 48 trang gốc</span>
+              </span>
+            </button>
+          </div>
+
+          <!-- NỘI DUNG 5: THUYẾT MINH CÔNG TÁC TẠM (CTT) -->
+          <div class="rounded-2xl border border-slate-200/90 bg-slate-50/70 p-2.5 space-y-1.5">
+            <div class="flex items-center justify-between px-1">
+              <span class="text-[11px] font-extrabold uppercase tracking-wider text-amber-800 flex items-center gap-1.5">
+                <i data-lucide="hard-hat" class="w-3.5 h-3.5 text-amber-600"></i>
+                <span>5. Thuyết minh công tác tạm</span>
+              </span>
+              <span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-700">CTT</span>
+            </div>
+            <button type="button" data-embedded-mod="narrative" data-embedded-group="nar-temp-works" data-embedded-dossier="ctt"
+              onclick="selectEmbeddedDossier('narrative', 'nar-temp-works', 'ctt')"
+              class="cbc-emb-btn w-full text-left px-2.5 py-2 rounded-xl border transition flex items-start gap-2 bg-white text-slate-700 border-slate-200 hover:bg-amber-50">
+              <span class="px-1.5 py-0.5 rounded text-[10px] font-extrabold bg-amber-100 text-amber-800 shrink-0 mt-0.5">CTT</span>
+              <span class="min-w-0">
+                <span class="block text-xs font-bold leading-snug">Kế hoạch Công tác tạm</span>
+                <span class="block text-[10px] text-slate-500 truncate">Site Facilities Plan • 23 trang gốc</span>
               </span>
             </button>
           </div>
@@ -20439,6 +20459,14 @@ Trả về JSON array: [{"id":"ID vị trí","jdDuties":"Nhiệm vụ trích xu�
         dossiers: [
           { id: 'hs01', code: 'HS-01', title: 'HS-01: Bảo hành & Bảo trì Xây dựng' },
           { id: 'hs02', code: 'HS-02', title: 'HS-02: Vận hành & Bảo trì Cơ điện (M&E)' }
+        ]
+      },
+      'nar-temp-works': {
+        mod: 'narrative',
+        label: 'Nội dung 5: Thuyết minh công tác tạm',
+        badgeClass: 'bg-amber-100 text-amber-800',
+        dossiers: [
+          { id: 'ctt', code: 'CTT', title: 'CTT: Kế hoạch Công tác tạm (Site Facilities Plan)' }
         ]
       },
       'me-elec': {"mod": "me", "label": "1. Hồ sơ Điện", "badgeClass": "bg-amber-100 text-amber-800", "dossiers": [{"id": "hs11", "code": "HS-11", "title": "HS-11: BPTC Chống Sét & Nối Đất", "pagesLabel": "31 trang gốc", "file": "items/hs11.html"}, {"id": "hs12", "code": "HS-12", "title": "HS-12: BPTC Mương Cáp & Ống Điện", "pagesLabel": "34 trang gốc", "file": "items/hs12.html"}, {"id": "hs13", "code": "HS-13", "title": "HS-13: BPTC Thang, Máng Cáp Điện", "pagesLabel": "26 trang gốc", "file": "items/hs13.html"}, {"id": "hs14", "code": "HS-14", "title": "HS-14: BPTC Công Tắc & Ổ Cắm", "pagesLabel": "23 trang gốc", "file": "items/hs14.html"}, {"id": "hs15", "code": "HS-15", "title": "HS-15: BPTC Tủ Điện Hạ Thế & UPS", "pagesLabel": "30 trang gốc", "file": "items/hs15.html"}, {"id": "hs16", "code": "HS-16", "title": "HS-16: BPTC Tủ Trung Thế (MV)", "pagesLabel": "23 trang gốc", "file": "items/hs16.html"}, {"id": "hs17", "code": "HS-17", "title": "HS-17: BPTC Máy Biến Áp", "pagesLabel": "26 trang gốc", "file": "items/hs17.html"}, {"id": "hs18", "code": "HS-18", "title": "HS-18: BPTC Máy Phát Điện", "pagesLabel": "27 trang gốc", "file": "items/hs18.html"}, {"id": "hs19", "code": "HS-19", "title": "HS-19: BPTC Thiết Bị Trường", "pagesLabel": "34 trang gốc", "file": "items/hs19.html"}, {"id": "hs20", "code": "HS-20", "title": "HS-20: BPTC Cáp & Busway", "pagesLabel": "40 trang gốc", "file": "items/hs20.html"}, {"id": "hs21", "code": "HS-21", "title": "HS-21: BPTC Hệ Thống Báo Cháy", "pagesLabel": "25 trang gốc", "file": "items/hs21.html"}]},

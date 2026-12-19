@@ -114,6 +114,20 @@
         }
       ]
     },
+    "nar-temp-works": {
+      "mod": "narrative",
+      "label": "Nội dung 5: Thuyết minh công tác tạm",
+      "badgeClass": "bg-amber-100 text-amber-800",
+      "dossiers": [
+        {
+          "id": "ctt",
+          "code": "CTT",
+          "title": "CTT: Kế hoạch Công tác tạm (Site Facilities Plan)",
+          "pagesLabel": "23 trang gốc",
+          "file": "items/ctt.html"
+        }
+      ]
+    },
     "me-elec": {
       "mod": "me",
       "label": "1. Hồ sơ Điện",

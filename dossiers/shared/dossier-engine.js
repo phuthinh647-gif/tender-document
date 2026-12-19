@@ -1,6 +1,6 @@
 (function() {
 
-  const SHARED_ASSETS = { cbcLogo: "assets/cbcLogo.webp", coverArch: "assets/coverArch.webp", jakobLogo: "assets/jakobLogo.webp" };
+  const SHARED_ASSETS = { cbcLogo: "assets/cbcLogo.webp", coverArch: "assets/coverArch.webp", jakobLogo: "assets/jakobLogo.webp", isoBadge: "assets/isoBadge.webp" };
   document.querySelectorAll('[data-asset]').forEach(el => {
     const uri = SHARED_ASSETS[el.dataset.asset];
     if (!uri) return;
@@ -87,6 +87,14 @@
       shortTitle: "HS-10: Kế Hoạch QA/QC Cơ Điện (MEPF)",
       pagesLabel: "49 trang gốc",
       tocHeading: "Mục lục · HS-10",
+      hasMatrix: false,
+      items: []
+    },
+    ctt: {
+      code: "CTT",
+      shortTitle: "CTT: Kế Hoạch Công Tác Tạm (Site Facilities Plan)",
+      pagesLabel: "23 trang gốc",
+      tocHeading: "Mục lục · CTT",
       hasMatrix: false,
       items: []
     }
