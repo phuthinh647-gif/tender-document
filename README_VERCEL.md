@@ -13,3 +13,4 @@
 1. Giải nén file `.zip` này thành 1 thư mục dự án.
 2. Push lên GitHub rồi import vào **Vercel** (Framework Preset: `Other`, không cần lệnh build), hoặc chạy `vercel --prod` ngay trong thư mục gốc.
 3. Lưu ý: Do trình duyệt chặn `fetch()` ở giao thức `file://`, nếu chạy thử trên máy tính cá nhân hãy mở qua HTTP server cục bộ (VD: `npx serve .` hoặc VS Code Live Server).
+
