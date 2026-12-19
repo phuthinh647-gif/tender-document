@@ -8190,6 +8190,7 @@ CREATE POLICY "Admin Write" ON tender_projects FOR ALL TO authenticated USING (t
       const r = await fetchCloudProject(target);
       if (r.status === 'ok') {
         await hydrateUnifiedPayload(r.data, target);
+        await loadCttFromCloud(target);
         loadedSlug = target;
         projectStatus = 'ok';
         return true;
@@ -8215,6 +8216,95 @@ CREATE POLICY "Admin Write" ON tender_projects FOR ALL TO authenticated USING (t
           body: JSON.stringify({ slug: '_glossary', data: { entries: USER_GLOSSARY }, updated_at: new Date().toISOString() })
         });
       } catch (e) {}
+    }
+
+    function getLiveCttStateSnapshot() {
+      let snap = (typeof state !== 'undefined' && state && state.cttDossierData) ? state.cttDossierData : null;
+      try {
+        const nf = document.getElementById('narrativeDossierFrame');
+        if (nf && nf.contentWindow && nf.contentWindow.cbcHostBridge && typeof nf.contentWindow.cbcHostBridge.getCttState === 'function') {
+          const live = nf.contentWindow.cbcHostBridge.getCttState();
+          if (live && (
+            Object.keys(live.customImgs || {}).length > 0 ||
+            (live.deletedFigs || []).length > 0 ||
+            (live.insertedFigs || []).length > 0 ||
+            Object.keys(live.customContent || {}).length > 0 ||
+            live.autoLayout === false ||
+            snap
+          )) {
+            snap = live;
+            if (typeof state !== 'undefined' && state) state.cttDossierData = live;
+          }
+        }
+      } catch (e) {}
+      return snap;
+    }
+
+    async function loadCttFromCloud(slug) {
+      const target = slug || currentSlug;
+      if (!target) return null;
+      try {
+        const r = await fetchCloudProject('_ctt_' + target);
+        if (r.status === 'ok' && r.data && typeof r.data === 'object') {
+          if (typeof state !== 'undefined' && state) {
+            state.cttDossierData = r.data;
+            if (typeof saveStateLocal === 'function') saveStateLocal();
+          }
+          if (typeof syncDossierFramesMeta === 'function') syncDossierFramesMeta();
+          return r.data;
+        }
+      } catch (e) {
+        console.warn('[CTT Cloud] Load warning:', e);
+      }
+      return null;
+    }
+
+    async function saveCttToCloud(slug, explicitSnap, notifyFrame = false) {
+      const cfg = getActiveCloudConfig();
+      const target = slug || currentSlug;
+      const snap = explicitSnap || getLiveCttStateSnapshot();
+      if (!cfg.supabaseUrl || !cfg.supabaseAnonKey || !adminAccessToken || !target) {
+        if (notifyFrame) {
+          showToast('Cần đăng nhập tài khoản Supabase Admin để lưu Mục 5 lên Cloud', true);
+        }
+        return { ok: false, reason: 'auth' };
+      }
+      if (!snap) return { ok: true, skipped: true };
+      try {
+        const res = await fetch(`${cfg.supabaseUrl}/rest/v1/tender_projects?on_conflict=slug`, {
+          method: 'POST',
+          headers: { ...cloudAuthHeaders(cfg, adminAccessToken), 'Content-Type': 'application/json', Prefer: 'resolution=merge-duplicates' },
+          body: JSON.stringify({ slug: '_ctt_' + target, data: snap, updated_at: new Date().toISOString() })
+        });
+        if (res.ok) {
+          if (typeof state !== 'undefined' && state) {
+            state.cttDossierData = snap;
+            if (typeof saveStateLocal === 'function') saveStateLocal();
+          }
+          const nRep = Object.keys(snap.customImgs || {}).length;
+          const nIns = (snap.insertedFigs || []).length;
+          const nDel = (snap.deletedFigs || []).length;
+          const summary = `Đã lưu Mục 5 lên Cloud (${nRep} ảnh thay, ${nIns} ảnh chèn, ${nDel} ảnh ẩn)!`;
+          if (notifyFrame) {
+            showToast(summary);
+            const nf = document.getElementById('narrativeDossierFrame');
+            if (nf && nf.contentWindow) {
+              nf.contentWindow.postMessage({ type: 'cbc-ctt-cloud-saved', message: summary }, '*');
+            }
+          }
+          return { ok: true, summary };
+        } else {
+          const errTxt = await res.text();
+          console.error('[CTT Cloud] Save failed:', res.status, errTxt);
+          const errMsg = `Lỗi lưu Mục 5 lên Cloud (HTTP ${res.status})`;
+          if (notifyFrame) showToast(errMsg, true);
+          return { ok: false, status: res.status };
+        }
+      } catch (e) {
+        console.error('[CTT Cloud] Save error:', e);
+        if (notifyFrame) showToast('Không thể kết nối Supabase để lưu Mục 5', true);
+        return { ok: false };
+      }
     }
 
     async function saveToSupabase() {
@@ -8262,7 +8352,10 @@ CREATE POLICY "Admin Write" ON tender_projects FOR ALL TO authenticated USING (t
           projectStatus = 'ok';
           explicitSlug = true;
           setUrlSlug(slug);
-          showToast(`Đã lưu & xuất bản dự án "${slug}" lên Web!`);
+          const cttRes = await saveCttToCloud(slug, null, false);
+          showToast(cttRes && cttRes.summary
+            ? `Đã lưu dự án "${slug}" + Mục 5 lên Cloud!`
+            : `Đã lưu & xuất bản dự án "${slug}" lên Web!`);
           await saveGlossaryToCloud();
           await fetchCloudProjectList();
           renderAll();
@@ -8313,6 +8406,7 @@ CREATE POLICY "Admin Write" ON tender_projects FOR ALL TO authenticated USING (t
         if (r.status === 'ok') {
           const viewerLang = appState.lang;
           await hydrateUnifiedPayload(r.data, slug, true);
+          await loadCttFromCloud(slug);
           if (!isAdmin && viewerLang) appState.lang = viewerLang; // giữ ngôn ngữ khách đang chọn
           currentSlug = slug; loadedSlug = slug; explicitSlug = true; projectStatus = 'ok';
           setUrlSlug(slug);
@@ -16664,7 +16758,8 @@ Trả về JSON array: [{"id":"ID vị trí","jdDuties":"Nhiệm vụ trích xu�
           }
         }
       } catch (e) {}
-      return { ...state, cttDossierData: cttSnap, orgDossier: orgClone };
+      const { cttDossierData: _omitCttFromMain, ...stateWithoutHeavyCtt } = state || {};
+      return { ...stateWithoutHeavyCtt, orgDossier: orgClone };
     }
 
     // Dự án chưa có hồ sơ Tổ chức & RACI: dùng hồ sơ trống, không giữ lại nhân sự / sơ đồ của dự án trước
@@ -20694,7 +20789,7 @@ Trả về JSON array: [{"id":"ID vị trí","jdDuties":"Nhiệm vụ trích xu�
         st.ready = true;
         pushStateToDossierFrame(mod);
       }, { once: true });
-      frame.src = 'dossiers/viewer.html?id=' + encodeURIComponent(st.dossierId) + '&embedded=1';
+      frame.src = 'dossiers/viewer.html?id=' + encodeURIComponent(st.dossierId) + '&embedded=1&v=9';
     }
 
     function selectEmbeddedDossier(mod, groupId, dossierId) {
@@ -21210,6 +21305,16 @@ Trả về JSON array: [{"id":"ID vị trí","jdDuties":"Nhiệm vụ trích xu�
         if (typeof state !== 'undefined' && state) {
           state.cttDossierData = d.cttState;
           if (typeof saveStateLocal === 'function') saveStateLocal();
+        }
+        return;
+      }
+      if (d.type === 'cbc-ctt-request-cloud-save') {
+        if (d.cttState && typeof state !== 'undefined' && state) {
+          state.cttDossierData = d.cttState;
+          if (typeof saveStateLocal === 'function') saveStateLocal();
+        }
+        if (typeof saveCttToCloud === 'function') {
+          saveCttToCloud(currentSlug, d.cttState || null, true);
         }
         return;
       }

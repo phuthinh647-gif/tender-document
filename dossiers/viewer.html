@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>CBC Hồ Sơ Số — Trình Xem Chuẩn A4</title>
-<link rel="stylesheet" href="shared/dossier-engine.css?v=7">
+<link rel="stylesheet" href="shared/dossier-engine.css?v=9">
 </head>
 <body class="mode-bi view-a4">
 <div id="dossierLoadingBanner" class="dossier-loading-banner">Đang tải hồ sơ...</div>
@@ -55,6 +55,7 @@
       <button type="button" class="seg-btn" data-view="full">Toàn màn hình</button>
     </div>
 
+    <button type="button" class="icon-btn ctt-only-ctrl" id="btnSaveCttCloud" style="background:#ecfdf5;color:#047857;border-color:#6ee7b7;font-weight:700;" title="Lưu ngay ảnh &amp; nội dung Mục 5 lên Supabase Cloud">☁ Lưu Cloud</button>
     <button type="button" class="icon-btn insert-fig-btn ctt-only-ctrl" id="btnInsertFigure" title="Chèn thêm hình ảnh mới vào bất kỳ mục nào (tự động cập nhật thứ tự hình)">➕ Chèn ảnh</button>
     <button type="button" class="icon-btn auto-on ctt-only-ctrl" id="btnAutoLayout" title="Tự động cân chỉnh bố cục, ghép lưới &amp; đánh lại số hình khi xoá ảnh">✦ Tự cân chỉnh: BẬT</button>
     <button type="button" class="icon-btn restore-btn ctt-only-ctrl" id="btnRestoreDeletedImgs" title="Xem và khôi phục các hình ảnh đã xoá">↺ Ảnh đã xoá (<span id="deletedImgsCount">0</span>)</button>
@@ -301,6 +302,6 @@
 
 
 <div class="cbc-viewer-print-block">Chế độ Chỉ xem — Vui lòng đăng nhập quyền Admin để in hoặc xuất PDF hồ sơ này.</div>
-<script src="shared/dossier-engine.js?v=7"></script>
+<script src="shared/dossier-engine.js?v=9"></script>
 </body>
 </html>

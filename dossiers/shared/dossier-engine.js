@@ -1185,6 +1185,17 @@ hs11: {
         if (typeof closeInsertFigModal === "function") closeInsertFigModal();
       }
     }
+    if (typeof applyCttStateFromHost === "function" && ("cttData" in meta)) {
+      const prevSlug = _lastSyncedHostSlug;
+      const newSlug = meta.projectSlug || "";
+      const switchedProject = !!(prevSlug && newSlug && prevSlug !== newSlug);
+      if (newSlug) _lastSyncedHostSlug = newSlug;
+      if (meta.cttData) {
+        applyCttStateFromHost(meta.cttData);
+      } else if (switchedProject) {
+        applyCttStateFromHost(null);
+      }
+    }
     if (meta.project) projectMeta.project = String(meta.project).trim();
     if (meta.client) projectMeta.client = String(meta.client).trim();
     if (meta.location) projectMeta.location = String(meta.location).trim();
@@ -1279,8 +1290,10 @@ hs11: {
   function saveCustomFigImgs() {
     try {
       localStorage.setItem(FIG_IMG_KEY, JSON.stringify(customFigImgs));
+      notifyHostCttChanged();
       return true;
     } catch (e) {
+      notifyHostCttChanged();
       return false;
     }
   }
@@ -1295,7 +1308,7 @@ hs11: {
       showToast("Vui lòng chọn tệp hình ảnh (PNG, JPG, WebP...)");
       return;
     }
-    compressUploadImage(file, 1400, "image/jpeg", 0.84, (dataUrl) => {
+    compressUploadImage(file, 1000, "image/jpeg", 0.75, (dataUrl) => {
       img.src = dataUrl;
       card.classList.add("has-custom-img");
       if (assetKey.startsWith("custom_fig_")) {
@@ -1443,10 +1456,12 @@ hs11: {
 
   function saveDeletedFigs() {
     try { localStorage.setItem(DELETED_FIG_KEY, JSON.stringify([...deletedFigKeys])); } catch (e) {}
+    notifyHostCttChanged();
   }
 
   function saveAutoLayoutPref() {
     try { localStorage.setItem(AUTO_LAYOUT_KEY, autoLayoutEnabled ? "1" : "0"); } catch (e) {}
+    notifyHostCttChanged();
   }
 
   function unwrapAutoFigRows(root) {
@@ -1713,6 +1728,7 @@ hs11: {
     try {
       localStorage.setItem(CONTENT_STORAGE_KEY, JSON.stringify(customContentMap));
     } catch (e) {}
+    notifyHostCttChanged();
     updateResetAllButton();
   }
 
@@ -2299,8 +2315,10 @@ hs11: {
   function saveInsertedFigs() {
     try {
       localStorage.setItem(INSERTED_FIGS_KEY, JSON.stringify(insertedFigsList));
+      notifyHostCttChanged();
       return true;
     } catch (e) {
+      notifyHostCttChanged();
       return false;
     }
   }
@@ -2495,7 +2513,7 @@ hs11: {
     let processed = 0;
     const total = files.length;
     files.forEach((file, idx) => {
-      compressUploadImage(file, 1400, "image/jpeg", 0.84, (dataUrl) => {
+      compressUploadImage(file, 1000, "image/jpeg", 0.75, (dataUrl) => {
         const id = "custom_fig_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6);
         const capVi = total > 1 ? (baseVi + " (" + (idx + 1) + ")") : baseVi;
         const capEn = total > 1 ? (baseEn + " (" + (idx + 1) + ")") : baseEn;
@@ -2599,6 +2617,20 @@ hs11: {
       });
     }
 
+    const btnCloudSave = document.getElementById("btnSaveCttCloud");
+    if (btnCloudSave && !btnCloudSave._cttWired) {
+      btnCloudSave._cttWired = true;
+      btnCloudSave.addEventListener("click", () => {
+        if (isViewerOnly()) return;
+        const snap = exportCttState();
+        notifyHostCttChanged();
+        try {
+          window.parent.postMessage({ type: "cbc-ctt-request-cloud-save", cttState: snap }, "*");
+          showToast("Đang lưu dữ liệu Mục 5 lên Cloud...");
+        } catch (e) {}
+      });
+    }
+
     const btnTopInsert = document.getElementById("btnInsertFigure");
     if (btnTopInsert && !btnTopInsert._cttWired) {
       btnTopInsert._cttWired = true;
@@ -2639,6 +2671,105 @@ hs11: {
     }
   }
 
+
+  // ---- Cloud Sync Bridge for CTT State (Host <-> Iframe) ----
+  let _pendingHostCttState = undefined;
+  let _isApplyingHostCtt = false;
+  let _lastSyncedHostSlug = null;
+
+  function exportCttState() {
+    return {
+      customImgs: Object.assign({}, customFigImgs),
+      deletedFigs: Array.from(deletedFigKeys),
+      insertedFigs: Array.isArray(insertedFigsList) ? insertedFigsList.map(x => Object.assign({}, x)) : [],
+      customContent: Object.assign({}, customContentMap),
+      autoLayout: !!autoLayoutEnabled
+    };
+  }
+
+  function notifyHostCttChanged() {
+    if (_isApplyingHostCtt || !IS_EMBEDDED) return;
+    try {
+      window.parent.postMessage({
+        type: "cbc-ctt-state-changed",
+        cttState: exportCttState()
+      }, "*");
+    } catch (e) {}
+  }
+
+  function applyCttStateFromHost(cttData) {
+    _pendingHostCttState = cttData || null;
+    _isApplyingHostCtt = true;
+    try {
+      const data = (cttData && typeof cttData === "object") ? cttData : {};
+      customFigImgs = (data.customImgs && typeof data.customImgs === "object") ? Object.assign({}, data.customImgs) : {};
+      deletedFigKeys = new Set(Array.isArray(data.deletedFigs) ? data.deletedFigs : []);
+      insertedFigsList = Array.isArray(data.insertedFigs) ? data.insertedFigs.map(x => Object.assign({}, x)) : [];
+      customContentMap = (data.customContent && typeof data.customContent === "object") ? Object.assign({}, data.customContent) : {};
+      autoLayoutEnabled = (typeof data.autoLayout === "boolean") ? data.autoLayout : true;
+
+      // Mirror to localStorage safely (best-effort; IndexedDB + Supabase hold authoritative copy)
+      try { localStorage.setItem(FIG_IMG_KEY, JSON.stringify(customFigImgs)); } catch (e) {}
+      try { localStorage.setItem(DELETED_FIG_KEY, JSON.stringify(Array.from(deletedFigKeys))); } catch (e) {}
+      try { localStorage.setItem(INSERTED_FIGS_KEY, JSON.stringify(insertedFigsList)); } catch (e) {}
+      try { localStorage.setItem(CONTENT_STORAGE_KEY, JSON.stringify(customContentMap)); } catch (e) {}
+      try { localStorage.setItem(AUTO_LAYOUT_KEY, autoLayoutEnabled ? "1" : "0"); } catch (e) {}
+
+      // If CTT is currently mounted in DOM, re-apply live
+      const docBody = document.getElementById("ctt-docBody");
+      if (docBody && activeDossierId === "ctt") {
+        // 1. Remove previously mounted inserted figures and re-mount from Cloud state
+        unwrapAutoFigRows(docBody);
+        docBody.querySelectorAll(".diagram-card.ctt-inserted-fig").forEach(el => el.remove());
+
+        // 2. Sync original figure images (custom vs default)
+        docBody.querySelectorAll(".diagram-card:not(.ctt-inserted-fig)").forEach(card => {
+          const meta = getCardFigureMeta(card);
+          if (!meta) return;
+          const { img, assetKey } = meta;
+          if (customFigImgs[assetKey]) {
+            img.src = customFigImgs[assetKey];
+            card.classList.add("has-custom-img");
+          } else {
+            img.src = img.dataset.origSrc || SHARED_ASSETS[assetKey] || ("assets/" + assetKey + ".webp");
+            card.classList.remove("has-custom-img");
+          }
+        });
+
+        // 3. Re-mount inserted figures
+        insertedFigsList.forEach(rec => {
+          if (customFigImgs[rec.id]) rec.dataUrl = customFigImgs[rec.id];
+          mountInsertedFigureIntoDom(rec);
+        });
+
+        // 4. Sync edited bilingual text & captions
+        docBody.querySelectorAll(".bi-editable").forEach(host => {
+          const key = host.dataset.editKey;
+          if (!key) return;
+          const saved = customContentMap[key];
+          const orig = originalContentMap[key];
+          const viEl = host.querySelector(".bi-edit-target.lang-vi, .lang-vi .bi-edit-target");
+          const enEl = host.querySelector(".bi-edit-target.lang-en, .lang-en .bi-edit-target");
+          if (saved) {
+            if (viEl && typeof saved.vi === "string") viEl.textContent = saved.vi;
+            if (enEl && typeof saved.en === "string") enEl.textContent = saved.en;
+            host.classList.add("has-custom-edit");
+          } else if (orig) {
+            if (viEl) viEl.textContent = orig.vi;
+            if (enEl) enEl.textContent = orig.en;
+            host.classList.remove("has-custom-edit");
+          }
+        });
+
+        rebalanceDocumentLayout();
+        applyEditModeState();
+        updateResetAllButton();
+      }
+    } finally {
+      _isApplyingHostCtt = false;
+    }
+  }
+
   function syncCttInteractiveTools(dId) {
     const isCtt = (dId === "ctt");
     document.body.classList.toggle("is-ctt-active", isCtt);
@@ -2654,6 +2785,9 @@ hs11: {
       initFigureUploadControls();
       initUnifiedBilingualEditor();
       initInsertFigureControls();
+      if (_pendingHostCttState !== undefined) {
+        applyCttStateFromHost(_pendingHostCttState);
+      }
     }
     rebalanceDocumentLayout();
     applyEditModeState();
@@ -2675,6 +2809,9 @@ hs11: {
     },
     getActiveDossier: function() {
       return activeDossierId;
+    },
+    getCttState: function() {
+      return (typeof exportCttState === "function") ? exportCttState() : null;
     }
   };
 
@@ -2687,6 +2824,8 @@ hs11: {
       window.cbcHostBridge.switchDossier(d.dossierId);
     } else if (d.type === "cbc-host-print") {
       window.cbcHostBridge.printActive();
+    } else if (d.type === "cbc-ctt-cloud-saved") {
+      showToast(d.message || "Đã lưu dữ liệu Mục 5 lên Cloud!");
     }
   });
 
