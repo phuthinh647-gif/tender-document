@@ -1177,6 +1177,12 @@ hs11: {
     if (typeof meta.isAdmin === "boolean") {
       hostIsAdmin = meta.isAdmin;
       document.body.classList.toggle("cbc-viewer-only", !hostIsAdmin);
+      if (typeof applyEditModeState === "function" && activeDossierId === "ctt") {
+        applyEditModeState();
+      }
+      if (!hostIsAdmin && typeof closeDeletedModal === "function") {
+        closeDeletedModal();
+      }
     }
     if (meta.project) projectMeta.project = String(meta.project).trim();
     if (meta.client) projectMeta.client = String(meta.client).trim();
@@ -1278,7 +1284,12 @@ hs11: {
     }
   }
 
+  function isViewerOnly() {
+    return document.body.classList.contains("cbc-viewer-only");
+  }
+
   function applyCustomFigureImage(card, img, assetKey, file) {
+    if (isViewerOnly()) return;
     if (!file || !file.type || !file.type.startsWith("image/")) {
       showToast("Vui lòng chọn tệp hình ảnh (PNG, JPG, WebP...)");
       return;
@@ -1336,6 +1347,7 @@ hs11: {
       btnUpload.addEventListener("click", (e) => {
         e.preventDefault();
         e.stopPropagation();
+        if (isViewerOnly()) return;
         activeFigureTarget = { card, img, assetKey };
         if (figureImgInput) figureImgInput.click();
       });
@@ -1348,6 +1360,7 @@ hs11: {
       btnReset.addEventListener("click", (e) => {
         e.preventDefault();
         e.stopPropagation();
+        if (isViewerOnly()) return;
         delete customFigImgs[assetKey];
         saveCustomFigImgs();
         img.src = img.dataset.origSrc || SHARED_ASSETS[assetKey] || ("assets/" + assetKey + ".webp");
@@ -1374,11 +1387,13 @@ hs11: {
 
       // Drag & drop support onto any figure card
       card.addEventListener("dragover", (e) => {
+        if (isViewerOnly()) return;
         e.preventDefault();
         card.classList.add("drag-over");
       });
       card.addEventListener("dragleave", () => card.classList.remove("drag-over"));
       card.addEventListener("drop", (e) => {
+        if (isViewerOnly()) return;
         e.preventDefault();
         card.classList.remove("drag-over");
         const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
@@ -1545,6 +1560,7 @@ hs11: {
   }
 
   function deleteFigureCard(assetKey) {
+    if (isViewerOnly()) return;
     if (!assetKey) return;
     deletedFigKeys.add(assetKey);
     saveDeletedFigs();
@@ -1555,6 +1571,7 @@ hs11: {
   }
 
   function restoreFigureCard(assetKey) {
+    if (isViewerOnly()) return;
     if (!assetKey) return;
     deletedFigKeys.delete(assetKey);
     saveDeletedFigs();
@@ -1565,6 +1582,7 @@ hs11: {
   }
 
   function restoreAllDeletedFigures() {
+    if (isViewerOnly()) return;
     deletedFigKeys.clear();
     saveDeletedFigs();
     rebalanceDocumentLayout();
@@ -1624,6 +1642,7 @@ hs11: {
   }
 
   function openDeletedModal() {
+    if (isViewerOnly()) return;
     renderDeletedImgsModal();
     if (deletedImgsModal) deletedImgsModal.classList.add("open");
   }
@@ -1634,6 +1653,7 @@ hs11: {
   const btnAutoLayoutEl = document.getElementById("btnAutoLayout");
   if (btnAutoLayoutEl) {
     btnAutoLayoutEl.addEventListener("click", () => {
+      if (isViewerOnly()) return;
       autoLayoutEnabled = !autoLayoutEnabled;
       saveAutoLayoutPref();
       rebalanceDocumentLayout();
@@ -1985,14 +2005,15 @@ hs11: {
   }
 
   function applyEditModeState() {
-    document.body.classList.toggle("edit-mode-on", editModeEnabled);
+    const canEdit = editModeEnabled && !isViewerOnly();
+    document.body.classList.toggle("edit-mode-on", canEdit);
     const btn = document.getElementById("btnToggleEditMode");
     if (btn) {
-      btn.classList.toggle("active", editModeEnabled);
-      btn.textContent = editModeEnabled ? "✏ Sửa & Dịch: BẬT" : "✏ Sửa & Dịch: TẮT";
+      btn.classList.toggle("active", canEdit);
+      btn.textContent = canEdit ? "✏ Sửa & Dịch: BẬT" : "✏ Sửa & Dịch: TẮT";
     }
     document.querySelectorAll("#ctt-docBody .bi-edit-target").forEach(el => {
-      el.setAttribute("contenteditable", editModeEnabled ? "true" : "false");
+      el.setAttribute("contenteditable", canEdit ? "true" : "false");
     });
   }
 
@@ -2048,6 +2069,7 @@ hs11: {
     let translateSeq = 0;
 
     async function triggerTranslate(showNotice) {
+      if (isViewerOnly()) return;
       const viNow = viEl.textContent.trim();
       if (!viNow) return;
       const seq = ++translateSeq;
@@ -2219,6 +2241,7 @@ hs11: {
     if (btnEdit && !btnEdit._cttWired) {
       btnEdit._cttWired = true;
       btnEdit.addEventListener("click", () => {
+        if (isViewerOnly()) return;
         editModeEnabled = !editModeEnabled;
         try { localStorage.setItem(EDIT_MODE_STORAGE_KEY, editModeEnabled ? "1" : "0"); } catch (e) {}
         applyEditModeState();
@@ -2232,6 +2255,7 @@ hs11: {
     if (btnResetAll && !btnResetAll._cttWired) {
       btnResetAll._cttWired = true;
       btnResetAll.addEventListener("click", () => {
+        if (isViewerOnly()) return;
         customContentMap = {};
         saveContentEdits();
         docBody.querySelectorAll(".has-custom-edit .bi-reset-btn").forEach(b => b.click());

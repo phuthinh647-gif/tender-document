@@ -2324,3 +2324,20 @@ body.edit-mode-on .diagram-card figcaption.is-busy > .bi-edit-bar {
   body.is-ctt-active .ctt-only-ctrl.reset-edits-btn { display: none !important; }
   body.is-ctt-active .ctt-only-ctrl.reset-edits-btn.has-edits { display: inline-flex !important; }
 
+  /* ---- Admin-only lock for CTT editing (images, layout & bilingual text) ---- */
+  body.cbc-viewer-only .ctt-only-ctrl,
+  body.cbc-viewer-only .img-upload-bar,
+  body.cbc-viewer-only .bi-edit-bar,
+  body.cbc-viewer-only .bi-status-tag {
+    display: none !important;
+  }
+  body.cbc-viewer-only .bi-edit-target {
+    outline: none !important;
+    background: transparent !important;
+    cursor: default !important;
+  }
+  body.cbc-viewer-only .diagram-card.drag-over {
+    outline: none !important;
+    background: transparent !important;
+  }
+
