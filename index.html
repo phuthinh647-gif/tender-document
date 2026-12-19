@@ -16646,7 +16646,25 @@ Trả về JSON array: [{"id":"ID vị trí","jdDuties":"Nhiệm vụ trích xu�
           }
         }
       }
-      return { ...state, orgDossier: orgClone };
+      let cttSnap = (typeof state !== 'undefined' && state && state.cttDossierData) ? state.cttDossierData : null;
+      try {
+        const nf = document.getElementById('narrativeDossierFrame');
+        if (nf && nf.contentWindow && nf.contentWindow.cbcHostBridge && typeof nf.contentWindow.cbcHostBridge.getCttState === 'function') {
+          const live = nf.contentWindow.cbcHostBridge.getCttState();
+          if (live && (
+            Object.keys(live.customImgs || {}).length > 0 ||
+            (live.deletedFigs || []).length > 0 ||
+            (live.insertedFigs || []).length > 0 ||
+            Object.keys(live.customContent || {}).length > 0 ||
+            live.autoLayout === false ||
+            cttSnap
+          )) {
+            cttSnap = live;
+            if (typeof state !== 'undefined' && state) state.cttDossierData = live;
+          }
+        }
+      } catch (e) {}
+      return { ...state, cttDossierData: cttSnap, orgDossier: orgClone };
     }
 
     // Dự án chưa có hồ sơ Tổ chức & RACI: dùng hồ sơ trống, không giữ lại nhân sự / sơ đồ của dự án trước
@@ -16707,6 +16725,9 @@ Trả về JSON array: [{"id":"ID vị trí","jdDuties":"Nhiệm vụ trích xu�
         appState._orgSlug = slug;
         if (typeof saveToIndexedDB === 'function') await saveToIndexedDB();
         clearOrgChartViewer();
+      }
+      if (typeof syncDossierFramesMeta === 'function') {
+        try { syncDossierFramesMeta(); } catch (e) {}
       }
     }
 
@@ -20501,7 +20522,9 @@ Trả về JSON array: [{"id":"ID vị trí","jdDuties":"Nhiệm vụ trích xu�
         clientLogo: p.clientLogo || orgLogos.client || '',
         tvgsLogo: orgLogos.tvgs || '',
         contractorLogo: p.contractorLogo || orgLogos.contractor || '',
-        isAdmin: !!(typeof isAdmin !== 'undefined' && isAdmin)
+        isAdmin: !!(typeof isAdmin !== 'undefined' && isAdmin),
+        projectSlug: (typeof currentSlug !== 'undefined' && currentSlug) ? String(currentSlug) : '',
+        cttData: (typeof state !== 'undefined' && state && state.cttDossierData) ? state.cttDossierData : null
       };
     }
 
@@ -21026,7 +21049,8 @@ Trả về JSON array: [{"id":"ID vị trí","jdDuties":"Nhiệm vụ trích xu�
           qaqcFiles: Array.isArray(state.qaqcFiles) ? state.qaqcFiles : [],
           narrativeFiles: Array.isArray(state.narrativeFiles) ? state.narrativeFiles : [],
           meFiles: Array.isArray(state.meFiles) ? state.meFiles : [],
-          scheduleFiles: Array.isArray(state.scheduleFiles) ? state.scheduleFiles : []
+          scheduleFiles: Array.isArray(state.scheduleFiles) ? state.scheduleFiles : [],
+          cttDossierData: (state.cttDossierData && typeof state.cttDossierData === 'object') ? state.cttDossierData : null
         };
         const db = await openCbcFilesDb();
         await new Promise((resolve, reject) => {
@@ -21058,6 +21082,10 @@ Trả về JSON array: [{"id":"ID vị trí","jdDuties":"Nhiệm vụ trích xu�
             restoredAny = true;
           }
         });
+        if (saved.cttDossierData && typeof saved.cttDossierData === 'object' && !state.cttDossierData) {
+          state.cttDossierData = saved.cttDossierData;
+          if (typeof syncDossierFramesMeta === 'function') syncDossierFramesMeta();
+        }
         if (restoredAny) {
           if (typeof renderTempDrawings === 'function') renderTempDrawings();
           if (typeof renderBptcLinks === 'function') renderBptcLinks();
@@ -21177,7 +21205,15 @@ Trả về JSON array: [{"id":"ID vị trí","jdDuties":"Nhiệm vụ trích xu�
 
     window.addEventListener('message', function(ev) {
       const d = ev && ev.data;
-      if (!d || d.type !== 'cbc-dossier-ready') return;
+      if (!d || typeof d !== 'object') return;
+      if (d.type === 'cbc-ctt-state-changed' && d.cttState && typeof d.cttState === 'object') {
+        if (typeof state !== 'undefined' && state) {
+          state.cttDossierData = d.cttState;
+          if (typeof saveStateLocal === 'function') saveStateLocal();
+        }
+        return;
+      }
+      if (d.type !== 'cbc-dossier-ready') return;
       if (d.frameName === 'qaqcDossierFrame') {
         cbcEmbeddedState.qaqc.ready = true;
         pushStateToDossierFrame('qaqc');
