@@ -1,0 +1,1273 @@
+(function() {
+
+  const SHARED_ASSETS = { cbcLogo: "assets/cbcLogo.webp", coverArch: "assets/coverArch.webp", jakobLogo: "assets/jakobLogo.webp" };
+  document.querySelectorAll('[data-asset]').forEach(el => {
+    const uri = SHARED_ASSETS[el.dataset.asset];
+    if (!uri) return;
+    if (el.tagName.toLowerCase() === 'image') el.setAttribute('href', uri);
+    else el.src = uri;
+  });
+
+  const DOSSIERS = {
+    hs01: {
+      code: "HS-01",
+      shortTitle: "HS-01: Bảo Hành & Bảo Trì Xây Dựng",
+      pagesLabel: "18 trang gốc",
+      tocHeading: "Mục lục · HS-01",
+      storageKey: "cbc_jakob_phase2_inspection_v1",
+      items: [{"id": "m1", "ref": "sec-4-1-a-1", "group_vi": "Kết cấu", "group_en": "Structure", "item_vi": "Kiểm tra thường xuyên & định kỳ kết cấu công trình", "item_en": "Routine & periodic structural inspection", "cycle_key": "3m", "cycle_vi": "Định kỳ 3 tháng", "cycle_en": "Every 3 months", "note_vi": "Phân loại cấu kiện thấy được / che khuất / khó tiếp cận", "note_en": "Classify visible / concealed / hard-to-access components"}, {"id": "m2", "ref": "sec-4-1-b", "group_vi": "Kết cấu", "group_en": "Structure", "item_vi": "Khảo sát sơ bộ nền móng & kết cấu", "item_en": "Preliminary foundation & structure survey", "cycle_key": "3m", "cycle_vi": "Định kỳ 3 tháng", "cycle_en": "Every 3 months", "note_vi": "Thu thập hồ sơ, ghi nhận hư hỏng đặc trưng, sơ đồ làm việc", "note_en": "Collect docs, record typical damages, working diagram"}, {"id": "m3", "ref": "sec-4-1-b", "group_vi": "Kết cấu", "group_en": "Structure", "item_vi": "Khảo sát chi tiết nền móng & kết cấu", "item_en": "Detailed foundation & structure survey", "cycle_key": "12m", "cycle_vi": "Định kỳ 12 tháng", "cycle_en": "Every 12 months", "note_vi": "Đánh giá biến dạng, vết nứt, thông số kỹ thuật kết cấu", "note_en": "Evaluate deformation, cracks, structural parameters"}, {"id": "m4", "ref": "sec-4-2-a-paint", "group_vi": "Kiến trúc bao che", "group_en": "Enclosure", "item_vi": "Sơn nước ngoại thất", "item_en": "Exterior painting work", "cycle_key": "6m", "cycle_vi": "Định kỳ 6 tháng", "cycle_en": "Every 6 months", "note_vi": "Kiểm tra co ngót, rạn nứt, nấm mốc; dùng sơn chống kiềm/nhiệt", "note_en": "Check shrinkage, cracking, mold; anti-alkaline/heat paint"}, {"id": "m5", "ref": "sec-4-2-a-steel", "group_vi": "Kiến trúc bao che", "group_en": "Enclosure", "item_vi": "Kết cấu thép (lan can, mái đón, bảng hiệu)", "item_en": "Steel structures (railings, canopies, signs)", "cycle_key": "6m", "cycle_vi": "Định kỳ 6 tháng", "cycle_en": "Every 6 months", "note_vi": "Kiểm tra trầy sơn chống gỉ, gỉ sét, bong rộp, vết nứt", "note_en": "Check anti-rust coat, oxidation/rust, blistering, cracks"}, {"id": "m6", "ref": "sec-4-2-a-doors", "group_vi": "Kiến trúc bao che", "group_en": "Enclosure", "item_vi": "Cửa sắt kính, nhôm kính, tay vịn sắt/inox", "item_en": "Glass/aluminum doors & steel/inox handrails", "cycle_key": "6m", "cycle_vi": "Định kỳ 6 tháng & Hằng năm", "cycle_en": "Every 6 months & Annually", "note_vi": "6 tháng đánh giá chung; hằng năm kiểm tra vít, joint & bơm keo", "note_en": "6-mo review; annual check of screws, joints & re-sealant"}, {"id": "m7", "ref": "sec-4-2-b-plaster", "group_vi": "Hoàn thiện nội thất", "group_en": "Interior Finishes", "item_vi": "Tô trát tường, dầm & láng nền, sàn", "item_en": "Wall/beam plastering & floor screeding", "cycle_key": "3m", "cycle_vi": "Định kỳ 3 tháng & Trước mùa mưa", "cycle_en": "Every 3 months & Pre-rainy", "note_vi": "Kiểm tra nứt chân chim/nứt lớn; kiểm tra láng mái/sê nô trước mùa mưa", "note_en": "Check hairline/large cracks; inspect rooftop screed pre-rainy"}, {"id": "m8", "ref": "sec-4-2-b-tiling", "group_vi": "Hoàn thiện nội thất", "group_en": "Interior Finishes", "item_vi": "Ốp lát gạch, đá (nền & tường trên cao)", "item_en": "Floor tiling & high-elevation wall cladding", "cycle_key": "3m", "cycle_vi": "Định kỳ 3 tháng (Bám dính 6 tháng)", "cycle_en": "Every 3 months (Adhesion 6m)", "note_vi": "Gõ búa gỗ kiểm tra bong rộp, kiểm tra pát liên kết & joint", "note_en": "Tap test for hollowness, check clips/mortar & grout lines"}, {"id": "m9", "ref": "sec-4-2-b-gypsum", "group_vi": "Hoàn thiện nội thất", "group_en": "Interior Finishes", "item_vi": "Trần thạch cao", "item_en": "Gypsum ceiling work", "cycle_key": "3m", "cycle_vi": "Định kỳ 3 tháng & Đầu mùa mưa", "cycle_en": "Every 3 months & Early rainy", "note_vi": "Kỵ nước, kiểm tra thấm dột đầu mùa mưa; tuổi thọ tấm trần >7 năm", "note_en": "Prevent water contact, check seepage; lifespan >7 years"}, {"id": "m10", "ref": "sec-4-2-b-paint", "group_vi": "Hoàn thiện nội thất", "group_en": "Interior Finishes", "item_vi": "Sơn nước nội thất", "item_en": "Interior painting work", "cycle_key": "3m", "cycle_vi": "Định kỳ 3 tháng", "cycle_en": "Every 3 months", "note_vi": "Giữ khô thoáng, tránh ẩm & nhiệt >50°C; lưu giữ mã sơn hoàn công", "note_en": "Keep dry/ventilated, avoid >50°C; keep as-built paint codes"}, {"id": "m11", "ref": "sec-4-2-b-alu-wood", "group_vi": "Hoàn thiện nội thất", "group_en": "Interior Finishes", "item_vi": "Khung nhôm vách kính, cửa gỗ & tay vịn gỗ", "item_en": "Aluminum glass walls, wooden doors/handrails", "cycle_key": "3m", "cycle_vi": "Định kỳ 3 tháng & Trước mưa/Sau bão", "cycle_en": "Every 3 months & Pre-rain/Post-storm", "note_vi": "Kiểm tra ron/silicon sau bão; tra dầu bản lề cửa gỗ mỗi 3 tháng", "note_en": "Check gaskets/silicone post-storm; oil wooden hinges every 3m"}, {"id": "m12", "ref": "sec-4-3-a", "group_vi": "Hạ tầng kỹ thuật", "group_en": "Infrastructure", "item_vi": "Hệ thống giao thông nội bộ xung quanh công trình", "item_en": "Internal traffic system around building", "cycle_key": "6m", "cycle_vi": "Định kỳ 6 tháng", "cycle_en": "Every 6 months", "note_vi": "Đảm bảo thoát nước, xử lý nứt bề mặt, khảo sát nếu sụp lún", "note_en": "Ensure drainage, seal cracks, survey any settlement"}, {"id": "m13", "ref": "sec-4-3-b", "group_vi": "Hạ tầng kỹ thuật", "group_en": "Infrastructure", "item_vi": "Hệ thống cống thoát nước & Hố ga", "item_en": "Drainage system & manholes", "cycle_key": "6m", "cycle_vi": "Định kỳ 6 tháng & Trước mùa mưa", "cycle_en": "Every 6 months & Pre-rainy", "note_vi": "Không che chắn hố ga; mở nắp nạo vét rác/bùn trước mỗi mùa mưa", "note_en": "Keep manholes clear; open & clean mud/trash pre-rainy season"}]
+    },
+    hs02: {
+      code: "HS-02",
+      shortTitle: "HS-02: Vận Hành & Bảo Trì Cơ Điện (M&E)",
+      pagesLabel: "48 trang gốc",
+      tocHeading: "Mục lục · HS-02",
+      hasMatrix: true,
+      storageKey: "cbc_jakob_phase2_me_inspection_v1",
+      items: [{"id": "me-01", "group_vi": "Hệ thống Điện", "group_en": "Electrical", "item_vi": "Trạm biến áp (Kiểm tra định kỳ / Kỹ thuật / Tiểu tu – Đại tu)", "item_en": "Substation (Monthly / 12-Month Technical / Minor & Major Overhaul)", "desc_vi": "Kiểm tra máy biến áp 1 tháng/lần; thí nghiệm kỹ thuật 12 tháng/lần; tiểu tu 1 năm/lần, đại tu 10 năm/lần.", "desc_en": "Monthly visual & load check; 12-month technical testing; annual minor overhaul, 10-year major overhaul.", "cycle_vi": "1 tháng · 12 tháng · 10 năm", "cycle_en": "Monthly · Yearly · 10 Yrs", "cycle_key": "1m"}, {"id": "me-02", "group_vi": "Hệ thống Điện", "group_en": "Electrical", "item_vi": "Bảng điện hạ thế & Thiết bị đóng cắt (ACB, MCCB, tủ điện)", "item_en": "Low-Voltage Switchboards & Switchgear (ACB, MCCB, Panels)", "desc_vi": "Kiểm tra vỏ tủ, tiếng ồn, nhiệt độ, đo tải hàng tháng; siết đầu nối 6 tháng; vệ sinh tổng thể hàng năm.", "desc_en": "Monthly cabinet, noise, temperature & load check; 6-month terminal tightening; annual full cleaning.", "cycle_vi": "Hàng tháng · 6 tháng · Hàng năm", "cycle_en": "Monthly · 6M · Yearly", "cycle_key": "1m"}, {"id": "me-03", "group_vi": "Hệ thống Điện", "group_en": "Electrical", "item_vi": "Thanh dẫn điện (Busbar) & Hệ thống cáp điện", "item_en": "Busbar Trunking & Electrical Cable System", "desc_vi": "Kiểm tra vỏ ngoài, khớp nối, máng cáp hàng tháng; siết chặt tiếp điểm, đo cách điện 6 tháng & hàng năm.", "desc_en": "Monthly visual & tray check; 6-month & annual joint tightening and insulation testing.", "cycle_vi": "Hàng tháng · 6 tháng · Hàng năm", "cycle_en": "Monthly · 6M · Yearly", "cycle_key": "1m"}, {"id": "me-04", "group_vi": "Hệ thống Điện", "group_en": "Electrical", "item_vi": "Máy phát điện dự phòng & Hệ thống cấp dầu", "item_en": "Backup Power Generator & Fuel Supply System", "desc_vi": "Chạy thử & kiểm tra dầu, nước làm mát hàng tháng; bảo trì 6 tháng/250h, 1 năm/500h, trung tu 2.000h, đại tu 6.000h.", "desc_en": "Monthly test run, oil & coolant check; 6M/250h, 1Y/500h, 2,000h & 6,000h scheduled overhauls.", "cycle_vi": "Hàng tháng · 6 tháng/250h · 1 năm/500h", "cycle_en": "Monthly · 250h · 500h", "cycle_key": "1m"}, {"id": "me-05", "group_vi": "Hệ thống Điện", "group_en": "Electrical", "item_vi": "Hệ thống chiếu sáng & Đèn sự cố / Exit", "item_en": "Lighting & Emergency / Exit Lighting System", "desc_vi": "Kiểm tra hàng tháng; 6 tháng kiểm tra xả pin đèn khẩn cấp (≥2 giờ) & thay bóng >4.000h; tổng kiểm tra hàng năm.", "desc_en": "Monthly check; 6-month emergency battery test (≥2h) & lamp replacement >4,000h; annual check.", "cycle_vi": "Hàng tháng · 6 tháng · Hàng năm", "cycle_en": "Monthly · 6M · Yearly", "cycle_key": "6m"}, {"id": "me-06", "group_vi": "Hệ thống Điện", "group_en": "Electrical", "item_vi": "Hệ thống chống sét & Nối đất an toàn", "item_en": "Lightning Protection & Grounding System", "desc_vi": "Kiểm tra định kỳ 3–4 năm/lần & đột xuất sau sét đánh (trước mùa mưa bão); thay thế khi ăn mòn còn 70% tiết diện.", "desc_en": "3–4 year periodic & post-strike inspection before storm season; replace if corroded to 70% section.", "cycle_vi": "Định kỳ 3–4 năm & Đột xuất", "cycle_en": "Every 3–4 Yrs & Unscheduled", "cycle_key": "12m"}, {"id": "me-07", "group_vi": "Điện nhẹ (ELV)", "group_en": "ELV Systems", "item_vi": "Hệ thống điện thoại & Mạng máy tính (IT / LAN)", "item_en": "Telephone & Computer Network System (IT / LAN)", "desc_vi": "Theo dõi vận hành hàng ngày; kiểm tra tủ rack, cáp, switch 6 tháng; tổng kiểm tra toàn hệ thống hàng năm.", "desc_en": "Daily operational monitoring; 6-month rack/cable/switch check; annual comprehensive audit.", "cycle_vi": "Hàng ngày · 6 tháng · Hàng năm", "cycle_en": "Daily · 6M · Yearly", "cycle_key": "6m"}, {"id": "me-08", "group_vi": "Điện nhẹ (ELV)", "group_en": "ELV Systems", "item_vi": "Hệ thống truyền hình cáp (CATV)", "item_en": "Cable Television System (CATV)", "desc_vi": "Kiểm tra bộ khuếch đại, bộ chia tín hiệu, đầu nối cáp đồng trục định kỳ 6 tháng và hàng năm.", "desc_en": "6-month & annual inspection of amplifiers, signal splitters, and coaxial cable connections.", "cycle_vi": "Định kỳ 6 tháng & Hàng năm", "cycle_en": "Every 6 Months & Yearly", "cycle_key": "6m"}, {"id": "me-09", "group_vi": "Điện nhẹ (ELV)", "group_en": "ELV Systems", "item_vi": "Hệ thống camera quan sát (CCTV) & Kiểm soát an ninh", "item_en": "CCTV Security Camera & Access Surveillance System", "desc_vi": "Kiểm tra góc quay, vệ sinh ống kính, đầu ghi DVR, nguồn cấp định kỳ 3 tháng và 6 tháng.", "desc_en": "3-month & 6-month check of camera alignment, lens cleaning, DVR storage, and power supply.", "cycle_vi": "Định kỳ 3 tháng & 6 tháng", "cycle_en": "Every 3 & 6 Months", "cycle_key": "3m"}, {"id": "me-10", "group_vi": "Cấp thoát nước", "group_en": "Plumbing", "item_vi": "Hệ thống cấp nước sinh hoạt (Bơm, bể nước, van, thiết bị WC)", "item_en": "Domestic Water Supply (Pumps, Tanks, Valves, Sanitary Fixtures)", "desc_vi": "Kiểm tra rò rỉ, áp lực, bơm cấp hàng tháng; vệ sinh bể, van phao, vòi nước định kỳ 3 tháng & 6 tháng.", "desc_en": "Monthly leak, pressure & pump check; 3-month & 6-month tank cleaning, float valve & fixture servicing.", "cycle_vi": "Hàng tháng · 3 tháng · 6 tháng", "cycle_en": "Monthly · 3M · 6M", "cycle_key": "3m"}, {"id": "me-11", "group_vi": "Cấp thoát nước", "group_en": "Plumbing", "item_vi": "Hệ thống thoát nước thải sinh hoạt (Bơm chìm, phễu thu, đường ống)", "item_en": "Domestic Wastewater Drainage (Submersible Pumps, Floor Drains, Pipes)", "desc_vi": "Kiểm tra hàng ngày, hàng tháng; nạo vét hố ga, kiểm tra bơm chìm, thông tắc ống 3 tháng & 6 tháng.", "desc_en": "Daily & monthly checks; 3-month & 6-month manhole desilting, submersible pump & pipe servicing.", "cycle_vi": "Hàng ngày · 1 tháng · 3–6 tháng", "cycle_en": "Daily · 1M · 3–6M", "cycle_key": "3m"}, {"id": "me-12", "group_vi": "HVAC", "group_en": "HVAC", "item_vi": "Hệ thống điều hòa không khí (Split & VRV/VRF — Dàn lạnh/nóng)", "item_en": "Air Conditioning System (Split & VRV/VRF — Indoor/Outdoor Units)", "desc_vi": "Rửa lưới lọc 2–3 tuần/lần (nước <40°C); kiểm tra áp suất gas & bảo trì 3 tháng; bảo dưỡng toàn bộ ít nhất 2 năm/lần.", "desc_en": "Filter wash every 2–3 weeks (<40°C water); 3-month pressure & unit check; full overhaul every 2 years.", "cycle_vi": "2–3 tuần · 3 tháng · 2 năm", "cycle_en": "2–3 Wks · 3M · 2 Yrs", "cycle_key": "3m"}, {"id": "me-13", "group_vi": "HVAC", "group_en": "HVAC", "item_vi": "Hệ thống quạt thông gió & Quạt hút khói / Điều áp cầu thang", "item_en": "Ventilation Fans & Smoke Extraction / Stairwell Pressurization Fans", "desc_vi": "Vệ sinh, kiểm tra tiếng ồn, lưới bảo vệ hàng tháng; bôi trơn ổ bi & kiểm tra quạt hút khói 6 tháng (TCVN 3890:2009).", "desc_en": "Monthly cleaning, noise & guard check; 6-month bearing lubrication & smoke fan test (TCVN 3890:2009).", "cycle_vi": "Hàng tháng · 6 tháng (TCVN 3890)", "cycle_en": "Monthly · 6M (TCVN 3890)", "cycle_key": "6m"}, {"id": "me-14", "group_vi": "PCCC", "group_en": "Fire Protection", "item_vi": "Hệ thống bơm chữa cháy & Tủ điều khiển (Bảng D.1)", "item_en": "Fire Pump System & Control Cabinet (Table D.1)", "desc_vi": "Hàng quý kiểm tra tiếng ồn, tủ CB/MCCB, nối đất, công tắc mực nước, dòng/áp; hàng năm kiểm tra cánh bơm, cách điện, sơn chống ăn mòn.", "desc_en": "Quarterly noise, CB/MCCB, grounding, level switch & V/I logs; annual impeller, insulation & repainting.", "cycle_vi": "Hàng quý (3 tháng) · Hàng năm", "cycle_en": "Quarterly · Yearly", "cycle_key": "3m"}, {"id": "me-15", "group_vi": "PCCC", "group_en": "Fire Protection", "item_vi": "Cuộn vòi chữa cháy & Hệ thống Sprinkler (Bảng D.2 & D.3)", "item_en": "Fire Hose Reels & Sprinkler System (Tables D.2 & D.3)", "desc_vi": "Hàng tháng kiểm tra van, rò rỉ, công tắc, đồng hồ áp suất; hàng quý van báo động/công tắc dòng chảy/bể nước; hàng năm cần quay & van phao.", "desc_en": "Monthly valves, leaks, switches & pressure gauges; quarterly alarm/flow switch/tank; annual rotary arm & float valve.", "cycle_vi": "Hàng tháng · Hàng quý · Hàng năm", "cycle_en": "Monthly · Quarterly · Yearly", "cycle_key": "1m"}, {"id": "me-16", "group_vi": "PCCC", "group_en": "Fire Protection", "item_vi": "Hệ thống bình chữa cháy xách tay & tự động (Bảng D.4)", "item_en": "Portable & Automatic Fire Extinguisher System (Table D.4)", "desc_vi": "Định kỳ 6 tháng kiểm tra toàn bộ bình xách tay/tự động, van đóng mở, đồng hồ áp suất và lập báo cáo.", "desc_en": "Every 6 months inspect all portable/automatic extinguishers, valves, pressure gauges, and submit report.", "cycle_vi": "Định kỳ 6 tháng", "cycle_en": "Every 6 Months", "cycle_key": "6m"}]
+    },
+    hs03: {
+      code: "HS-03",
+      shortTitle: "HS-03: Quản Lý Rủi Ro Trong Xây Dựng",
+      pagesLabel: "15 trang gốc",
+      tocHeading: "Mục lục · HS-03",
+      hasMatrix: false,
+      items: []
+    },
+    hs04: {
+      code: "HS-04",
+      shortTitle: "HS-04: Quản Lý Nhà Thầu Phụ",
+      pagesLabel: "6 trang gốc",
+      tocHeading: "Mục lục · HS-04",
+      hasMatrix: false,
+      items: []
+    },
+    hs05: {
+      code: "HS-05",
+      shortTitle: "HS-05: Kế Hoạch Đảm Bảo Tiến Độ",
+      pagesLabel: "10 trang gốc",
+      tocHeading: "Mục lục · HS-05",
+      hasMatrix: false,
+      items: []
+    },
+    hs06: {
+      code: "HS-06",
+      shortTitle: "HS-06: Bảo Quản Vật Tư & Thiết Bị",
+      pagesLabel: "12 trang gốc",
+      tocHeading: "Mục lục · HS-06",
+      hasMatrix: false,
+      items: []
+    },
+    hs07: {
+      code: "HS-07",
+      shortTitle: "HS-07: Đặt Mua & Kiểm Soát Vật Tư",
+      pagesLabel: "10 trang gốc",
+      tocHeading: "Mục lục · HS-07",
+      hasMatrix: false,
+      items: []
+    },
+    hs08: {
+      code: "HS-08",
+      shortTitle: "HS-08: Đảm Bảo Chất Lượng (C.S.A)",
+      pagesLabel: "45 trang gốc",
+      tocHeading: "Mục lục · HS-08",
+      hasMatrix: false,
+      items: []
+    },
+    hs09: {
+      code: "HS-09",
+      shortTitle: "HS-09: Quản Lý Chất Lượng (C.S.A)",
+      pagesLabel: "36 trang gốc",
+      tocHeading: "Mục lục · HS-09",
+      hasMatrix: false,
+      items: []
+    },
+    hs10: {
+      code: "HS-10",
+      shortTitle: "HS-10: Kế Hoạch QA/QC Cơ Điện (MEPF)",
+      pagesLabel: "49 trang gốc",
+      tocHeading: "Mục lục · HS-10",
+      hasMatrix: false,
+      items: []
+    }
+,
+hs11: {
+      code: "HS-11",
+      shortTitle: "HS-11: BPTC Chống Sét & Nối Đất",
+      pagesLabel: "31 trang gốc",
+      tocHeading: "Mục lục · HS-11",
+      hasMatrix: false,
+      items: []
+    },
+    hs12: {
+      code: "HS-12",
+      shortTitle: "HS-12: BPTC Mương Cáp & Ống Điện",
+      pagesLabel: "34 trang gốc",
+      tocHeading: "Mục lục · HS-12",
+      hasMatrix: false,
+      items: []
+    },
+    hs13: {
+      code: "HS-13",
+      shortTitle: "HS-13: BPTC Thang, Máng Cáp Điện",
+      pagesLabel: "26 trang gốc",
+      tocHeading: "Mục lục · HS-13",
+      hasMatrix: false,
+      items: []
+    },
+    hs14: {
+      code: "HS-14",
+      shortTitle: "HS-14: BPTC Công Tắc & Ổ Cắm",
+      pagesLabel: "23 trang gốc",
+      tocHeading: "Mục lục · HS-14",
+      hasMatrix: false,
+      items: []
+    },
+    hs15: {
+      code: "HS-15",
+      shortTitle: "HS-15: BPTC Tủ Điện Hạ Thế & UPS",
+      pagesLabel: "30 trang gốc",
+      tocHeading: "Mục lục · HS-15",
+      hasMatrix: false,
+      items: []
+    },
+    hs16: {
+      code: "HS-16",
+      shortTitle: "HS-16: BPTC Tủ Trung Thế (MV)",
+      pagesLabel: "23 trang gốc",
+      tocHeading: "Mục lục · HS-16",
+      hasMatrix: false,
+      items: []
+    },
+    hs17: {
+      code: "HS-17",
+      shortTitle: "HS-17: BPTC Máy Biến Áp",
+      pagesLabel: "26 trang gốc",
+      tocHeading: "Mục lục · HS-17",
+      hasMatrix: false,
+      items: []
+    },
+    hs18: {
+      code: "HS-18",
+      shortTitle: "HS-18: BPTC Máy Phát Điện",
+      pagesLabel: "27 trang gốc",
+      tocHeading: "Mục lục · HS-18",
+      hasMatrix: false,
+      items: []
+    },
+    hs19: {
+      code: "HS-19",
+      shortTitle: "HS-19: BPTC Thiết Bị Trường",
+      pagesLabel: "34 trang gốc",
+      tocHeading: "Mục lục · HS-19",
+      hasMatrix: false,
+      items: []
+    },
+    hs20: {
+      code: "HS-20",
+      shortTitle: "HS-20: BPTC Cáp & Busway",
+      pagesLabel: "40 trang gốc",
+      tocHeading: "Mục lục · HS-20",
+      hasMatrix: false,
+      items: []
+    },
+    hs21: {
+      code: "HS-21",
+      shortTitle: "HS-21: BPTC Hệ Thống Báo Cháy",
+      pagesLabel: "25 trang gốc",
+      tocHeading: "Mục lục · HS-21",
+      hasMatrix: false,
+      items: []
+    },
+    hs22: {
+      code: "HS-22",
+      shortTitle: "HS-22: BPTC Lắp Đặt Ống Thép",
+      pagesLabel: "22 trang gốc",
+      tocHeading: "Mục lục · HS-22",
+      hasMatrix: false,
+      items: []
+    },
+    hs23: {
+      code: "HS-23",
+      shortTitle: "HS-23: BPTC Lắp Đặt Ống uPVC",
+      pagesLabel: "19 trang gốc",
+      tocHeading: "Mục lục · HS-23",
+      hasMatrix: false,
+      items: []
+    },
+    hs24: {
+      code: "HS-24",
+      shortTitle: "HS-24: BPTC Lắp Đặt Ống PP-R",
+      pagesLabel: "20 trang gốc",
+      tocHeading: "Mục lục · HS-24",
+      hasMatrix: false,
+      items: []
+    },
+    hs25: {
+      code: "HS-25",
+      shortTitle: "HS-25: BPTC Lắp Đặt Ống Đồng",
+      pagesLabel: "22 trang gốc",
+      tocHeading: "Mục lục · HS-25",
+      hasMatrix: false,
+      items: []
+    },
+    hs26: {
+      code: "HS-26",
+      shortTitle: "HS-26: BPTC Ống Gió & Cách Nhiệt",
+      pagesLabel: "49 trang gốc",
+      tocHeading: "Mục lục · HS-26",
+      hasMatrix: false,
+      items: []
+    },
+    hs27: {
+      code: "HS-27",
+      shortTitle: "HS-27: BPTC Cách Nhiệt Đường Ống",
+      pagesLabel: "29 trang gốc",
+      tocHeading: "Mục lục · HS-27",
+      hasMatrix: false,
+      items: []
+    },
+    hs28: {
+      code: "HS-28",
+      shortTitle: "HS-28: BPTC Lắp Đặt Chiller",
+      pagesLabel: "30 trang gốc",
+      tocHeading: "Mục lục · HS-28",
+      hasMatrix: false,
+      items: []
+    },
+    hs29: {
+      code: "HS-29",
+      shortTitle: "HS-29: BPTC Vận Chuyển Chiller",
+      pagesLabel: "31 trang gốc",
+      tocHeading: "Mục lục · HS-29",
+      hasMatrix: false,
+      items: []
+    },
+    hs30: {
+      code: "HS-30",
+      shortTitle: "HS-30: BPTC Lắp Đặt Tháp Giải Nhiệt",
+      pagesLabel: "27 trang gốc",
+      tocHeading: "Mục lục · HS-30",
+      hasMatrix: false,
+      items: []
+    },
+    hs31: {
+      code: "HS-31",
+      shortTitle: "HS-31: BPTC Lắp Đặt AHU / PAU",
+      pagesLabel: "29 trang gốc",
+      tocHeading: "Mục lục · HS-31",
+      hasMatrix: false,
+      items: []
+    },
+    hs32: {
+      code: "HS-32",
+      shortTitle: "HS-32: BPTC Lắp Đặt FCU",
+      pagesLabel: "25 trang gốc",
+      tocHeading: "Mục lục · HS-32",
+      hasMatrix: false,
+      items: []
+    },
+    hs33: {
+      code: "HS-33",
+      shortTitle: "HS-33: BPTC Lắp Đặt Quạt",
+      pagesLabel: "29 trang gốc",
+      tocHeading: "Mục lục · HS-33",
+      hasMatrix: false,
+      items: []
+    },
+    hs34: {
+      code: "HS-34",
+      shortTitle: "HS-34: BPTC Thiết Bị Phân Phối Gió",
+      pagesLabel: "30 trang gốc",
+      tocHeading: "Mục lục · HS-34",
+      hasMatrix: false,
+      items: []
+    },
+    hs35: {
+      code: "HS-35",
+      shortTitle: "HS-35: BPTC Lắp Đặt Bơm Nước",
+      pagesLabel: "26 trang gốc",
+      tocHeading: "Mục lục · HS-35",
+      hasMatrix: false,
+      items: []
+    },
+    hs36: {
+      code: "HS-36",
+      shortTitle: "HS-36: BPTC Chống Cháy Lan",
+      pagesLabel: "32 trang gốc",
+      tocHeading: "Mục lục · HS-36",
+      hasMatrix: false,
+      items: []
+    },
+    hs37: {
+      code: "HS-37",
+      shortTitle: "HS-37: BPTC Lỗ Mở Sàn / Tường",
+      pagesLabel: "22 trang gốc",
+      tocHeading: "Mục lục · HS-37",
+      hasMatrix: false,
+      items: []
+    },
+    hs38: {
+      code: "HS-38",
+      shortTitle: "HS-38: BPTC Thiết Bị PCCC",
+      pagesLabel: "28 trang gốc",
+      tocHeading: "Mục lục · HS-38",
+      hasMatrix: false,
+      items: []
+    },
+    hs39: {
+      code: "HS-39",
+      shortTitle: "HS-39: BPTC Lắp Đặt Ống Ngầm",
+      pagesLabel: "31 trang gốc",
+      tocHeading: "Mục lục · HS-39",
+      hasMatrix: false,
+      items: []
+    },
+    hs40: {
+      code: "HS-40",
+      shortTitle: "HS-40: BPTC Thử Xì Đường Ống",
+      pagesLabel: "13 trang gốc",
+      tocHeading: "Mục lục · HS-40",
+      hasMatrix: false,
+      items: []
+    },
+    hs41: {
+      code: "HS-41",
+      shortTitle: "HS-41: BPTC Lắp Đặt Dán Nhãn",
+      pagesLabel: "22 trang gốc",
+      tocHeading: "Mục lục · HS-41",
+      hasMatrix: false,
+      items: []
+    }
+  };
+  DOSSIERS.hs01.hasMatrix = true;
+
+  const ACTIVE_DOSSIER_KEY = "cbc_jakob_active_dossier_v1";
+  let activeDossierId = "hs01";
+  const filterState = { hs01: "all", hs02: "all" };
+  const logStates = {};
+
+  function showToast(msg) {
+    const el = document.getElementById("toast");
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(window.__toastTimer);
+    window.__toastTimer = setTimeout(() => el.classList.remove("show"), 2400);
+  }
+
+  function escHtml(s) {
+    return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+
+  // ---- Per-Dossier Matrix & Inspection Log State ----
+  function initLogState(dId) {
+    const def = { date: new Date().toISOString().slice(0, 10), inspector: "", items: {} };
+    try {
+      const raw = localStorage.getItem(DOSSIERS[dId].storageKey);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === "object") {
+          Object.assign(def, parsed);
+          if (!def.items) def.items = {};
+        }
+      }
+    } catch (e) {}
+    logStates[dId] = def;
+  }
+
+  function saveLogState(dId) {
+    try {
+      localStorage.setItem(DOSSIERS[dId].storageKey, JSON.stringify(logStates[dId]));
+    } catch (e) {}
+  }
+
+  function updateKPIs(dId) {
+    const items = DOSSIERS[dId].items;
+    const stMap = logStates[dId].items;
+    let pass = 0, issue = 0;
+    items.forEach(it => {
+      const st = (stMap[it.id] && stMap[it.id].status) || "pending";
+      if (st === "pass") pass++;
+      else if (st === "issue") issue++;
+    });
+    document.getElementById(dId + "-kpiTotal").textContent = items.length;
+    document.getElementById(dId + "-kpiPass").textContent = pass;
+    document.getElementById(dId + "-kpiIssue").textContent = issue;
+    document.getElementById(dId + "-kpiPending").textContent = items.length - pass - issue;
+  }
+
+  function renderMatrix(dId) {
+    const tbody = document.getElementById(dId + "-matrixBody");
+    const items = DOSSIERS[dId].items;
+    const curFilter = filterState[dId];
+    const filtered = curFilter === "all" ? items : items.filter(x => x.cycle_key === curFilter);
+    const stMap = logStates[dId].items;
+
+    tbody.innerHTML = filtered.map((row, idx) => {
+      const st = (stMap[row.id] && stMap[row.id].status) || "pending";
+      const note = (stMap[row.id] && stMap[row.id].note) || "";
+      const stClass = st === "pass" ? "st-pass" : (st === "issue" ? "st-issue" : "");
+      const cycleCls = row.cycle_key === "1m" ? "cycle-1m" : (row.cycle_key === "3m" ? "cycle-3m" : (row.cycle_key === "6m" ? "cycle-6m" : "cycle-12m"));
+      return `
+        <tr>
+          <td style="text-align:center;font-weight:700;color:#64748b;">${idx + 1}</td>
+          <td>
+            <div style="font-weight:700;color:#0f172a;"><span class="lang-vi">${escHtml(row.group_vi)}</span></div>
+            <div style="font-size:11px;color:#2f5fa3;"><span class="lang-en">${escHtml(row.group_en)}</span></div>
+          </td>
+          <td>
+            <div style="font-weight:700;color:#0f172a;"><span class="lang-vi">${escHtml(row.item_vi)}</span></div>
+            <div style="font-weight:600;color:#2f5fa3;font-size:12px;"><span class="lang-en">${escHtml(row.item_en)}</span></div>
+            <div style="font-size:11.5px;color:#64748b;margin-top:2px;">
+              <span class="lang-vi">${escHtml(row.desc_vi)}</span>
+              <span class="lang-en"> · ${escHtml(row.desc_en)}</span>
+            </div>
+          </td>
+          <td>
+            <span class="cycle-badge ${cycleCls}">
+              <span class="lang-vi">${escHtml(row.cycle_vi)}</span>
+              <span class="lang-en"> ${escHtml(row.cycle_en)}</span>
+            </span>
+          </td>
+          <td class="no-print">
+            <select class="status-select ${stClass}" data-dossier="${dId}" data-id="${row.id}">
+              <option value="pending" ${st === "pending" ? "selected" : ""}>Chưa KT</option>
+              <option value="pass" ${st === "pass" ? "selected" : ""}>✓ Đạt</option>
+              <option value="issue" ${st === "issue" ? "selected" : ""}>⚠ Cần xử lý</option>
+            </select>
+          </td>
+          <td class="no-print">
+            <input type="text" class="note-input" data-dossier="${dId}" data-id="${row.id}" value="${escHtml(note)}" placeholder="Ghi chú...">
+          </td>
+        </tr>
+      `;
+    }).join("");
+
+    tbody.querySelectorAll(".status-select").forEach(sel => {
+      sel.addEventListener("change", (e) => {
+        const id = e.target.dataset.id;
+        const d = e.target.dataset.dossier;
+        if (!logStates[d].items[id]) logStates[d].items[id] = {};
+        logStates[d].items[id].status = e.target.value;
+        e.target.className = "status-select " + (e.target.value === "pass" ? "st-pass" : (e.target.value === "issue" ? "st-issue" : ""));
+        saveLogState(d);
+        updateKPIs(d);
+      });
+    });
+
+    tbody.querySelectorAll(".note-input").forEach(inp => {
+      inp.addEventListener("input", (e) => {
+        const id = e.target.dataset.id;
+        const d = e.target.dataset.dossier;
+        if (!logStates[d].items[id]) logStates[d].items[id] = {};
+        logStates[d].items[id].note = e.target.value;
+        saveLogState(d);
+      });
+    });
+
+    updateKPIs(dId);
+  }
+
+  // Bind filter pills, date/inspector inputs, export & reset buttons for both dossiers
+  Object.keys(DOSSIERS).forEach(dId => {
+    if (!DOSSIERS[dId].hasMatrix) return;
+    initLogState(dId);
+    const inpDate = document.getElementById(dId + "-inpDate");
+    const inpInspector = document.getElementById(dId + "-inpInspector");
+    inpDate.value = logStates[dId].date || "";
+    inpInspector.value = logStates[dId].inspector || "";
+
+    inpDate.addEventListener("change", () => { logStates[dId].date = inpDate.value; saveLogState(dId); });
+    inpInspector.addEventListener("input", () => { logStates[dId].inspector = inpInspector.value; saveLogState(dId); });
+
+    const fGroup = document.querySelector(`.filter-pills[data-filter-group="${dId}"]`);
+    if (fGroup) {
+      fGroup.querySelectorAll(".pill-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          fGroup.querySelectorAll(".pill-btn").forEach(b => b.classList.remove("active"));
+          btn.classList.add("active");
+          filterState[dId] = btn.dataset.filter;
+          renderMatrix(dId);
+        });
+      });
+    }
+
+    const btnExp = document.querySelector(`[data-export-json="${dId}"]`);
+    if (btnExp) {
+      btnExp.addEventListener("click", () => {
+        const payload = {
+          dossier: DOSSIERS[dId].code,
+          dossierTitle: DOSSIERS[dId].shortTitle,
+          project: projectMeta.project,
+          location: projectMeta.location,
+          client: projectMeta.client,
+          issueDate: projectMeta.date,
+          inspectionDate: logStates[dId].date,
+          inspector: logStates[dId].inspector,
+          exportedAt: new Date().toISOString(),
+          records: DOSSIERS[dId].items.map(it => ({
+            id: it.id,
+            group: it.group_vi,
+            item: it.item_vi,
+            cycle: it.cycle_vi,
+            status: (logStates[dId].items[it.id] && logStates[dId].items[it.id].status) || "pending",
+            note: (logStates[dId].items[it.id] && logStates[dId].items[it.id].note) || ""
+          }))
+        };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `CBC_${DOSSIERS[dId].code}_Inspection_${logStates[dId].date || "log"}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast("Đã xuất nhật ký kiểm tra " + DOSSIERS[dId].code + " (JSON)");
+      });
+    }
+
+    const btnReset = document.querySelector(`[data-reset-log="${dId}"]`);
+    if (btnReset) {
+      btnReset.addEventListener("click", () => {
+        logStates[dId] = { date: new Date().toISOString().slice(0, 10), inspector: "", items: {} };
+        inpDate.value = logStates[dId].date;
+        inpInspector.value = "";
+        saveLogState(dId);
+        renderMatrix(dId);
+        showToast("Đã đặt lại nhật ký " + DOSSIERS[dId].code);
+      });
+    }
+  });
+
+  // ---- Multi-Dossier Switching ----
+
+  let _loadSeq = 0;
+  let _lastHostMeta = null;
+  let _activeLoadedId = null;
+
+  function ensureCoverTvgsSlots() {
+    document.querySelectorAll(".cover-top-left").forEach(leftEl => {
+      const slot = leftEl.querySelector(".js-client-logo-dropzone");
+      if (!slot || leftEl.querySelector(".tvgs-logo-slot")) return;
+      const row = document.createElement("div");
+      row.className = "cover-top-left-logos";
+      slot.parentNode.insertBefore(row, slot);
+      row.appendChild(slot);
+      const tvgsSlot = document.createElement("div");
+      tvgsSlot.className = "tvgs-logo-slot js-cover-tvgs-slot";
+      tvgsSlot.title = "Logo Tư vấn Giám sát (đồng bộ Phân hệ 1 & 3)";
+      const tvgsImg = document.createElement("img");
+      tvgsImg.className = "js-cover-tvgs-logo";
+      tvgsImg.alt = "TVGS Logo";
+      tvgsImg.src = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
+      tvgsSlot.appendChild(tvgsImg);
+      row.appendChild(tvgsSlot);
+    });
+  }
+
+  function wireStageInteractions(dId) {
+    ensureCoverTvgsSlots();
+    // Re-hydrate any data-asset in newly loaded panel
+    document.querySelectorAll('#dossierStage [data-asset]').forEach(el => {
+      const uri = SHARED_ASSETS[el.dataset.asset];
+      if (!uri) return;
+      if (el.tagName.toLowerCase() === 'image') el.setAttribute('href', uri);
+      else if (!el.getAttribute('src') || el.getAttribute('src').startsWith('data:image/gif')) el.src = uri;
+    });
+    // Bind inline editable fields & dropzones inside stage
+    if (typeof bindInlineMeta === "function") {
+      bindInlineMeta("#dossierStage .js-meta-project", "project");
+      bindInlineMeta("#dossierStage .js-meta-location", "location");
+      bindInlineMeta("#dossierStage .js-meta-client", "client");
+      bindInlineMeta("#dossierStage .js-meta-date", "date");
+    }
+    document.querySelectorAll("#dossierStage .js-client-logo-dropzone").forEach(dz => {
+      if (dz._cbcWired) return;
+      dz._cbcWired = true;
+      dz.addEventListener("click", () => {
+        if (document.body.classList.contains("cbc-viewer-only")) return;
+        const inp = document.getElementById("logoFileInput");
+        if (inp) inp.click();
+      });
+    });
+    document.querySelectorAll("#dossierStage .js-cover-photo-trigger").forEach(btn => {
+      if (btn._cbcWired) return;
+      btn._cbcWired = true;
+      btn.addEventListener("click", (ev) => {
+        ev.stopPropagation();
+        if (document.body.classList.contains("cbc-viewer-only")) return;
+        const inp = document.getElementById("coverImgFileInput");
+        if (inp) inp.click();
+      });
+    });
+    // Wire TOC links in #tocHost
+    document.querySelectorAll("#tocHost .toc-link").forEach(link => {
+      link.addEventListener("click", (e) => {
+        e.preventDefault();
+        const targetId = link.getAttribute("href").slice(1);
+        const target = document.getElementById(targetId);
+        if (target) {
+          target.scrollIntoView({ behavior: "smooth", block: "start" });
+          if (window.innerWidth <= 960 && typeof sidebar !== "undefined" && sidebar) {
+            sidebar.classList.remove("mobile-open");
+          }
+        }
+      });
+    });
+    // Wire HS-06 filter bar if present
+    document.querySelectorAll("#dossierStage .hs06-filter-bar .filter-pill").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#dossierStage .hs06-filter-bar .filter-pill").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        const grp = btn.dataset.hs06Filter || "all";
+        document.querySelectorAll("#dossierStage .hs06-table tbody tr").forEach(tr => {
+          const rGrp = tr.dataset.grp || "";
+          tr.style.display = (grp === "all" || rGrp === grp) ? "" : "none";
+        });
+      });
+    });
+    // Initialize matrix for HS-01 / HS-02 if present
+    if (DOSSIERS[dId] && DOSSIERS[dId].hasMatrix) {
+      if (!logStates[dId]) initLogState(dId);
+      const dtEl = document.getElementById(DOSSIERS[dId].dateInputId);
+      const insEl = document.getElementById(DOSSIERS[dId].inspectorInputId);
+      if (dtEl) {
+        dtEl.value = logStates[dId].date || "";
+        dtEl.onchange = () => { logStates[dId].date = dtEl.value; saveLogState(dId); };
+      }
+      if (insEl) {
+        insEl.value = logStates[dId].inspector || "";
+        insEl.oninput = () => { logStates[dId].inspector = insEl.value; saveLogState(dId); };
+      }
+      document.querySelectorAll(`#dossierStage [data-filter-dossier="${dId}"]`).forEach(btn => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(`#dossierStage [data-filter-dossier="${dId}"]`).forEach(b => b.classList.remove("active"));
+          btn.classList.add("active");
+          filterState[dId] = btn.dataset.filter || "all";
+          renderMatrix(dId);
+        });
+      });
+      renderMatrix(dId);
+      updateKPIs(dId);
+    }
+    // Re-apply project meta & host sync
+    if (_lastHostMeta) {
+      applyHostSync(_lastHostMeta);
+    } else {
+      applyProjectMeta(null);
+    }
+  }
+
+  async function switchDossier(dId, silent) {
+    if (!DOSSIERS[dId]) return;
+    activeDossierId = dId;
+    clearHighlights();
+    const sInp = document.getElementById("searchInput");
+    if (sInp) sInp.value = "";
+
+    document.querySelectorAll(".dossier-card-btn").forEach(b => {
+      b.classList.toggle("active", b.dataset.switchDossier === dId);
+    });
+    const tocHead = document.getElementById("sidebarTocHeading");
+    const pageChip = document.getElementById("sidebarPageChip");
+    if (tocHead) tocHead.textContent = DOSSIERS[dId].tocHeading;
+    if (pageChip) pageChip.textContent = DOSSIERS[dId].pagesLabel;
+    updateTopbarTitle();
+    try { localStorage.setItem(ACTIVE_DOSSIER_KEY, dId); } catch (e) {}
+
+    if (_activeLoadedId === dId && document.querySelector(`#dossierStage #dossier-${dId}`)) {
+      window.scrollTo({ top: 0, behavior: "instant" });
+      if (!silent) showToast("Đang xem " + DOSSIERS[dId].shortTitle);
+      return;
+    }
+
+    const seq = ++_loadSeq;
+    const stage = document.getElementById("dossierStage");
+    const loader = document.getElementById("dossierLoadingBanner");
+    if (stage) stage.classList.add("is-loading");
+    if (loader) loader.classList.add("show");
+
+    try {
+      const resp = await fetch("items/" + dId + ".html");
+      if (!resp.ok) throw new Error("HTTP " + resp.status);
+      const html = await resp.text();
+      if (seq !== _loadSeq) return; // superseded by newer click
+
+      // Swap single active dossier in DOM -> releases previous dossier from RAM
+      stage.innerHTML = html;
+      const tocTpl = stage.querySelector("template.dossier-toc-template");
+      const tocHost = document.getElementById("tocHost");
+      if (tocHost) {
+        tocHost.innerHTML = tocTpl ? tocTpl.innerHTML : "";
+      }
+      if (tocTpl) tocTpl.remove();
+
+      _activeLoadedId = dId;
+      wireStageInteractions(dId);
+      window.scrollTo({ top: 0, behavior: "instant" });
+      if (!silent) showToast("Đang xem " + DOSSIERS[dId].shortTitle);
+    } catch (err) {
+      if (seq !== _loadSeq) return;
+      if (stage) {
+        stage.innerHTML = `<div style="max-width:560px;margin:64px auto;background:#fff;border:1px solid #fecaca;border-radius:16px;padding:24px;text-align:center;color:#991b1b;">` +
+          `<h3 style="margin:0 0 8px;">Không tải được hồ sơ ${escHtml(DOSSIERS[dId].code)}</h3>` +
+          `<p style="margin:0;font-size:13px;color:#64748b;">Vui lòng mở ứng dụng qua máy chủ web (Vercel / HTTP server) thay vì mở trực tiếp bằng đường dẫn file://.</p></div>`;
+      }
+    } finally {
+      if (seq === _loadSeq) {
+        if (stage) stage.classList.remove("is-loading");
+        if (loader) loader.classList.remove("show");
+      }
+    }
+  }
+
+
+  document.querySelectorAll(".dossier-card-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      switchDossier(btn.dataset.switchDossier, false);
+      if (window.innerWidth <= 960) sidebar.classList.remove("mobile-open");
+    });
+  });
+
+  // ---- Language & View Mode ----
+  document.querySelectorAll("[data-lang]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll("[data-lang]").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      document.body.classList.remove("mode-bi", "mode-vi", "mode-en");
+      document.body.classList.add("mode-" + btn.dataset.lang);
+    });
+  });
+
+  document.querySelectorAll("[data-view]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll("[data-view]").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      document.body.classList.remove("view-a4", "view-full");
+      document.body.classList.add("view-" + btn.dataset.view);
+    });
+  });
+
+  // ---- Sidebar Toggle ----
+  const sidebar = document.getElementById("sidebar");
+  document.getElementById("btnToggleSidebar").addEventListener("click", () => {
+    if (window.innerWidth <= 960) {
+      sidebar.classList.toggle("mobile-open");
+    } else {
+      sidebar.classList.toggle("collapsed");
+      document.body.classList.toggle("sidebar-collapsed");
+    }
+  });
+
+  document.querySelectorAll(".toc-link").forEach(link => {
+    link.addEventListener("click", () => {
+      if (window.innerWidth <= 960) sidebar.classList.remove("mobile-open");
+    });
+  });
+
+  // ---- Scoped Full-Text Search (Active Dossier Only) ----
+  let matches = [];
+  let matchIdx = -1;
+  const searchInput = document.getElementById("searchInput");
+  const searchCount = document.getElementById("searchCount");
+
+  function clearHighlights() {
+    document.querySelectorAll("mark.search-hl").forEach(m => {
+      const parent = m.parentNode;
+      parent.replaceChild(document.createTextNode(m.textContent), m);
+      parent.normalize();
+    });
+    matches = [];
+    matchIdx = -1;
+    searchCount.textContent = "";
+  }
+
+  function runSearch(term) {
+    clearHighlights();
+    const q = term.trim();
+    if (q.length < 2) return;
+    const activeBody = document.getElementById(activeDossierId + "-docBody");
+    if (!activeBody) return;
+    const regex = new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "gi");
+
+    const walker = document.createTreeWalker(activeBody, NodeFilter.SHOW_TEXT, null);
+    const nodes = [];
+    let n;
+    while ((n = walker.nextNode())) {
+      if (n.nodeValue && regex.test(n.nodeValue)) {
+        const p = n.parentElement;
+        if (p && window.getComputedStyle(p).display !== "none") nodes.push(n);
+      }
+      regex.lastIndex = 0;
+    }
+
+    nodes.forEach(textNode => {
+      const frag = document.createDocumentFragment();
+      let lastIdx = 0;
+      const text = textNode.nodeValue;
+      let m;
+      regex.lastIndex = 0;
+      while ((m = regex.exec(text)) !== null) {
+        if (m.index > lastIdx) frag.appendChild(document.createTextNode(text.slice(lastIdx, m.index)));
+        const mark = document.createElement("mark");
+        mark.className = "search-hl";
+        mark.textContent = m[0];
+        frag.appendChild(mark);
+        matches.push(mark);
+        lastIdx = regex.lastIndex;
+      }
+      if (lastIdx < text.length) frag.appendChild(document.createTextNode(text.slice(lastIdx)));
+      textNode.parentNode.replaceChild(frag, textNode);
+    });
+
+    if (matches.length > 0) {
+      matchIdx = 0;
+      jumpMatch(0);
+    } else {
+      searchCount.textContent = "0/0";
+    }
+  }
+
+  function jumpMatch(idx) {
+    if (!matches.length) return;
+    matches.forEach(m => m.classList.remove("current"));
+    matchIdx = (idx + matches.length) % matches.length;
+    const cur = matches[matchIdx];
+    cur.classList.add("current");
+    cur.scrollIntoView({ behavior: "smooth", block: "center" });
+    searchCount.textContent = `${matchIdx + 1}/${matches.length}`;
+  }
+
+  let searchTimer;
+  searchInput.addEventListener("input", () => {
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(() => runSearch(searchInput.value), 200);
+  });
+  searchInput.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      jumpMatch(e.shiftKey ? matchIdx - 1 : matchIdx + 1);
+    }
+  });
+  document.getElementById("btnSearchNext").addEventListener("click", () => jumpMatch(matchIdx + 1));
+  document.getElementById("btnSearchPrev").addEventListener("click", () => jumpMatch(matchIdx - 1));
+
+  // ---- Print Active Dossier ----
+  document.getElementById("btnPrint").addEventListener("click", () => {
+    if (document.body.classList.contains("cbc-viewer-only")) return;
+    clearHighlights();
+    window.print();
+  });
+
+  // ---- Editable Project Metadata, Client Logo & Cover Photo (Synced Across ALL Dossiers) ----
+  const META_KEY = "cbc_jakob_project_meta_v2";
+  const DEFAULT_LOGO = document.getElementById("topbarClientLogo").src;
+  const DEFAULT_COVER_IMG = document.getElementById("modalCoverImgPreview").src;
+  const DEFAULT_META = {
+    project: "JAKOB SAIGON PHASE 2",
+    location: "VSIP IIA INDUSTRIAL PARK, 26 STREETS 26, VINH TAN WARD, TAN UYEN CITY, BINH DUONG PROVINCE",
+    client: "JAKOB SAIGON CO., LTD",
+    date: "MAY 6, 2026",
+    logo: "",
+    coverImg: ""
+  };
+
+  let projectMeta = Object.assign({}, DEFAULT_META);
+  const topbarClientLogo = document.getElementById("topbarClientLogo");
+  const modalClientLogoPreview = document.getElementById("modalClientLogoPreview");
+  const modalCoverImgPreview = document.getElementById("modalCoverImgPreview");
+  const topbarProjectTitle = document.getElementById("topbarProjectTitle");
+  const clientLogoInput = document.getElementById("clientLogoInput");
+  const coverImgInput = document.getElementById("coverImgInput");
+  const projectModal = document.getElementById("projectModal");
+
+  function updateTopbarTitle() {
+    const pName = (projectMeta.project || "CBC").trim();
+    topbarProjectTitle.textContent = pName + " — " + DOSSIERS[activeDossierId].shortTitle;
+    document.title = "CBC Hồ Sơ Số — " + pName + " (" + DOSSIERS[activeDossierId].code + ")";
+  }
+
+  function loadProjectMeta() {
+    try {
+      const raw = localStorage.getItem(META_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === "object") {
+          projectMeta = Object.assign({}, DEFAULT_META, parsed);
+        }
+      }
+    } catch (e) {}
+  }
+
+  function saveProjectMeta() {
+    try { localStorage.setItem(META_KEY, JSON.stringify(projectMeta)); } catch (e) {}
+  }
+
+  function applyProjectMeta(sourceEl) {
+    document.querySelectorAll(".js-meta-project").forEach(el => { if (el !== sourceEl) el.textContent = projectMeta.project; });
+    document.querySelectorAll(".js-meta-location").forEach(el => { if (el !== sourceEl) el.textContent = projectMeta.location; });
+    document.querySelectorAll(".js-meta-client").forEach(el => { if (el !== sourceEl) el.textContent = projectMeta.client; });
+    document.querySelectorAll(".js-meta-date").forEach(el => { if (el !== sourceEl) el.textContent = projectMeta.date; });
+
+    const logoSrc = projectMeta.logo || DEFAULT_LOGO;
+    document.querySelectorAll(".js-cover-client-logo").forEach(img => { img.src = logoSrc; });
+    topbarClientLogo.src = logoSrc;
+    modalClientLogoPreview.src = logoSrc;
+
+    const covSrc = projectMeta.coverImg || DEFAULT_COVER_IMG;
+    document.querySelectorAll(".cover-arch-asset").forEach(el => { el.setAttribute("href", covSrc); });
+    modalCoverImgPreview.src = covSrc;
+
+    updateTopbarTitle();
+  }
+
+  function bindInlineMeta(selector, key) {
+    document.querySelectorAll(selector).forEach(el => {
+      el.addEventListener("input", () => {
+        projectMeta[key] = el.textContent.trim();
+        saveProjectMeta();
+        applyProjectMeta(el);
+      });
+      el.addEventListener("blur", () => {
+        projectMeta[key] = el.textContent.trim();
+        saveProjectMeta();
+        applyProjectMeta(null);
+        showToast("Đã lưu & đồng bộ thông tin dự án");
+      });
+    });
+  }
+  bindInlineMeta(".js-meta-project", "project");
+  bindInlineMeta(".js-meta-location", "location");
+  bindInlineMeta(".js-meta-client", "client");
+  bindInlineMeta(".js-meta-date", "date");
+
+  document.querySelectorAll(".js-client-logo-dropzone").forEach(dz => {
+    dz.addEventListener("click", () => clientLogoInput.click());
+  });
+  document.getElementById("btnModalUploadLogo").addEventListener("click", () => clientLogoInput.click());
+
+  clientLogoInput.addEventListener("change", (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      projectMeta.logo = ev.target.result;
+      saveProjectMeta();
+      applyProjectMeta(null);
+      showToast("Đã cập nhật & đồng bộ Logo Chủ đầu tư");
+    };
+    reader.readAsDataURL(file);
+    clientLogoInput.value = "";
+  });
+
+  document.getElementById("btnModalResetLogo").addEventListener("click", () => {
+    projectMeta.logo = "";
+    saveProjectMeta();
+    applyProjectMeta(null);
+    showToast("Đã khôi phục logo mặc định");
+  });
+
+  document.getElementById("btnModalUploadCoverImg").addEventListener("click", () => coverImgInput.click());
+  coverImgInput.addEventListener("change", (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      projectMeta.coverImg = ev.target.result;
+      saveProjectMeta();
+      applyProjectMeta(null);
+      showToast("Đã cập nhật ảnh bìa cho toàn bộ hồ sơ");
+    };
+    reader.readAsDataURL(file);
+    coverImgInput.value = "";
+  });
+  document.getElementById("btnModalResetCoverImg").addEventListener("click", () => {
+    projectMeta.coverImg = "";
+    saveProjectMeta();
+    applyProjectMeta(null);
+    showToast("Đã khôi phục ảnh bìa mặc định");
+  });
+
+  function openProjectModal() {
+    document.getElementById("mProject").value = projectMeta.project;
+    document.getElementById("mLocation").value = projectMeta.location;
+    document.getElementById("mClient").value = projectMeta.client;
+    document.getElementById("mDate").value = projectMeta.date;
+    modalClientLogoPreview.src = projectMeta.logo || DEFAULT_LOGO;
+    modalCoverImgPreview.src = projectMeta.coverImg || DEFAULT_COVER_IMG;
+    projectModal.classList.add("open");
+  }
+  function closeProjectModal() { projectModal.classList.remove("open"); }
+
+  document.getElementById("btnOpenProjectModal").addEventListener("click", openProjectModal);
+  document.getElementById("btnCloseProjectModal").addEventListener("click", closeProjectModal);
+  projectModal.addEventListener("click", (e) => { if (e.target === projectModal) closeProjectModal(); });
+
+  document.getElementById("btnSaveProjectModal").addEventListener("click", () => {
+    projectMeta.project = document.getElementById("mProject").value.trim() || DEFAULT_META.project;
+    projectMeta.location = document.getElementById("mLocation").value.trim() || DEFAULT_META.location;
+    projectMeta.client = document.getElementById("mClient").value.trim() || DEFAULT_META.client;
+    projectMeta.date = document.getElementById("mDate").value.trim() || DEFAULT_META.date;
+    saveProjectMeta();
+    applyProjectMeta(null);
+    closeProjectModal();
+    showToast("Đã lưu & đồng bộ thông tin dự án");
+  });
+
+  document.getElementById("btnResetProjectMeta").addEventListener("click", () => {
+    projectMeta = Object.assign({}, DEFAULT_META);
+    saveProjectMeta();
+    applyProjectMeta(null);
+    openProjectModal();
+    showToast("Đã khôi phục toàn bộ thông tin gốc");
+  });
+
+  // ---- Init ----
+  loadProjectMeta();
+  applyProjectMeta(null);
+  if (document.getElementById(DOSSIERS["hs01"].tbodyId)) renderMatrix("hs01");
+  if (document.getElementById(DOSSIERS["hs02"].tbodyId)) renderMatrix("hs02");
+
+  // Default to HS-02 if newly integrated? Let's default to HS-02 or last saved so user immediately sees the new M&E dossier integrated alongside HS-01!
+  let initialDossier = "hs10";
+  try {
+    const savedD = localStorage.getItem(ACTIVE_DOSSIER_KEY);
+    if (savedD && DOSSIERS[savedD]) initialDossier = savedD;
+  } catch (e) {}
+  window.filterHs06Storage = function(type, btn) {
+    document.querySelectorAll(".hs06-filter-bar .filter-pill").forEach(b => b.classList.remove("active"));
+    if (btn) btn.classList.add("active");
+    const tbl = document.getElementById("hs06-preservation-table");
+    if (!tbl) return;
+    tbl.querySelectorAll("tbody tr").forEach(tr => {
+      const st = tr.dataset.storage;
+      if (type === "all" || st === "group" || st === type) {
+        tr.style.display = "";
+      } else {
+        tr.style.display = "none";
+      }
+    });
+  };
+
+  const _urlId = new URLSearchParams(window.location.search).get("id");
+  if (_urlId && DOSSIERS[_urlId]) initialDossier = _urlId;
+  switchDossier(initialDossier, true);
+
+  // ---- Host Integration Bridge (Synced with Main App Modules 1-2) ----
+  const IS_EMBEDDED = (window.self !== window.top);
+  let hostIsAdmin = !IS_EMBEDDED;
+  const _nativeWindowPrint = window.print ? window.print.bind(window) : null;
+  window.print = function() {
+    if (document.body.classList.contains("cbc-viewer-only")) return;
+    if (_nativeWindowPrint) _nativeWindowPrint();
+  };
+  if (IS_EMBEDDED) {
+    document.body.classList.add("cbc-embedded");
+    // Default to viewer-only until host confirms Admin role
+    document.body.classList.add("cbc-viewer-only");
+  }
+
+  // Block Ctrl+P / Cmd+P shortcut when in viewer-only mode
+  window.addEventListener("keydown", function(e) {
+    if (document.body.classList.contains("cbc-viewer-only") && (e.ctrlKey || e.metaKey) && String(e.key || "").toLowerCase() === "p") {
+      e.preventDefault();
+      e.stopPropagation();
+    }
+  }, true);
+
+  // Auto-trim excess white/transparent borders on synced raster logos
+  const _trimmedLogoCache = new Map();
+  function trimLogoWhitespace(dataUrl, cb) {
+    if (!dataUrl || typeof dataUrl !== "string") { cb(""); return; }
+    if (!/^data:image\/(png|jpeg|jpg|webp);base64,/i.test(dataUrl)) { cb(dataUrl); return; }
+    if (_trimmedLogoCache.has(dataUrl)) { cb(_trimmedLogoCache.get(dataUrl)); return; }
+    const img = new Image();
+    img.onload = function() {
+      try {
+        const w = img.naturalWidth || img.width;
+        const h = img.naturalHeight || img.height;
+        if (!w || !h || w > 3000 || h > 3000) { _trimmedLogoCache.set(dataUrl, dataUrl); cb(dataUrl); return; }
+        const c = document.createElement("canvas");
+        c.width = w;
+        c.height = h;
+        const ctx = c.getContext("2d", { willReadFrequently: true });
+        ctx.drawImage(img, 0, 0);
+        const data = ctx.getImageData(0, 0, w, h).data;
+        let minX = w, minY = h, maxX = -1, maxY = -1;
+        for (let y = 0; y < h; y++) {
+          const rowOff = y * w * 4;
+          for (let x = 0; x < w; x++) {
+            const idx = rowOff + x * 4;
+            const a = data[idx + 3];
+            if (a > 15) {
+              const r = data[idx], g = data[idx + 1], b = data[idx + 2];
+              if (!(r > 242 && g > 242 && b > 242)) {
+                if (x < minX) minX = x;
+                if (x > maxX) maxX = x;
+                if (y < minY) minY = y;
+                if (y > maxY) maxY = y;
+              }
+            }
+          }
+        }
+        if (maxX <= minX || maxY <= minY) {
+          _trimmedLogoCache.set(dataUrl, dataUrl);
+          cb(dataUrl);
+          return;
+        }
+        const pad = 2;
+        const sx = Math.max(0, minX - pad);
+        const sy = Math.max(0, minY - pad);
+        const sw = Math.min(w - sx, (maxX - minX + 1) + pad * 2);
+        const sh = Math.min(h - sy, (maxY - minY + 1) + pad * 2);
+        // Only replace if trimming actually removes meaningful border (>6%)
+        if (sw >= w * 0.94 && sh >= h * 0.94) {
+          _trimmedLogoCache.set(dataUrl, dataUrl);
+          cb(dataUrl);
+          return;
+        }
+        const out = document.createElement("canvas");
+        out.width = sw;
+        out.height = sh;
+        const octx = out.getContext("2d");
+        octx.drawImage(c, sx, sy, sw, sh, 0, 0, sw, sh);
+        const trimmed = out.toDataURL("image/png");
+        _trimmedLogoCache.set(dataUrl, trimmed);
+        cb(trimmed);
+      } catch (e) {
+        _trimmedLogoCache.set(dataUrl, dataUrl);
+        cb(dataUrl);
+      }
+    };
+    img.onerror = function() { cb(dataUrl); };
+    img.src = dataUrl;
+  }
+
+  function makeClientTextBadgeSvg(labelText) {
+    const clean = String(labelText || "CLIENT").trim().slice(0, 28)
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="220" height="72" viewBox="0 0 220 72">` +
+      `<rect x="1" y="1" width="218" height="70" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>` +
+      `<text x="110" y="28" text-anchor="middle" font-family="Arial,sans-serif" font-size="10" font-weight="700" fill="#64748b" letter-spacing="1.2">CHỦ ĐẦU TƯ / CLIENT</text>` +
+      `<text x="110" y="50" text-anchor="middle" font-family="Arial,sans-serif" font-size="16" font-weight="800" fill="#003c73">${clean}</text>` +
+      `</svg>`;
+    return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+  }
+
+  // Ensure each cover has a side-by-side TVGS logo slot right next to client-logo-slot
+  document.querySelectorAll(".cover-top-left").forEach(leftEl => {
+    const slot = leftEl.querySelector(".js-client-logo-dropzone");
+    if (!slot || leftEl.querySelector(".tvgs-logo-slot")) return;
+    const row = document.createElement("div");
+    row.className = "cover-top-left-logos";
+    slot.parentNode.insertBefore(row, slot);
+    row.appendChild(slot);
+    const tvgsSlot = document.createElement("div");
+    tvgsSlot.className = "tvgs-logo-slot js-cover-tvgs-slot";
+    tvgsSlot.title = "Logo Tư vấn Giám sát (đồng bộ Phân hệ 1 & 3)";
+    const tvgsImg = document.createElement("img");
+    tvgsImg.className = "js-cover-tvgs-logo";
+    tvgsImg.alt = "TVGS Logo";
+    tvgsImg.src = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
+    tvgsSlot.appendChild(tvgsImg);
+    row.appendChild(tvgsSlot);
+  });
+
+  function applyHostSync(meta) {
+    if (!meta || typeof meta !== "object") return;
+    _lastHostMeta = meta;
+    if (typeof meta.isAdmin === "boolean") {
+      hostIsAdmin = meta.isAdmin;
+      document.body.classList.toggle("cbc-viewer-only", !hostIsAdmin);
+    }
+    if (meta.project) projectMeta.project = String(meta.project).trim();
+    if (meta.client) projectMeta.client = String(meta.client).trim();
+    if (meta.location) projectMeta.location = String(meta.location).trim();
+    if (meta.date) projectMeta.date = String(meta.date).trim();
+
+    if (meta.clientLogo) {
+      trimLogoWhitespace(meta.clientLogo, function(cleanClient) {
+        projectMeta.logo = cleanClient || meta.clientLogo;
+        applyProjectMeta(null);
+      });
+    } else if (IS_EMBEDDED) {
+      projectMeta.logo = makeClientTextBadgeSvg(projectMeta.client || "TH GROUP");
+      applyProjectMeta(null);
+    } else {
+      applyProjectMeta(null);
+    }
+
+    // Sync TVGS Logo on covers & topbar
+    const tvgsSrc = meta.tvgsLogo || "";
+    const applyTvgs = function(cleanTvgs) {
+      document.querySelectorAll(".js-cover-tvgs-slot").forEach(slot => {
+        const img = slot.querySelector(".js-cover-tvgs-logo");
+        if (cleanTvgs && img) {
+          img.src = cleanTvgs;
+          slot.classList.add("visible");
+        } else {
+          slot.classList.remove("visible");
+        }
+      });
+      const topTvgs = document.getElementById("topbarTvgsLogo");
+      if (topTvgs) {
+        if (cleanTvgs) {
+          topTvgs.src = cleanTvgs;
+          topTvgs.classList.add("visible");
+        } else {
+          topTvgs.classList.remove("visible");
+        }
+      }
+    };
+    if (tvgsSrc) trimLogoWhitespace(tvgsSrc, applyTvgs);
+    else applyTvgs("");
+
+    // Sync Contractor Logo (auto-trim whitespace so print header logo stays crisp & well-proportioned)
+    const cbcSrc = meta.contractorLogo || SHARED_ASSETS.cbcLogo;
+    if (cbcSrc) {
+      trimLogoWhitespace(cbcSrc, function(cleanCbc) {
+        const finalSrc = cleanCbc || cbcSrc;
+        document.querySelectorAll('img[data-asset="cbcLogo"]').forEach(img => {
+          img.src = finalSrc;
+        });
+      });
+    }
+  }
+
+  window.cbcHostBridge = {
+    switchDossier: function(dId) {
+      if (DOSSIERS[dId]) {
+        switchDossier(dId, true);
+        window.scrollTo({ top: 0, behavior: "instant" });
+      }
+    },
+    syncHostMeta: applyHostSync,
+    printActive: function() {
+      if (document.body.classList.contains("cbc-viewer-only")) return;
+      clearHighlights();
+      window.print();
+    },
+    getActiveDossier: function() {
+      return activeDossierId;
+    }
+  };
+
+  window.addEventListener("message", function(ev) {
+    const d = ev && ev.data;
+    if (!d || typeof d !== "object") return;
+    if (d.type === "cbc-host-sync") {
+      applyHostSync(d.meta);
+    } else if (d.type === "cbc-host-switch" && d.dossierId) {
+      window.cbcHostBridge.switchDossier(d.dossierId);
+    } else if (d.type === "cbc-host-print") {
+      window.cbcHostBridge.printActive();
+    }
+  });
+
+  if (IS_EMBEDDED) {
+    try {
+      window.parent.postMessage({ type: "cbc-dossier-ready", frameName: window.name || "" }, "*");
+    } catch (e) {}
+  }
+
+
+})();

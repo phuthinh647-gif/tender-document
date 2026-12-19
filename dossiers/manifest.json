@@ -1,0 +1,349 @@
+{
+  "version": "2.0-vercel-lazy",
+  "viewer": "dossiers/viewer.html",
+  "groups": {
+    "qaqc-civil": {
+      "mod": "qaqc",
+      "label": "2. Xây dựng",
+      "badgeClass": "bg-sky-100 text-sky-800",
+      "dossiers": [
+        {
+          "id": "hs08",
+          "code": "HS-08",
+          "title": "HS-08: Đảm bảo Chất lượng (C.S.A)",
+          "pagesLabel": "45 trang gốc",
+          "file": "items/hs08.html"
+        },
+        {
+          "id": "hs09",
+          "code": "HS-09",
+          "title": "HS-09: Quản lý Chất lượng (C.S.A)",
+          "pagesLabel": "36 trang gốc",
+          "file": "items/hs09.html"
+        }
+      ]
+    },
+    "qaqc-mepf": {
+      "mod": "qaqc",
+      "label": "3. MEPF",
+      "badgeClass": "bg-emerald-100 text-emerald-800",
+      "dossiers": [
+        {
+          "id": "hs10",
+          "code": "HS-10",
+          "title": "HS-10: Kế hoạch QA/QC Cơ điện (MEPF)",
+          "pagesLabel": "49 trang gốc",
+          "file": "items/hs10.html"
+        }
+      ]
+    },
+    "nar-material": {
+      "mod": "narrative",
+      "label": "Nội dung 1: Thuyết minh Công tác vật tư",
+      "badgeClass": "bg-sky-100 text-sky-800",
+      "dossiers": [
+        {
+          "id": "hs06",
+          "code": "HS-06",
+          "title": "HS-06: Bảo quản Vật tư & Thiết bị",
+          "pagesLabel": "28 trang gốc",
+          "file": "items/hs06.html"
+        },
+        {
+          "id": "hs07",
+          "code": "HS-07",
+          "title": "HS-07: Đặt mua & Kiểm soát Vật tư",
+          "pagesLabel": "34 trang gốc",
+          "file": "items/hs07.html"
+        }
+      ]
+    },
+    "nar-schedule-sub": {
+      "mod": "narrative",
+      "label": "Nội dung 2: Đảm bảo tiến độ & Quản lý thầu phụ",
+      "badgeClass": "bg-indigo-100 text-indigo-800",
+      "dossiers": [
+        {
+          "id": "hs04",
+          "code": "HS-04",
+          "title": "HS-04: Quản lý Nhà thầu phụ",
+          "pagesLabel": "24 trang gốc",
+          "file": "items/hs04.html"
+        },
+        {
+          "id": "hs05",
+          "code": "HS-05",
+          "title": "HS-05: Kế hoạch Đảm bảo Tiến độ",
+          "pagesLabel": "30 trang gốc",
+          "file": "items/hs05.html"
+        }
+      ]
+    },
+    "nar-risk": {
+      "mod": "narrative",
+      "label": "Nội dung 3: Quản lý rủi ro trong xây dựng",
+      "badgeClass": "bg-rose-100 text-rose-800",
+      "dossiers": [
+        {
+          "id": "hs03",
+          "code": "HS-03",
+          "title": "HS-03: Quản lý Rủi ro trong Xây dựng",
+          "pagesLabel": "32 trang gốc",
+          "file": "items/hs03.html"
+        }
+      ]
+    },
+    "nar-warranty": {
+      "mod": "narrative",
+      "label": "Nội dung 4: Bảo hành – Bảo trì",
+      "badgeClass": "bg-emerald-100 text-emerald-800",
+      "dossiers": [
+        {
+          "id": "hs01",
+          "code": "HS-01",
+          "title": "HS-01: Bảo hành & Bảo trì Xây dựng",
+          "pagesLabel": "32 trang gốc",
+          "file": "items/hs01.html"
+        },
+        {
+          "id": "hs02",
+          "code": "HS-02",
+          "title": "HS-02: Vận hành & Bảo trì Cơ điện (M&E)",
+          "pagesLabel": "28 trang gốc",
+          "file": "items/hs02.html"
+        }
+      ]
+    },
+    "me-elec": {
+      "mod": "me",
+      "label": "1. Hồ sơ Điện",
+      "badgeClass": "bg-amber-100 text-amber-800",
+      "dossiers": [
+        {
+          "id": "hs11",
+          "code": "HS-11",
+          "title": "HS-11: BPTC Chống Sét & Nối Đất",
+          "pagesLabel": "31 trang gốc",
+          "file": "items/hs11.html"
+        },
+        {
+          "id": "hs12",
+          "code": "HS-12",
+          "title": "HS-12: BPTC Mương Cáp & Ống Điện",
+          "pagesLabel": "34 trang gốc",
+          "file": "items/hs12.html"
+        },
+        {
+          "id": "hs13",
+          "code": "HS-13",
+          "title": "HS-13: BPTC Thang, Máng Cáp Điện",
+          "pagesLabel": "26 trang gốc",
+          "file": "items/hs13.html"
+        },
+        {
+          "id": "hs14",
+          "code": "HS-14",
+          "title": "HS-14: BPTC Công Tắc & Ổ Cắm",
+          "pagesLabel": "23 trang gốc",
+          "file": "items/hs14.html"
+        },
+        {
+          "id": "hs15",
+          "code": "HS-15",
+          "title": "HS-15: BPTC Tủ Điện Hạ Thế & UPS",
+          "pagesLabel": "30 trang gốc",
+          "file": "items/hs15.html"
+        },
+        {
+          "id": "hs16",
+          "code": "HS-16",
+          "title": "HS-16: BPTC Tủ Trung Thế (MV)",
+          "pagesLabel": "23 trang gốc",
+          "file": "items/hs16.html"
+        },
+        {
+          "id": "hs17",
+          "code": "HS-17",
+          "title": "HS-17: BPTC Máy Biến Áp",
+          "pagesLabel": "26 trang gốc",
+          "file": "items/hs17.html"
+        },
+        {
+          "id": "hs18",
+          "code": "HS-18",
+          "title": "HS-18: BPTC Máy Phát Điện",
+          "pagesLabel": "27 trang gốc",
+          "file": "items/hs18.html"
+        },
+        {
+          "id": "hs19",
+          "code": "HS-19",
+          "title": "HS-19: BPTC Thiết Bị Trường",
+          "pagesLabel": "34 trang gốc",
+          "file": "items/hs19.html"
+        },
+        {
+          "id": "hs20",
+          "code": "HS-20",
+          "title": "HS-20: BPTC Cáp & Busway",
+          "pagesLabel": "40 trang gốc",
+          "file": "items/hs20.html"
+        },
+        {
+          "id": "hs21",
+          "code": "HS-21",
+          "title": "HS-21: BPTC Hệ Thống Báo Cháy",
+          "pagesLabel": "25 trang gốc",
+          "file": "items/hs21.html"
+        }
+      ]
+    },
+    "me-mech": {
+      "mod": "me",
+      "label": "2. Hồ sơ Cơ",
+      "badgeClass": "bg-emerald-100 text-emerald-800",
+      "dossiers": [
+        {
+          "id": "hs22",
+          "code": "HS-22",
+          "title": "HS-22: BPTC Lắp Đặt Ống Thép",
+          "pagesLabel": "22 trang gốc",
+          "file": "items/hs22.html"
+        },
+        {
+          "id": "hs23",
+          "code": "HS-23",
+          "title": "HS-23: BPTC Lắp Đặt Ống uPVC",
+          "pagesLabel": "19 trang gốc",
+          "file": "items/hs23.html"
+        },
+        {
+          "id": "hs24",
+          "code": "HS-24",
+          "title": "HS-24: BPTC Lắp Đặt Ống PP-R",
+          "pagesLabel": "20 trang gốc",
+          "file": "items/hs24.html"
+        },
+        {
+          "id": "hs25",
+          "code": "HS-25",
+          "title": "HS-25: BPTC Lắp Đặt Ống Đồng",
+          "pagesLabel": "22 trang gốc",
+          "file": "items/hs25.html"
+        },
+        {
+          "id": "hs26",
+          "code": "HS-26",
+          "title": "HS-26: BPTC Ống Gió & Cách Nhiệt",
+          "pagesLabel": "49 trang gốc",
+          "file": "items/hs26.html"
+        },
+        {
+          "id": "hs27",
+          "code": "HS-27",
+          "title": "HS-27: BPTC Cách Nhiệt Đường Ống",
+          "pagesLabel": "29 trang gốc",
+          "file": "items/hs27.html"
+        },
+        {
+          "id": "hs28",
+          "code": "HS-28",
+          "title": "HS-28: BPTC Lắp Đặt Chiller",
+          "pagesLabel": "30 trang gốc",
+          "file": "items/hs28.html"
+        },
+        {
+          "id": "hs29",
+          "code": "HS-29",
+          "title": "HS-29: BPTC Vận Chuyển Chiller",
+          "pagesLabel": "31 trang gốc",
+          "file": "items/hs29.html"
+        },
+        {
+          "id": "hs30",
+          "code": "HS-30",
+          "title": "HS-30: BPTC Lắp Đặt Tháp Giải Nhiệt",
+          "pagesLabel": "27 trang gốc",
+          "file": "items/hs30.html"
+        },
+        {
+          "id": "hs31",
+          "code": "HS-31",
+          "title": "HS-31: BPTC Lắp Đặt AHU / PAU",
+          "pagesLabel": "29 trang gốc",
+          "file": "items/hs31.html"
+        },
+        {
+          "id": "hs32",
+          "code": "HS-32",
+          "title": "HS-32: BPTC Lắp Đặt FCU",
+          "pagesLabel": "25 trang gốc",
+          "file": "items/hs32.html"
+        },
+        {
+          "id": "hs33",
+          "code": "HS-33",
+          "title": "HS-33: BPTC Lắp Đặt Quạt",
+          "pagesLabel": "29 trang gốc",
+          "file": "items/hs33.html"
+        },
+        {
+          "id": "hs34",
+          "code": "HS-34",
+          "title": "HS-34: BPTC Thiết Bị Phân Phối Gió",
+          "pagesLabel": "30 trang gốc",
+          "file": "items/hs34.html"
+        },
+        {
+          "id": "hs35",
+          "code": "HS-35",
+          "title": "HS-35: BPTC Lắp Đặt Bơm Nước",
+          "pagesLabel": "26 trang gốc",
+          "file": "items/hs35.html"
+        },
+        {
+          "id": "hs36",
+          "code": "HS-36",
+          "title": "HS-36: BPTC Chống Cháy Lan",
+          "pagesLabel": "32 trang gốc",
+          "file": "items/hs36.html"
+        },
+        {
+          "id": "hs37",
+          "code": "HS-37",
+          "title": "HS-37: BPTC Lỗ Mở Sàn / Tường",
+          "pagesLabel": "22 trang gốc",
+          "file": "items/hs37.html"
+        },
+        {
+          "id": "hs38",
+          "code": "HS-38",
+          "title": "HS-38: BPTC Thiết Bị PCCC",
+          "pagesLabel": "28 trang gốc",
+          "file": "items/hs38.html"
+        },
+        {
+          "id": "hs39",
+          "code": "HS-39",
+          "title": "HS-39: BPTC Lắp Đặt Ống Ngầm",
+          "pagesLabel": "31 trang gốc",
+          "file": "items/hs39.html"
+        },
+        {
+          "id": "hs40",
+          "code": "HS-40",
+          "title": "HS-40: BPTC Thử Xì Đường Ống",
+          "pagesLabel": "13 trang gốc",
+          "file": "items/hs40.html"
+        },
+        {
+          "id": "hs41",
+          "code": "HS-41",
+          "title": "HS-41: BPTC Lắp Đặt Dán Nhãn",
+          "pagesLabel": "22 trang gốc",
+          "file": "items/hs41.html"
+        }
+      ]
+    }
+  }
+}
