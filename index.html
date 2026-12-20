@@ -8377,15 +8377,21 @@ CREATE POLICY "Admin Write" ON tender_projects FOR ALL TO authenticated USING (t
         };
         if (typeof compressImageDataUrlToWebp === 'function') {
           for (const k of Object.keys(optSnap.customImgs)) {
-            const u = optSnap.customImgs[k];
-            if (typeof u === 'string' && u.startsWith('data:image/') && (!u.startsWith('data:image/webp') || u.length > 220000)) {
-              optSnap.customImgs[k] = await compressImageDataUrlToWebp(u, 960, 0.74);
+            let u = optSnap.customImgs[k];
+            if (typeof u === 'string' && u.startsWith('data:image/')) {
+              if (!u.startsWith('data:image/webp') || u.length > 220000) {
+                u = await compressImageDataUrlToWebp(u, 960, 0.74);
+              }
+              optSnap.customImgs[k] = u;
             }
           }
           for (let i = 0; i < optSnap.insertedFigs.length; i++) {
-            const u = optSnap.insertedFigs[i] && optSnap.insertedFigs[i].src;
-            if (typeof u === 'string' && u.startsWith('data:image/') && (!u.startsWith('data:image/webp') || u.length > 220000)) {
-              optSnap.insertedFigs[i].src = await compressImageDataUrlToWebp(u, 960, 0.74);
+            let u = optSnap.insertedFigs[i] && optSnap.insertedFigs[i].src;
+            if (typeof u === 'string' && u.startsWith('data:image/')) {
+              if (!u.startsWith('data:image/webp') || u.length > 220000) {
+                u = await compressImageDataUrlToWebp(u, 960, 0.74);
+              }
+              optSnap.insertedFigs[i].src = u;
             }
           }
         }
@@ -8430,6 +8436,61 @@ CREATE POLICY "Admin Write" ON tender_projects FOR ALL TO authenticated USING (t
     }
 
     window._orgCloudLoadedSlug = null;
+
+    window._staticOrgCheckedSlug = null;
+
+    async function tryLoadStaticOrgFile(slug, force = false) {
+      const target = String(slug || (typeof currentSlug !== 'undefined' ? currentSlug : '') || '').trim();
+      if (!target) return false;
+      const safeSlug = target.replace(/[^a-zA-Z0-9._-]/g, '');
+      if (!safeSlug) return false;
+      if (!force && window._staticOrgCheckedSlug === safeSlug && appState?.orgFile?.isStaticVercel) {
+        return true;
+      }
+      const candidates = [
+        { ext: 'webp', type: 'image' },
+        { ext: 'pdf',  type: 'pdf'   },
+        { ext: 'png',  type: 'image' },
+        { ext: 'jpg',  type: 'image' },
+        { ext: 'jpeg', type: 'image' }
+      ];
+      for (const c of candidates) {
+        const url = `assets/org/${safeSlug}.${c.ext}`;
+        try {
+          const headRes = await fetch(url, { method: 'HEAD', cache: 'no-cache' });
+          const ct = (headRes.headers.get('content-type') || '').toLowerCase();
+          if (!headRes.ok || ct.includes('text/html')) continue;
+          if (c.type === 'pdf') {
+            const pdfRes = await fetch(url, { cache: 'default' });
+            if (!pdfRes.ok) continue;
+            const buf = await pdfRes.arrayBuffer();
+            appState.orgFile = {
+              type: 'pdf',
+              name: `${safeSlug}.pdf`,
+              pdfBytes: buf,
+              staticUrl: url,
+              isStaticVercel: true
+            };
+          } else {
+            appState.orgFile = {
+              type: 'image',
+              name: `${safeSlug}.${c.ext}`,
+              dataUrl: url,
+              staticUrl: url,
+              isStaticVercel: true
+            };
+          }
+          window._staticOrgCheckedSlug = safeSlug;
+          window._orgCloudLoadedSlug = '_org_' + safeSlug;
+          if (typeof restoreOrgViewerFromState === 'function') {
+            await restoreOrgViewerFromState();
+          }
+          return true;
+        } catch (e) {}
+      }
+      window._staticOrgCheckedSlug = safeSlug;
+      return false;
+    }
 
     async function compressImageDataUrlToWebp(dataUrl, maxW = 2400, quality = 0.84) {
       if (!dataUrl || typeof dataUrl !== 'string' || !dataUrl.startsWith('data:image/')) return dataUrl;
@@ -8528,6 +8589,9 @@ CREATE POLICY "Admin Write" ON tender_projects FOR ALL TO authenticated USING (t
       }
       const refSlug = '_org_' + target;
       let sourceOrg = appState.orgFile;
+      if (sourceOrg.isStaticVercel || sourceOrg.type === 'static-vercel') {
+        return { ok: true, skipped: true, isStaticVercel: true };
+      }
       if (sourceOrg.type === 'cloud-ref') {
         if (!sourceOrg.refSlug || sourceOrg.refSlug === refSlug) {
           return { ok: true, skipped: true };
@@ -8548,14 +8612,15 @@ CREATE POLICY "Admin Write" ON tender_projects FOR ALL TO authenticated USING (t
         const lightOrg = await prepareLightweightOrgFileForCloud(sourceOrg);
         if (!lightOrg || !lightOrg.dataUrl) return { ok: true, skipped: true };
         const orgTs = new Date().toISOString();
+        const orgBodyStr = JSON.stringify({ slug: refSlug, data: lightOrg, updated_at: orgTs });
         const res = await fetch(`${cfg.supabaseUrl}/rest/v1/tender_projects?on_conflict=slug`, {
           method: 'POST',
           headers: { ...cloudAuthHeaders(cfg, adminAccessToken), 'Content-Type': 'application/json', Prefer: 'resolution=merge-duplicates' },
-          body: JSON.stringify({ slug: refSlug, data: lightOrg, updated_at: orgTs })
+          body: orgBodyStr
         });
         if (res.ok) {
           putCachedCloudRow(refSlug, orgTs, lightOrg);
-          const kb = Math.round((lightOrg.dataUrl.length * 0.75) / 1024);
+          const kb = Math.max(1, Math.round(orgBodyStr.length / 1024));
           return { ok: true, kb };
         } else {
           const errTxt = await res.text();
@@ -8579,10 +8644,19 @@ CREATE POLICY "Admin Write" ON tender_projects FOR ALL TO authenticated USING (t
       }
       try {
         const row = await fetchCloudProject(refSlug);
-        if (row && row.data && (row.data.dataUrl || row.data.pdfBase64)) {
+        if (row && row.data && (row.data.dataUrl || row.data.pdfBase64 || row.data.r2Url)) {
           let restored = { ...row.data };
           if (restored.type === 'pdf' && restored.pdfBase64) {
             restored = { type: 'pdf', name: restored.name, pdfBytes: base64ToArrayBuffer(restored.pdfBase64) };
+          } else if (restored.type === 'pdf' && restored.r2Url) {
+            try {
+              const pdfResp = await fetch(restored.r2Url);
+              if (pdfResp.ok) {
+                restored.pdfBytes = await pdfResp.arrayBuffer();
+              }
+            } catch (pdfErr) {
+              console.warn('[ORG R2] PDF fetch warning:', pdfErr);
+            }
           }
           appState.orgFile = restored;
           window._orgCloudLoadedSlug = refSlug;
@@ -8607,20 +8681,23 @@ CREATE POLICY "Admin Write" ON tender_projects FOR ALL TO authenticated USING (t
     ];
     window._splitFilesLoaded = {};
 
-    async function optimizeModuleFileItems(items) {
+    async function optimizeModuleFileItems(items, slug, folder) {
       if (!Array.isArray(items) || !items.length) return [];
       const out = [];
       for (const it of items) {
         if (!it || typeof it !== 'object') continue;
         const copy = { ...it };
-        const u = copy.dataUrl;
-        if (typeof u === 'string' && u.startsWith('data:image/') && !u.startsWith('data:image/svg') && (!u.startsWith('data:image/webp') || u.length > 350000)) {
-          if (typeof compressImageDataUrlToWebp === 'function') {
-            const opt = await compressImageDataUrlToWebp(u, 2200, 0.82);
-            copy.dataUrl = opt;
-            if (opt.startsWith('data:image/webp')) copy.mime = 'image/webp';
-            copy.size = Math.round((opt.length * 0.75));
+        let u = copy.dataUrl;
+        if (typeof u === 'string' && u.startsWith('data:')) {
+          if (u.startsWith('data:image/') && !u.startsWith('data:image/svg') && (!u.startsWith('data:image/webp') || u.length > 350000)) {
+            if (typeof compressImageDataUrlToWebp === 'function') {
+              const opt = await compressImageDataUrlToWebp(u, 2200, 0.82);
+              u = opt;
+              if (opt.startsWith('data:image/webp')) copy.mime = 'image/webp';
+              copy.size = Math.round((opt.length * 0.75));
+            }
           }
+          copy.dataUrl = u;
         }
         out.push(copy);
       }
@@ -8647,7 +8724,7 @@ CREATE POLICY "Admin Write" ON tender_projects FOR ALL TO authenticated USING (t
           continue;
         }
         try {
-          const optItems = await optimizeModuleFileItems(arr);
+          const optItems = await optimizeModuleFileItems(arr, target, spec.key);
           state[spec.stateKey] = optItems;
           const ts = new Date().toISOString();
           const rowData = { items: optItems };
@@ -8755,7 +8832,7 @@ CREATE POLICY "Admin Write" ON tender_projects FOR ALL TO authenticated USING (t
             saveModuleFilesToCloud(slug)
           ]);
           const extras = [];
-          if (orgRes && orgRes.ok && !orgRes.skipped && orgRes.kb) extras.push(`Sơ đồ WebP ${orgRes.kb} KB`);
+          if (orgRes && orgRes.isStaticVercel) extras.push('Sơ đồ tĩnh Vercel (0 KB Supabase)'); else if (orgRes && orgRes.ok && !orgRes.skipped && orgRes.kb) extras.push(`Sơ đồ WebP ${orgRes.kb} KB`);
           if (modRes && modRes.saved && modRes.saved.length) extras.push(`Tài liệu tách (${modRes.saved.join(', ')})`);
           if (cttRes && cttRes.summary) extras.push('Mục 5 WebP');
           showToast(extras.length
@@ -12910,6 +12987,12 @@ CREATE POLICY "Admin Write" ON tender_projects FOR ALL TO authenticated USING (t
       empty.classList.add('hidden');
       layer.classList.remove('hidden');
 
+      if (appState.orgFile.type === 'pdf' && !appState.orgFile.pdfBytes && appState.orgFile.r2Url) {
+        try {
+          const r2Resp = await fetch(appState.orgFile.r2Url);
+          if (r2Resp.ok) appState.orgFile.pdfBytes = await r2Resp.arrayBuffer();
+        } catch (e) { console.warn('[ORG R2] Fetch warning:', e); }
+      }
       if (appState.orgFile.type === 'pdf' && appState.orgFile.pdfBytes) {
         imgEl.classList.add('hidden');
         pdfCanvas.classList.remove('hidden');
@@ -17136,11 +17219,19 @@ Trả về JSON array: [{"id":"ID vị trí","jdDuties":"Nhiệm vụ trích xu�
         delete orgClone.adminPassword;
         if (orgClone.orgFile) {
           if (forCloud && targetSlug) {
-            orgClone.orgFile = {
-              type: 'cloud-ref',
-              name: orgClone.orgFile.name || 'org-chart',
-              refSlug: '_org_' + targetSlug
-            };
+            if (orgClone.orgFile.isStaticVercel || orgClone.orgFile.type === 'static-vercel') {
+              orgClone.orgFile = {
+                type: 'static-vercel',
+                name: orgClone.orgFile.name || (targetSlug + '.pdf'),
+                staticUrl: orgClone.orgFile.staticUrl || (`assets/org/${targetSlug}.pdf`)
+              };
+            } else {
+              orgClone.orgFile = {
+                type: 'cloud-ref',
+                name: orgClone.orgFile.name || 'org-chart',
+                refSlug: '_org_' + targetSlug
+              };
+            }
           } else if (orgClone.orgFile.type === 'pdf' && orgClone.orgFile.pdfBytes) {
             try {
               const byteLen = orgClone.orgFile.pdfBytes.byteLength || 0;
@@ -17247,14 +17338,20 @@ Trả về JSON array: [{"id":"ID vị trí","jdDuties":"Nhiệm vụ trích xu�
         }
         if (switching) resetOrgForProject(mobData.project);
         window._orgCloudLoadedSlug = null;
+        window._staticOrgCheckedSlug = null;
         appState = { ...appState, ...cloned, _orgSlug: slug || '' };
         if (typeof saveToIndexedDB === 'function') await saveToIndexedDB();
         clearOrgChartViewer();
-        if (appState.orgFile && appState.orgFile.type === 'cloud-ref') {
-          if (typeof activeModule !== 'undefined' && activeModule === 'org' && typeof loadOrgFileFromCloud === 'function') {
-            loadOrgFileFromCloud(slug);
+        if (typeof activeModule !== 'undefined' && activeModule === 'org') {
+          const loadedStatic = typeof tryLoadStaticOrgFile === 'function' ? await tryLoadStaticOrgFile(slug) : false;
+          if (!loadedStatic) {
+            if (appState.orgFile && appState.orgFile.type === 'cloud-ref' && typeof loadOrgFileFromCloud === 'function') {
+              loadOrgFileFromCloud(slug);
+            } else if (appState.orgFile && (appState.orgFile.pdfBytes || appState.orgFile.dataUrl) && typeof restoreOrgViewerFromState === 'function') {
+              try { await restoreOrgViewerFromState(); } catch (e) {}
+            }
           }
-        } else if (appState.orgFile && (appState.orgFile.pdfBytes || appState.orgFile.dataUrl) && typeof restoreOrgViewerFromState === 'function') {
+        } else if (appState.orgFile && appState.orgFile.type !== 'cloud-ref' && appState.orgFile.type !== 'static-vercel' && (appState.orgFile.pdfBytes || appState.orgFile.dataUrl) && typeof restoreOrgViewerFromState === 'function') {
           try { await restoreOrgViewerFromState(); } catch (e) {}
         }
       } else if (slug && (switching || (appState._orgSlug && appState._orgSlug !== slug))) {
@@ -17390,9 +17487,13 @@ Trả về JSON array: [{"id":"ID vị trí","jdDuties":"Nhiệm vụ trích xu�
         }, 60);
       } else if (activeModule === 'org') {
         document.body.dataset.printMode = 'org';
-        if (appState?.orgFile?.type === 'cloud-ref' && typeof loadOrgFileFromCloud === 'function') {
-          loadOrgFileFromCloud(typeof currentSlug !== 'undefined' ? currentSlug : '');
-        }
+        (async () => {
+          const sl = typeof currentSlug !== 'undefined' ? currentSlug : '';
+          const loadedStatic = typeof tryLoadStaticOrgFile === 'function' ? await tryLoadStaticOrgFile(sl) : false;
+          if (!loadedStatic && appState?.orgFile?.type === 'cloud-ref' && typeof loadOrgFileFromCloud === 'function') {
+            await loadOrgFileFromCloud(sl);
+          }
+        })();
         setTimeout(() => {
           if (typeof fitViewerToScreen === 'function' && appState?.orgFile) fitViewerToScreen();
           if (typeof fitCoverPreview === 'function') fitCoverPreview();
@@ -17681,6 +17782,16 @@ Trả về JSON array: [{"id":"ID vị trí","jdDuties":"Nhiệm vụ trích xu�
       return arr;
     }
 
+    async function fetchDataUrlAsUint8Array(urlOrDataUrl) {
+      if (!urlOrDataUrl) return new Uint8Array(0);
+      if (typeof urlOrDataUrl === 'string' && (urlOrDataUrl.startsWith('http://') || urlOrDataUrl.startsWith('https://'))) {
+        const resp = await fetch(urlOrDataUrl);
+        if (!resp.ok) throw new Error('HTTP ' + resp.status);
+        return new Uint8Array(await resp.arrayBuffer());
+      }
+      return dataUrlToUint8Array(urlOrDataUrl);
+    }
+
     async function processUploadedTempFiles(fileList) {
       if (!isAdmin) { showToast('Chỉ Admin mới có quyền tải file lên', true); return; }
       const arr = ensureTempDrawingsArray();
@@ -17901,7 +18012,7 @@ Trả về JSON array: [{"id":"ID vị trí","jdDuties":"Nhiệm vụ trích xu�
           if (pdfjsLib.GlobalWorkerOptions && !pdfjsLib.GlobalWorkerOptions.workerSrc) {
             pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
           }
-          const bytes = dataUrlToUint8Array(file.dataUrl);
+          const bytes = await fetchDataUrlAsUint8Array(file.dataUrl);
           tempPdfInstance = await pdfjsLib.getDocument({ data: bytes }).promise;
           await renderTempPdfPage(1);
         } catch (err) {
@@ -17916,7 +18027,7 @@ Trả về JSON array: [{"id":"ID vị trí","jdDuties":"Nhiệm vụ trích xu�
       if (kind === 'docx' && typeof mammoth !== 'undefined') {
         container.innerHTML = `<div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8 ax-docx-preview">Đang đọc nội dung Word...</div>`;
         try {
-          const bytes = dataUrlToUint8Array(file.dataUrl);
+          const bytes = await fetchDataUrlAsUint8Array(file.dataUrl);
           const result = await mammoth.convertToHtml({ arrayBuffer: bytes.buffer });
           container.innerHTML = `<div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8 ax-docx-preview">${result.value || '<p class="text-slate-500">File trống.</p>'}</div>`;
         } catch (err) {
@@ -17927,7 +18038,7 @@ Trả về JSON array: [{"id":"ID vị trí","jdDuties":"Nhiệm vụ trích xu�
 
       if (kind === 'xlsx' && typeof XLSX !== 'undefined') {
         try {
-          const bytes = dataUrlToUint8Array(file.dataUrl);
+          const bytes = await fetchDataUrlAsUint8Array(file.dataUrl);
           tempXlsxWorkbook = XLSX.read(bytes, { type: 'array' });
           const tabsHtml = tempXlsxWorkbook.SheetNames.map((n, i) =>
             `<button type="button" onclick="renderTempXlsxSheet(${i})" class="temp-xlsx-tab px-3 py-1.5 rounded-lg text-xs font-medium">${escapeHtml(n)}</button>`
@@ -17945,7 +18056,7 @@ Trả về JSON array: [{"id":"ID vị trí","jdDuties":"Nhiệm vụ trích xu�
 
       if (kind === 'text') {
         try {
-          const text = new TextDecoder('utf-8').decode(dataUrlToUint8Array(file.dataUrl));
+          const text = new TextDecoder('utf-8').decode(await fetchDataUrlAsUint8Array(file.dataUrl));
           container.innerHTML = `<div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 overflow-auto max-h-[70vh]">
             <pre class="text-xs sm:text-sm font-mono whitespace-pre-wrap text-slate-800 leading-relaxed">${escapeHtml(text)}</pre>
           </div>`;
@@ -18699,6 +18810,10 @@ Trả về JSON array: [{"id":"ID vị trí","jdDuties":"Nhiệm vụ trích xu�
         return;
       }
       try {
+        if (f.dataUrl.startsWith('http://') || f.dataUrl.startsWith('https://')) {
+          window.open(f.dataUrl, '_blank', 'noopener');
+          return;
+        }
         const blob = dataUrlToBlob(f.dataUrl, f.mime || 'application/pdf');
         const url = URL.createObjectURL(blob);
         window.open(url, '_blank', 'noopener');
@@ -18732,10 +18847,7 @@ Trả về JSON array: [{"id":"ID vị trí","jdDuties":"Nhiệm vụ trích xu�
           }
           let pdfDoc = schedulePdfInstance;
           if (!pdfDoc) {
-            const rawBase64 = (f.dataUrl || '').split(',')[1] || '';
-            const bin = atob(rawBase64);
-            const bytes = new Uint8Array(bin.length);
-            for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+            const bytes = await fetchDataUrlAsUint8Array(f.dataUrl);
             pdfDoc = await pdfjsLib.getDocument({ data: bytes }).promise;
           }
           const totalPages = pdfDoc.numPages || 1;
@@ -18941,7 +19053,7 @@ Trả về JSON array: [{"id":"ID vị trí","jdDuties":"Nhiệm vụ trích xu�
           if (pdfjsLib.GlobalWorkerOptions && !pdfjsLib.GlobalWorkerOptions.workerSrc) {
             pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
           }
-          const bytes = dataUrlToUint8Array(file.dataUrl);
+          const bytes = await fetchDataUrlAsUint8Array(file.dataUrl);
           schedulePdfInstance = await pdfjsLib.getDocument({ data: bytes }).promise;
           await renderSchedulePdfPage(1);
         } catch (err) {
@@ -18956,7 +19068,7 @@ Trả về JSON array: [{"id":"ID vị trí","jdDuties":"Nhiệm vụ trích xu�
       if (kind === 'docx' && typeof mammoth !== 'undefined') {
         container.innerHTML = `<div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8 ax-docx-preview">Đang đọc nội dung Word...</div>`;
         try {
-          const bytes = dataUrlToUint8Array(file.dataUrl);
+          const bytes = await fetchDataUrlAsUint8Array(file.dataUrl);
           const result = await mammoth.convertToHtml({ arrayBuffer: bytes.buffer });
           container.innerHTML = `<div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8 ax-docx-preview">${result.value || '<p class="text-slate-500">File trống.</p>'}</div>`;
         } catch (err) {
@@ -18967,7 +19079,7 @@ Trả về JSON array: [{"id":"ID vị trí","jdDuties":"Nhiệm vụ trích xu�
 
       if (kind === 'xlsx' && typeof XLSX !== 'undefined') {
         try {
-          const bytes = dataUrlToUint8Array(file.dataUrl);
+          const bytes = await fetchDataUrlAsUint8Array(file.dataUrl);
           scheduleXlsxWorkbook = XLSX.read(bytes, { type: 'array' });
           const tabsHtml = scheduleXlsxWorkbook.SheetNames.map((n, i) =>
             `<button type="button" onclick="renderScheduleXlsxSheet(${i})" class="schedule-xlsx-tab px-3 py-1.5 rounded-lg text-xs font-medium">${escapeHtml(n)}</button>`
@@ -18985,7 +19097,7 @@ Trả về JSON array: [{"id":"ID vị trí","jdDuties":"Nhiệm vụ trích xu�
 
       if (kind === 'text') {
         try {
-          const text = new TextDecoder('utf-8').decode(dataUrlToUint8Array(file.dataUrl));
+          const text = new TextDecoder('utf-8').decode(await fetchDataUrlAsUint8Array(file.dataUrl));
           container.innerHTML = `<div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 overflow-auto max-h-[70vh]">
             <pre class="text-xs sm:text-sm font-mono whitespace-pre-wrap text-slate-800 leading-relaxed">${escapeHtml(text)}</pre>
           </div>`;
@@ -20009,7 +20121,7 @@ Trả về JSON array: [{"id":"ID vị trí","jdDuties":"Nhiệm vụ trích xu�
           <canvas id="${mod}PreviewPdfCanvas" class="max-w-full h-auto shadow-md rounded"></canvas>
         </div>`;
         try {
-          const bytes = dataUrlToUint8Array(file.dataUrl);
+          const bytes = await fetchDataUrlAsUint8Array(file.dataUrl);
           rt.pdf = await pdfjsLib.getDocument({ data: bytes }).promise;
           await renderDocModulePdfPage(mod, 1);
         } catch (err) {
@@ -20024,7 +20136,7 @@ Trả về JSON array: [{"id":"ID vị trí","jdDuties":"Nhiệm vụ trích xu�
       if (kind === 'docx' && typeof mammoth !== 'undefined') {
         container.innerHTML = `<div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8 ax-docx-preview">Đang đọc nội dung Word...</div>`;
         try {
-          const bytes = dataUrlToUint8Array(file.dataUrl);
+          const bytes = await fetchDataUrlAsUint8Array(file.dataUrl);
           const result = await mammoth.convertToHtml({ arrayBuffer: bytes.buffer });
           container.innerHTML = `<div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8 ax-docx-preview">${result.value || '<p class="text-slate-500">File trống.</p>'}</div>`;
         } catch (err) {
@@ -20035,7 +20147,7 @@ Trả về JSON array: [{"id":"ID vị trí","jdDuties":"Nhiệm vụ trích xu�
 
       if (kind === 'xlsx' && typeof XLSX !== 'undefined') {
         try {
-          const bytes = dataUrlToUint8Array(file.dataUrl);
+          const bytes = await fetchDataUrlAsUint8Array(file.dataUrl);
           rt.wb = XLSX.read(bytes, { type: 'array' });
           const tabsHtml = rt.wb.SheetNames.map((n, i) =>
             `<button type="button" onclick="renderDocModuleXlsxSheet('${mod}', ${i})" class="${mod}-xlsx-tab px-3 py-1.5 rounded-lg text-xs font-medium">${escapeHtml(n)}</button>`
@@ -20053,7 +20165,7 @@ Trả về JSON array: [{"id":"ID vị trí","jdDuties":"Nhiệm vụ trích xu�
 
       if (kind === 'text') {
         try {
-          const text = new TextDecoder('utf-8').decode(dataUrlToUint8Array(file.dataUrl));
+          const text = new TextDecoder('utf-8').decode(await fetchDataUrlAsUint8Array(file.dataUrl));
           container.innerHTML = `<div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 overflow-auto max-h-[70vh]">
             <pre class="text-xs sm:text-sm font-mono whitespace-pre-wrap text-slate-800 leading-relaxed">${escapeHtml(text)}</pre>
           </div>`;
@@ -21361,7 +21473,7 @@ Trả về JSON array: [{"id":"ID vị trí","jdDuties":"Nhiệm vụ trích xu�
       } else if (kind === 'pdf' && typeof pdfjsLib !== 'undefined') {
         if (typeof showToast === 'function') showToast('Đang chuẩn bị các trang PDF để in...');
         try {
-          const bytes = dataUrlToUint8Array(activeFile.dataUrl);
+          const bytes = await fetchDataUrlAsUint8Array(activeFile.dataUrl);
           const pdfDoc = await pdfjsLib.getDocument({ data: bytes }).promise;
           for (let p = 1; p <= pdfDoc.numPages; p++) {
             const page = await pdfDoc.getPage(p);
