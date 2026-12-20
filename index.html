@@ -8186,6 +8186,14 @@ CREATE POLICY "Admin Write" ON tender_projects FOR ALL TO authenticated USING (t
       } catch (e) {}
     }
 
+    // So sánh mốc thời gian theo giá trị thực (Postgres trả "+00:00", JS ghi "Z" nên so chuỗi sẽ luôn lệch -> tải lại toàn bộ)
+    function cbcSameTimestamp(a, b) {
+      if (!a || !b) return false;
+      if (a === b) return true;
+      const ta = Date.parse(a), tb = Date.parse(b);
+      return !isNaN(ta) && !isNaN(tb) && ta === tb;
+    }
+
     // Lấy 1 dự án (kiểm tra updated_at ~150 bytes trước, chỉ tải cột data khi có thay đổi mới)
     async function fetchCloudProject(slug, forceFull = false) {
       const cfg = getActiveCloudConfig();
@@ -8202,7 +8210,7 @@ CREATE POLICY "Admin Write" ON tender_projects FOR ALL TO authenticated USING (t
           const remoteTs = metaRows[0].updated_at || '';
           if (remoteTs) {
             const cached = await getCachedCloudRow(slug);
-            if (cached && cached.updated_at === remoteTs && cached.data) {
+            if (cached && cached.data && cbcSameTimestamp(cached.updated_at, remoteTs)) {
               return { status: 'ok', data: cached.data, fromCache: true };
             }
           }
@@ -8319,6 +8327,114 @@ CREATE POLICY "Admin Write" ON tender_projects FOR ALL TO authenticated USING (t
       return null;
     }
 
+    // ===== MỤC 5 (CTT): đưa ảnh base64 lên Supabase Storage, dòng _ctt_ chỉ giữ link =====
+    // Ảnh đặt tên theo mã băm nội dung => cùng ảnh chỉ tải lên 1 lần, trình duyệt cache vĩnh viễn.
+    const _cttUploadedMap = new Map();   // mã băm -> link công khai (trong phiên làm việc)
+
+    async function cttHashDataUrl(str) {
+      try {
+        const buf = new TextEncoder().encode(str);
+        const dig = await crypto.subtle.digest('SHA-256', buf);
+        return Array.from(new Uint8Array(dig)).slice(0, 16).map(b => b.toString(16).padStart(2, '0')).join('');
+      } catch (e) {
+        let h = 2166136261;   // dự phòng (FNV-1a) khi không có crypto.subtle
+        for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; }
+        return 'f' + h.toString(16) + str.length.toString(16);
+      }
+    }
+
+    // Link Vercel (/org-files/...) -> link Supabase gốc (để lưu vào database cho gọn và dùng được ở mọi nơi)
+    function cttCanonicalUrl(u, cfg) {
+      try {
+        if (typeof u !== 'string' || !cfg || !cfg.supabaseUrl) return u;
+        const pre = location.origin + '/org-files/';
+        if (u.indexOf(pre) === 0) return cfg.supabaseUrl + '/storage/v1/object/public/' + ORG_PDF_BUCKET + '/' + u.slice(pre.length);
+      } catch (e) {}
+      return u;
+    }
+
+    // Link Supabase gốc -> link Vercel (khi app chạy trên Vercel) để ảnh được CDN cache
+    function cttLocalizeUrl(u) {
+      return (typeof u === 'string' && u.indexOf('/storage/v1/object/public/' + ORG_PDF_BUCKET + '/') > -1) ? resolveOrgPdfUrl(u) : u;
+    }
+
+    function cttLocalizeStateForFrame(data) {
+      if (!data || typeof data !== 'object') return data;
+      if (!/\.vercel\.app$/i.test(location.hostname)) return data;
+      const out = { ...data };
+      if (data.customImgs && typeof data.customImgs === 'object') {
+        out.customImgs = {};
+        Object.keys(data.customImgs).forEach(k => { out.customImgs[k] = cttLocalizeUrl(data.customImgs[k]); });
+      }
+      if (Array.isArray(data.insertedFigs)) {
+        out.insertedFigs = data.insertedFigs.map(r => (r && typeof r === 'object') ? { ...r, dataUrl: cttLocalizeUrl(r.dataUrl) } : r);
+      }
+      return out;
+    }
+
+    async function cttUploadOneImage(dataUrl, slug, cfg, ctl) {
+      const m = /^data:(image\/(webp|png|jpeg|jpg|gif));base64,/i.exec(dataUrl);
+      if (!m) return null;
+      const mime = m[1].toLowerCase();
+      const ext = mime.indexOf('webp') > -1 ? 'webp' : mime.indexOf('png') > -1 ? 'png' : mime.indexOf('gif') > -1 ? 'gif' : 'jpg';
+      const hash = await cttHashDataUrl(dataUrl);
+      if (_cttUploadedMap.has(hash)) return _cttUploadedMap.get(hash);
+      if (ctl.abort) return null;
+      const safeSlug = String(slug || 'project').replace(/[^a-zA-Z0-9_-]/g, '_');
+      const path = `ctt/${safeSlug}/${hash}.${ext}`;
+      const url = `${cfg.supabaseUrl}/storage/v1/object/public/${ORG_PDF_BUCKET}/${path}`;
+      try {
+        const blob = await (await fetch(dataUrl)).blob();
+        const res = await fetch(`${cfg.supabaseUrl}/storage/v1/object/${ORG_PDF_BUCKET}/${path}`, {
+          method: 'POST',
+          headers: { ...cloudAuthHeaders(cfg, adminAccessToken), 'Content-Type': mime, 'cache-control': 'max-age=31536000' },
+          body: blob
+        });
+        let ok = res.ok;
+        if (!ok) {
+          const t = await res.text().catch(() => '');
+          if (res.status === 409 || /Duplicate|already exists/i.test(t)) ok = true;   // ảnh này đã có trên Storage
+          else if (res.status === 404 || res.status === 401 || res.status === 403) { ctl.abort = true; ctl.reason = res.status; }
+        }
+        if (ok) { _cttUploadedMap.set(hash, url); return url; }
+      } catch (e) { console.warn('[CTT Storage] upload ảnh lỗi', e); }
+      return null;
+    }
+
+    async function cttOffloadImages(snap, slug, cfg) {
+      const result = { snap, uploaded: 0, failed: 0, kept: 0, reason: null };
+      if (!snap || typeof snap !== 'object') return result;
+      const out = JSON.parse(JSON.stringify(snap));
+      const jobs = [];
+      const ctl = { abort: false, reason: null };
+      const handle = (holder, key) => {
+        const v = holder[key];
+        if (typeof v !== 'string') return;
+        if (v.indexOf('data:image/') === 0) {
+          jobs.push({ holder, key, v });
+        } else {
+          const c = cttCanonicalUrl(v, cfg);
+          if (c !== v) holder[key] = c;
+        }
+      };
+      if (out.customImgs && typeof out.customImgs === 'object') Object.keys(out.customImgs).forEach(k => handle(out.customImgs, k));
+      if (Array.isArray(out.insertedFigs)) out.insertedFigs.forEach(r => { if (r && typeof r === 'object') handle(r, 'dataUrl'); });
+
+      let idx = 0;
+      const worker = async () => {
+        while (idx < jobs.length) {
+          const j = jobs[idx++];
+          const url = await cttUploadOneImage(j.v, slug, cfg, ctl);
+          if (url) { j.holder[j.key] = url; result.uploaded++; }
+          else { result.failed++; }
+        }
+      };
+      await Promise.all([worker(), worker(), worker(), worker()]);
+      result.snap = out;
+      result.reason = ctl.reason;
+      return result;
+    }
+
     async function saveCttToCloud(slug, explicitSnap, notifyFrame = false) {
       const cfg = getActiveCloudConfig();
       const target = slug || currentSlug;
@@ -8331,16 +8447,32 @@ CREATE POLICY "Admin Write" ON tender_projects FOR ALL TO authenticated USING (t
       }
       if (!snap) return { ok: true, skipped: true };
       try {
+        let outSnap = snap;
+        try {
+          const hasInline = JSON.stringify(snap).indexOf('data:image/') > -1;
+          if (hasInline) {
+            if (notifyFrame) showToast('Đang đưa ảnh Mục 5 lên Storage...');
+            const off = await cttOffloadImages(snap, target, cfg);
+            outSnap = off.snap;
+            if (off.failed > 0) {
+              showToast(`Có ${off.failed} ảnh chưa đưa được lên Storage` + (off.reason ? ' (HTTP ' + off.reason + ' - kiểm tra bucket org-files và quyền Admin)' : '') + ' - tạm lưu nhúng', true);
+            }
+          } else {
+            const off = await cttOffloadImages(snap, target, cfg);   // chuẩn hóa link Vercel về link Supabase gốc
+            outSnap = off.snap;
+          }
+        } catch (e) { console.warn('[CTT Storage] bỏ qua bước đưa ảnh lên Storage:', e); outSnap = snap; }
         const cttTs = new Date().toISOString();
         const res = await fetch(`${cfg.supabaseUrl}/rest/v1/tender_projects?on_conflict=slug`, {
           method: 'POST',
           headers: { ...cloudAuthHeaders(cfg, adminAccessToken), 'Content-Type': 'application/json', Prefer: 'resolution=merge-duplicates' },
-          body: JSON.stringify({ slug: '_ctt_' + target, data: snap, updated_at: cttTs })
+          body: JSON.stringify({ slug: '_ctt_' + target, data: outSnap, updated_at: cttTs })
         });
         if (res.ok) {
-          putCachedCloudRow('_ctt_' + target, cttTs, snap);
+          try { console.log('[Cloud] Dung lượng dòng Mục 5: ' + (JSON.stringify(outSnap).length / 1048576).toFixed(2) + ' MB'); } catch (e) {}
+          putCachedCloudRow('_ctt_' + target, cttTs, outSnap);
           if (typeof state !== 'undefined' && state) {
-            state.cttDossierData = snap;
+            state.cttDossierData = outSnap;
             if (typeof saveStateLocal === 'function') saveStateLocal();
           }
           const nRep = Object.keys(snap.customImgs || {}).length;
@@ -8404,6 +8536,11 @@ CREATE POLICY "Admin Write" ON tender_projects FOR ALL TO authenticated USING (t
       if (!(await axConfirm(msg, 'Lưu & Xuất bản lên Cloud'))) return;
       // 2) Ghi lên Cloud
       try {
+        if (appState && appState.orgFile && appState.orgFile.type === 'pdf' && appState.orgFile.pdfBytes && !appState.orgFile.publicUrl) {
+          showToast('Đang đưa PDF sơ đồ lên Storage...');
+          const up = await uploadOrgPdfToStorage(slug);
+          if (up && up.ok === false) showToast('Chưa đưa được PDF lên Storage (' + up.reason + ') - tạm nhúng vào dự án như cũ', true);
+        }
         const savePayload = serializeUnifiedPayload();
         const saveTs = new Date().toISOString();
         const res = await fetch(`${cfg.supabaseUrl}/rest/v1/tender_projects?on_conflict=slug`, {
@@ -8412,6 +8549,11 @@ CREATE POLICY "Admin Write" ON tender_projects FOR ALL TO authenticated USING (t
           body: JSON.stringify({ slug, data: savePayload, updated_at: saveTs })
         });
         if (res.ok) {
+          try {
+            const mb = (JSON.stringify(savePayload).length / 1048576);
+            console.log('[Cloud] Dung lượng dự án đã lưu: ' + mb.toFixed(2) + ' MB');
+            if (mb > 3) showToast('Cảnh báo: dự án nặng ' + mb.toFixed(1) + ' MB (mỗi lượt tải tốn ' + mb.toFixed(1) + ' MB egress). Nên giảm PDF/ảnh nhúng.', true);
+          } catch (e) {}
           putCachedCloudRow(slug, saveTs, savePayload);
           loadedSlug = slug;
           projectStatus = 'ok';
@@ -11605,7 +11747,12 @@ ALTER TABLE tender_projects ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS "Public Read" ON tender_projects;
 CREATE POLICY "Public Read" ON tender_projects FOR SELECT USING (true);
 DROP POLICY IF EXISTS "Admin Write" ON tender_projects;
-CREATE POLICY "Admin Write" ON tender_projects FOR ALL TO authenticated USING (true) WITH CHECK (true);`;
+CREATE POLICY "Admin Write" ON tender_projects FOR ALL TO authenticated USING (true) WITH CHECK (true);
+INSERT INTO storage.buckets (id, name, public) VALUES ('org-files', 'org-files', true) ON CONFLICT (id) DO UPDATE SET public = true;
+DROP POLICY IF EXISTS "org_files_admin_insert" ON storage.objects;
+CREATE POLICY "org_files_admin_insert" ON storage.objects FOR INSERT TO authenticated WITH CHECK (bucket_id = 'org-files');
+DROP POLICY IF EXISTS "org_files_admin_delete" ON storage.objects;
+CREATE POLICY "org_files_admin_delete" ON storage.objects FOR DELETE TO authenticated USING (bucket_id = 'org-files');`;
 
     function copySupabaseGrantSql() {
       const ta = document.createElement('textarea');
@@ -12535,10 +12682,12 @@ CREATE POLICY "Admin Write" ON tender_projects FOR ALL TO authenticated USING (t
       if (!file) return;
 
       if (file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf')) {
+        showToast('Đang mở PDF sơ đồ...');
+        await new Promise(r => requestAnimationFrame(() => setTimeout(r, 0)));   // cho giao diện kịp vẽ trước khi xử lý nặng
         const buffer = await file.arrayBuffer();
         appState.orgFile = { type: 'pdf', name: file.name, pdfBytes: buffer };
-        await saveToIndexedDB();
         await restoreOrgViewerFromState();
+        saveToIndexedDB();   // lưu nền, không chặn giao diện
         showToast(`Đã tải lên PDF: ${file.name}. Bấm "Quét Sơ đồ ON-SITE" để tự động bóc tách nhân sự.`);
       } else {
         const reader = new FileReader();
@@ -12564,13 +12713,13 @@ CREATE POLICY "Admin Write" ON tender_projects FOR ALL TO authenticated USING (t
       empty.classList.add('hidden');
       layer.classList.remove('hidden');
 
-      if (appState.orgFile.type === 'pdf' && appState.orgFile.pdfBytes) {
+      if (appState.orgFile.type === 'pdf' && (appState.orgFile.pdfBytes || appState.orgFile.publicUrl)) {
         imgEl.classList.add('hidden');
         pdfCanvas.classList.remove('hidden');
         pdfControls.classList.remove('hidden');
         pdfControls.classList.add('flex');
 
-        const loadingTask = pdfjsLib.getDocument({ data: appState.orgFile.pdfBytes.slice(0) });
+        const loadingTask = pdfjsLib.getDocument(appState.orgFile.pdfBytes ? { data: appState.orgFile.pdfBytes.slice(0) } : { url: resolveOrgPdfUrl(appState.orgFile.publicUrl), disableRange: true });
         pdfDoc = await loadingTask.promise;
         pdfCurrentPage = 1;
         await renderPdfPage(pdfCurrentPage);
@@ -12601,7 +12750,9 @@ CREATE POLICY "Admin Write" ON tender_projects FOR ALL TO authenticated USING (t
       // Adaptive render scale for A3 PDFs: high clarity without blowing up GPU/RAM on huge A3 sheets
       const baseVp = page.getViewport({ scale: 1.0 });
       const maxSide = Math.max(baseVp.width, baseVp.height);
-      const scale = Math.min(2.2, Math.max(1.2, 2400 / Math.max(800, maxSide)));
+      let scale = Math.min(2.2, Math.max(1.2, 2400 / Math.max(800, maxSide)));
+      const MAX_PX = 7000000;   // tối đa ~7 triệu điểm ảnh
+      if (baseVp.width * baseVp.height * scale * scale > MAX_PX) scale = Math.sqrt(MAX_PX / (baseVp.width * baseVp.height));
       const viewport = page.getViewport({ scale });
       const canvas = document.getElementById('viewer-pdf-canvas');
       const ctx = canvas.getContext('2d', { alpha: false });
@@ -16253,7 +16404,7 @@ Trả về JSON array: [{"id":"ID vị trí","jdDuties":"Nhiệm vụ trích xu�
           let bytes = org.pdfBytes;
           if (!bytes && org.publicUrl) {
             try {
-              const resp = await fetch(org.publicUrl);
+              const resp = await fetch(resolveOrgPdfUrl(org.publicUrl));
               if (resp.ok) {
                 bytes = await resp.arrayBuffer();
                 org.pdfBytes = bytes;
@@ -16291,7 +16442,7 @@ Trả về JSON array: [{"id":"ID vị trí","jdDuties":"Nhiệm vụ trích xu�
         // Fallback: load directly from publicUrl via pdf.js if pdfBytes was missing
         if (!pdfDoc && org.publicUrl && typeof pdfjsLib !== 'undefined') {
           try {
-            pdfDoc = await pdfjsLib.getDocument(org.publicUrl).promise;
+            pdfDoc = await pdfjsLib.getDocument({ url: resolveOrgPdfUrl(org.publicUrl), disableRange: true }).promise;
             const page = await pdfDoc.getPage(1);
             const baseVp = page.getViewport({ scale: 1.0 });
             const scale = Math.min(2.0, Math.max(1.2, 2200 / Math.max(800, Math.max(baseVp.width, baseVp.height))));
@@ -16310,7 +16461,7 @@ Trả về JSON array: [{"id":"ID vị trí","jdDuties":"Nhiệm vụ trích xu�
       }
 
       if (org.dataUrl) return org.dataUrl;
-      if (org.publicUrl) return org.publicUrl;
+      if (org.publicUrl) return resolveOrgPdfUrl(org.publicUrl);
       return '';
     }
 
@@ -16763,6 +16914,57 @@ Trả về JSON array: [{"id":"ID vị trí","jdDuties":"Nhiệm vụ trích xu�
     // =========================================================================
     let activeModule = 'org'; // 'mob' | 'org'
 
+    // ===== PDF SƠ ĐỒ TỔ CHỨC: lưu ở Supabase Storage, cột data chỉ giữ link =====
+    const ORG_PDF_BUCKET = 'org-files';
+    // Khi app chạy trên Vercel, đọc PDF qua tên miền Vercel (CDN cache) để Supabase không tốn egress.
+    // Link lưu trong database vẫn là link Supabase gốc, nên mở ở nơi khác vẫn dùng được.
+    function resolveOrgPdfUrl(url) {
+      try {
+        if (!url) return url;
+        if (!/\.vercel\.app$/i.test(location.hostname) && location.hostname !== 'tender-document.vercel.app') return url;
+        const m = String(url).match(/\/storage\/v1\/object\/public\/org-files\/(.+)$/);
+        return m ? (location.origin + '/org-files/' + m[1]) : url;
+      } catch (e) { return url; }
+    }
+    async function uploadOrgPdfToStorage(slug) {
+      const org = (typeof appState !== 'undefined' && appState) ? appState.orgFile : null;
+      if (!org || org.type !== 'pdf' || !org.pdfBytes) return { ok: true, skipped: true };
+      if (org.publicUrl) return { ok: true, skipped: true };   // đã có trên Storage
+      const cfg = getActiveCloudConfig();
+      if (!cfg.supabaseUrl || !cfg.supabaseAnonKey || !adminAccessToken) return { ok: false, reason: 'chưa đăng nhập Admin' };
+      const safeSlug = String(slug || 'project').replace(/[^a-zA-Z0-9_-]/g, '_');
+      const path = `${safeSlug}/${Date.now()}.pdf`;   // tên duy nhất theo thời gian => trình duyệt cache vĩnh viễn
+      try {
+        const res = await fetch(`${cfg.supabaseUrl}/storage/v1/object/${ORG_PDF_BUCKET}/${path}`, {
+          method: 'POST',
+          headers: { ...cloudAuthHeaders(cfg, adminAccessToken), 'Content-Type': 'application/pdf', 'cache-control': 'max-age=31536000' },
+          body: new Blob([org.pdfBytes], { type: 'application/pdf' })
+        });
+        if (!res.ok) {
+          const t = await res.text().catch(() => '');
+          console.warn('[Storage] upload PDF lỗi', res.status, t);
+          return { ok: false, reason: res.status === 404 ? 'chưa tạo bucket "' + ORG_PDF_BUCKET + '"' : 'HTTP ' + res.status };
+        }
+        org.publicUrl = `${cfg.supabaseUrl}/storage/v1/object/public/${ORG_PDF_BUCKET}/${path}`;
+        org.storagePath = path;
+        if (typeof saveToIndexedDB === 'function') saveToIndexedDB();
+        return { ok: true, url: org.publicUrl };
+      } catch (e) {
+        console.warn('[Storage] upload PDF lỗi', e);
+        return { ok: false, reason: 'mất kết nối' };
+      }
+    }
+
+    // Giải mã base64 (dự án cũ) bằng bộ giải mã gốc của trình duyệt: nhanh, không đứng giao diện
+    async function base64ToArrayBufferFast(b64) {
+      try {
+        const r = await fetch('data:application/pdf;base64,' + b64);
+        return await r.arrayBuffer();
+      } catch (e) {
+        return base64ToArrayBuffer(b64);
+      }
+    }
+
     function arrayBufferToBase64(buffer) {
       const bytes = new Uint8Array(buffer);
       let binary = '';
@@ -16787,7 +16989,9 @@ Trả về JSON array: [{"id":"ID vị trí","jdDuties":"Nhiệm vụ trích xu�
         delete orgClone._orgSlug;
         delete orgClone.adminPassword;
         if (orgClone.orgFile) {
-          if (orgClone.orgFile.type === 'pdf' && orgClone.orgFile.pdfBytes) {
+          if (orgClone.orgFile.type === 'pdf' && orgClone.orgFile.publicUrl) {
+            orgClone.orgFile = { type: 'pdf', name: orgClone.orgFile.name, publicUrl: orgClone.orgFile.publicUrl, storagePath: orgClone.orgFile.storagePath || '' };
+          } else if (orgClone.orgFile.type === 'pdf' && orgClone.orgFile.pdfBytes) {
             try {
               const byteLen = orgClone.orgFile.pdfBytes.byteLength || 0;
               if (byteLen > 0 && byteLen <= 8 * 1024 * 1024) {
@@ -16867,7 +17071,7 @@ Trả về JSON array: [{"id":"ID vị trí","jdDuties":"Nhiệm vụ trích xu�
             cloned.orgFile = {
               type: 'pdf',
               name: cloned.orgFile.name,
-              pdfBytes: base64ToArrayBuffer(cloned.orgFile.pdfBase64)
+              pdfBytes: await base64ToArrayBufferFast(cloned.orgFile.pdfBase64)
             };
           } catch (e) {
             console.warn('PDF decode warning:', e);
@@ -16877,7 +17081,7 @@ Trả về JSON array: [{"id":"ID vị trí","jdDuties":"Nhiệm vụ trích xu�
         appState = { ...appState, ...cloned, _orgSlug: slug || '' };
         if (typeof saveToIndexedDB === 'function') await saveToIndexedDB();
         clearOrgChartViewer();
-        if (appState.orgFile && (appState.orgFile.pdfBytes || appState.orgFile.dataUrl) && typeof restoreOrgViewerFromState === 'function') {
+        if (appState.orgFile && (appState.orgFile.pdfBytes || appState.orgFile.publicUrl || appState.orgFile.dataUrl) && typeof restoreOrgViewerFromState === 'function') {
           try { await restoreOrgViewerFromState(); } catch (e) {}
         }
       } else if (slug && (switching || (appState._orgSlug && appState._orgSlug !== slug))) {
@@ -20684,7 +20888,7 @@ Trả về JSON array: [{"id":"ID vị trí","jdDuties":"Nhiệm vụ trích xu�
         contractorLogo: p.contractorLogo || orgLogos.contractor || '',
         isAdmin: !!(typeof isAdmin !== 'undefined' && isAdmin),
         projectSlug: (typeof currentSlug !== 'undefined' && currentSlug) ? String(currentSlug) : '',
-        cttData: (typeof state !== 'undefined' && state && state.cttDossierData) ? state.cttDossierData : null
+        cttData: (typeof state !== 'undefined' && state && state.cttDossierData) ? cttLocalizeStateForFrame(state.cttDossierData) : null
       };
     }
 
