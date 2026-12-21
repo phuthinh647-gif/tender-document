@@ -26195,8 +26195,29 @@ body.edit-mode-on .diagram-card figcaption.is-busy > .bi-edit-bar {
 }
 
 
-  /* Admin-only Print / Export PDF Lock */
-  body.cbc-viewer-mode #btnPrint { display: none !important; }
+  /* Admin-only Controls & Print / Export PDF Lock */
+  body.cbc-viewer-mode #btnPrint,
+  body.cbc-viewer-mode #btnOpenProjectModal,
+  body.cbc-viewer-mode .logo-upload-overlay,
+  body.cbc-viewer-mode .subcon-action-bar,
+  body.cbc-viewer-mode .subcon-hint,
+  body.cbc-viewer-mode .col-act,
+  body.cbc-viewer-mode th.col-act-th,
+  body.cbc-viewer-mode td.cell-act,
+  body.cbc-viewer-mode .work-actions {
+    display: none !important;
+  }
+  body.cbc-viewer-mode table.subcon-table col.col-work { width: 22%; }
+  body.cbc-viewer-mode table.subcon-table col.col-no { width: 7%; }
+  body.cbc-viewer-mode table.subcon-table col.col-name { width: 57%; }
+  body.cbc-viewer-mode table.subcon-table col.col-eval { width: 14%; }
+  body.cbc-viewer-mode .js-client-logo-dropzone { cursor: default !important; }
+  body.cbc-viewer-mode .editable-cell,
+  body.cbc-viewer-mode .meta-value {
+    cursor: default !important;
+    background: transparent !important;
+    box-shadow: none !important;
+  }
   @media print {
     body.cbc-viewer-mode > * { display: none !important; }
     body.cbc-viewer-mode::after {
@@ -27595,6 +27616,9 @@ body.edit-mode-on .diagram-card figcaption.is-busy > .bi-edit-bar {
   let _hostIsAdmin = !(window.parent && window.parent !== window);
   function _applyAdminPrintState() {
     document.body.classList.toggle("cbc-viewer-mode", !_hostIsAdmin);
+    document.querySelectorAll(".editable-cell, .js-meta-project, .js-meta-package, .js-meta-location, .js-meta-client, .js-meta-date").forEach(function(el) {
+      el.setAttribute("contenteditable", _hostIsAdmin ? "true" : "false");
+    });
   }
   window.__cbcCanPrint = function() { return !!_hostIsAdmin; };
   _applyAdminPrintState();
@@ -27707,6 +27731,12 @@ body.edit-mode-on .diagram-card figcaption.is-busy > .bi-edit-bar {
       window.print();
     }
   });
+
+  const _origRenderTable = renderTable;
+  renderTable = function() {
+    _origRenderTable();
+    _applyAdminPrintState();
+  };
 
   // ---- Init ----
   loadState();
