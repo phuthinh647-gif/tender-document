@@ -1,4 +1,10 @@
 {
+  "rewrites": [
+    {
+      "source": "/org-files/:path*",
+      "destination": "https://qqnnbinmuptmwrhijcwl.supabase.co/storage/v1/object/public/org-files/:path*"
+    }
+  ],
   "headers": [
     {
       "source": "/dossiers/(assets|shared)/(.*)",
@@ -37,6 +43,15 @@
         {
           "key": "X-Frame-Options",
           "value": "SAMEORIGIN"
+        }
+      ]
+    },
+    {
+      "source": "/org-files/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, s-maxage=31536000, immutable"
         }
       ]
     }

@@ -1284,7 +1284,9 @@
         overflow: visible !important;
         padding: 8px 16px 14px !important;
       }
-      body[data-print-mode="timeline"] .ax-tl3-grid {
+      body[data-print-mode="timeline"] 
+
+    .ax-tl3-grid {
         width: 100% !important;
         max-width: 100% !important;
         height: 550px !important;
@@ -1830,6 +1832,279 @@
       color: var(--tl3-mute);
     }
   </style>
+
+  <style id="cbcGanttTimelineStyle">
+    /* === NEW PROPORTIONAL MILESTONE GANTT INFOGRAPHIC (SYNCED FROM MODULE 3) === */
+    .ax-tl3-grid.ax-gt-mode {
+      display: block !important;
+      width: 100% !important;
+      min-width: 960px;
+      padding: 6px 8px 4px;
+    }
+    .ax-gt-wrap {
+      position: relative;
+      width: 100%;
+      font-family: inherit;
+    }
+    .ax-gt-meta-strip {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin: -4px 0 12px;
+      font-size: 11.5px;
+      color: #475569;
+      font-weight: 600;
+    }
+    .ax-gt-sync-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      color: #1d4ed8;
+      font-size: 10.5px;
+      font-weight: 700;
+    }
+    .ax-gt-canvas {
+      position: relative;
+      width: 100%;
+      border-top: 1px solid #e2e8f0;
+      padding: 14px 0 10px;
+      overflow: visible;
+    }
+    .ax-gt-bg-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+    }
+    .ax-gt-month-band {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      border-left: 1px dotted #e2e8f0;
+    }
+    .ax-gt-month-band.is-alt {
+      background: rgba(248, 250, 252, 0.85);
+    }
+    .ax-gt-holiday-band {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      background: rgba(255, 228, 230, 0.56);
+      border-left: 1px solid #fda4af;
+      border-right: 1px solid #fda4af;
+      z-index: 2;
+      pointer-events: none;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding-top: 14px;
+    }
+    .ax-gt-holiday-label {
+      writing-mode: vertical-rl;
+      transform: rotate(180deg);
+      font-size: 9.5px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      color: #be123c;
+      white-space: nowrap;
+      text-transform: uppercase;
+    }
+    .ax-gt-drops-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 3;
+    }
+    .ax-gt-drop-start {
+      position: absolute;
+      bottom: 0;
+      width: 0;
+      border-left: 1.5px dashed var(--c, #2563eb);
+      opacity: 0.55;
+      transform-origin: top center;
+    }
+    .ax-gt-drop-end {
+      position: absolute;
+      bottom: 0;
+      width: 0;
+      border-left: 1px dotted var(--c, #2563eb);
+      opacity: 0.32;
+    }
+    .ax-gt-rows {
+      position: relative;
+      z-index: 5;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .ax-gt-row {
+      position: relative;
+      height: 68px;
+      cursor: pointer;
+    }
+    .ax-gt-row:hover .ax-gt-bar {
+      filter: brightness(1.06);
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.16);
+    }
+    .ax-gt-pill {
+      position: absolute;
+      top: 2px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 10px;
+      border-radius: 999px;
+      border: 1.2px solid var(--c, #2563eb);
+      background: var(--bg, #eff6ff);
+      color: var(--c, #2563eb);
+      font-size: 11px;
+      font-weight: 800;
+      line-height: 1.35;
+      white-space: nowrap;
+      max-width: 58%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      z-index: 8;
+    }
+    .ax-gt-pill.align-right {
+      transform: translateX(-100%);
+    }
+    .ax-gt-bar {
+      position: absolute;
+      top: 28px;
+      height: 14px;
+      border-radius: 999px;
+      background: var(--c, #2563eb);
+      opacity: 0.94;
+      transform-origin: left center;
+      transition: filter 0.15s ease, box-shadow 0.15s ease;
+      z-index: 6;
+    }
+    .ax-gt-diamond {
+      position: absolute;
+      top: 29px;
+      width: 12px;
+      height: 12px;
+      background: #ffffff;
+      border: 2.5px solid var(--c, #2563eb);
+      transform: translateX(-50%) rotate(45deg);
+      border-radius: 2px;
+      z-index: 9;
+    }
+    .ax-gt-end-dot {
+      position: absolute;
+      top: 31px;
+      width: 8px;
+      height: 8px;
+      background: var(--c, #2563eb);
+      border: 1.8px solid #ffffff;
+      border-radius: 999px;
+      transform: translateX(-50%);
+      z-index: 9;
+    }
+    .ax-gt-meta {
+      position: absolute;
+      top: 46px;
+      font-size: 10.5px;
+      color: #475569;
+      white-space: nowrap;
+      max-width: 62%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      z-index: 7;
+    }
+    .ax-gt-meta.align-right {
+      transform: translateX(-100%);
+    }
+    .ax-gt-meta strong {
+      color: #1e293b;
+      font-weight: 700;
+    }
+    .ax-gt-axis {
+      position: relative;
+      height: 52px;
+      border-top: 2px solid #334155;
+      margin-top: 2px;
+      z-index: 6;
+    }
+    .ax-gt-tick {
+      position: absolute;
+      top: -5px;
+      width: 1.5px;
+      height: 9px;
+      background: #64748b;
+    }
+    .ax-gt-month-lbl {
+      position: absolute;
+      top: 10px;
+      transform: translateX(-50%);
+      text-align: center;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #334155;
+      line-height: 1.25;
+      white-space: nowrap;
+    }
+    .ax-gt-month-lbl small {
+      display: block;
+      font-size: 9.5px;
+      font-weight: 600;
+      color: #64748b;
+    }
+    .ax-gt-anchor {
+      position: absolute;
+      top: 8px;
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-size: 9.5px;
+      font-weight: 800;
+      line-height: 1.2;
+      text-align: center;
+      white-space: nowrap;
+      z-index: 8;
+    }
+    .ax-gt-anchor.is-start {
+      left: 0;
+      background: #eff6ff;
+      border: 1px solid #93c5fd;
+      color: #1e3a8a;
+    }
+    .ax-gt-anchor.is-end {
+      right: 0;
+      background: #f0fdf4;
+      border: 1px solid #86efac;
+      color: #15803d;
+    }
+    .ax-gt-legend {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px solid #f1f5f9;
+      font-size: 10.5px;
+      color: #64748b;
+    }
+    @media print {
+      .ax-tl3-grid.ax-gt-mode {
+        min-width: 0 !important;
+        width: 100% !important;
+      }
+      .ax-gt-bar, .ax-gt-pill, .ax-gt-diamond, .ax-gt-holiday-band, .ax-gt-month-band, .ax-gt-anchor {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+    }
+
+  </style>
 </head>
 <body class="viewer-mode min-h-screen flex flex-col" data-print-mode="org">
 
@@ -1955,6 +2230,12 @@
                 style="background: linear-gradient(135deg, #0284c7, #1d4ed8);">
           <i data-lucide="cloud-upload" class="w-3.5 h-3.5"></i>
           <span>Lưu Cloud</span>
+        </button>
+
+        <button id="axExportStaticVercelBtn" type="button" onclick="exportProjectStaticBundleForVercel()" class="admin-only hidden items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-bold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 shadow-sm transition whitespace-nowrap"
+                title="Đóng gói dự án thành file tĩnh đưa lên Vercel 10GB/100GB (0 byte Supabase Egress)">
+          <i data-lucide="package-check" class="w-3.5 h-3.5"></i>
+          <span class="hidden sm:inline">Đóng gói Vercel</span>
         </button>
 
         <button id="axQuickAdminBtn" type="button" onclick="document.getElementById('btnAdminAuth').click()" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border text-xs font-bold transition whitespace-nowrap"
@@ -8186,35 +8467,354 @@ CREATE POLICY "Admin Write" ON tender_projects FOR ALL TO authenticated USING (t
       } catch (e) {}
     }
 
-    // Lấy 1 dự án (kiểm tra updated_at ~150 bytes trước, chỉ tải cột data khi có thay đổi mới)
+    // So sánh mốc thời gian theo giá trị thật (Postgres trả "+00:00", JS ghi "Z" nên so chuỗi luôn lệch)
+    function cbcSameTimestamp(a, b) {
+      if (!a || !b) return false;
+      if (a === b) return true;
+      const ta = Date.parse(a), tb = Date.parse(b);
+      return !isNaN(ta) && !isNaN(tb) && ta === tb;
+    }
+
+    // Kiểm tra có đang chạy trên Vercel (hoặc HTTP server hỗ trợ /api/project) hay không
+    function canUseVercelCdnProxy(cfg) {
+      if (window._apiProjectDown) return false;   // /api/project không tồn tại -> không thử lại trong phiên này
+      try {
+        if (!location || !/^https?:$/i.test(location.protocol)) return false;
+        if (location.hostname === 'localhost' || location.hostname === '127.0.0.1') return false;
+        // Chỉ dùng proxy cho dự án Supabase mặc định đã cấu hình sẵn
+        const defUrl = (CLOUD_CONFIG && CLOUD_CONFIG.supabaseUrl || '').replace(/\/+$/, '');
+        return !!(cfg && cfg.supabaseUrl && defUrl && cfg.supabaseUrl.replace(/\/+$/, '') === defUrl);
+      } catch (e) { return false; }
+    }
+
+    // =========================================================================
+    // CÁCH 1: ĐỌC & ĐÓNG GÓI BẢN TĨNH TRÊN VERCEL (projects/<slug>/ — 0 BYTE SUPABASE EGRESS)
+    // =========================================================================
+    window._staticManifestCache = {};
+
+    function parseSplitSlugInfo(slug) {
+      const s = String(slug || '').trim();
+      const map = [
+        { prefix: '_org_',   part: 'org'   },
+        { prefix: '_ctt_',   part: 'ctt'   },
+        { prefix: '_temp_',  part: 'temp'  },
+        { prefix: '_sched_', part: 'sched' },
+        { prefix: '_qaqc_',  part: 'qaqc'  },
+        { prefix: '_narr_',  part: 'narr'  },
+        { prefix: '_me_',    part: 'me'    }
+      ];
+      for (const m of map) {
+        if (s.startsWith(m.prefix)) {
+          return { baseSlug: s.slice(m.prefix.length), part: m.part };
+        }
+      }
+      if (s.startsWith('_')) return null; // chunk or glossary
+      return { baseSlug: s, part: 'main' };
+    }
+
+    async function getVercelStaticManifest(baseSlug) {
+      const safe = String(baseSlug || '').replace(/[^a-zA-Z0-9._-]/g, '');
+      if (!safe) return null;
+      if (Object.prototype.hasOwnProperty.call(window._staticManifestCache, safe)) {
+        return window._staticManifestCache[safe];
+      }
+      try {
+        const resp = await fetch(`/projects/${safe}/manifest.json`, { cache: 'no-cache' });
+        const ct = (resp.headers.get('content-type') || '').toLowerCase();
+        if (!resp.ok || ct.includes('text/html')) {
+          window._staticManifestCache[safe] = null;
+          return null;
+        }
+        const manifest = await resp.json();
+        window._staticManifestCache[safe] = (manifest && manifest.slug) ? manifest : null;
+        return window._staticManifestCache[safe];
+      } catch (e) {
+        window._staticManifestCache[safe] = null;
+        return null;
+      }
+    }
+
+    async function tryFetchVercelStaticRow(slug, remoteTs = '') {
+      const info = parseSplitSlugInfo(slug);
+      if (!info) return null;
+      const manifest = await getVercelStaticManifest(info.baseSlug);
+      if (!manifest || !manifest.files || !manifest.files[info.part]) return null;
+      // If Supabase has a strictly newer timestamp than the static Vercel snapshot, prefer fresh Supabase/CDN proxy
+      if (remoteTs && manifest.updated_at) {
+        const rMs = Date.parse(remoteTs);
+        const sMs = Date.parse(manifest.updated_at);
+        if (!isNaN(rMs) && !isNaN(sMs) && rMs > sMs + 5000) {
+          return null;
+        }
+      }
+      try {
+        const partUrl = manifest.files[info.part];
+        const vq = manifest.updated_at ? `?v=${encodeURIComponent(manifest.updated_at)}` : '';
+        const resp = await fetch(partUrl + vq, { cache: 'default' });
+        if (!resp.ok) return null;
+        const data = await resp.json();
+        return { data, updated_at: manifest.updated_at || remoteTs || '' };
+      } catch (e) {
+        return null;
+      }
+    }
+
+    async function ensureJsZipLoaded() {
+      if (window.JSZip) return window.JSZip;
+      await new Promise((resolve, reject) => {
+        const s = document.createElement('script');
+        s.src = 'https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js';
+        s.onload = () => resolve();
+        s.onerror = () => reject(new Error('Không tải được thư viện JSZip'));
+        document.head.appendChild(s);
+      });
+      return window.JSZip;
+    }
+
+    function guessExtFromDataUrl(dataUrl, fallbackName = '') {
+      const m = String(dataUrl || '').match(/^data:([^;,]+)/i);
+      const mime = (m ? m[1] : '').toLowerCase();
+      if (mime.includes('webp')) return 'webp';
+      if (mime.includes('png')) return 'png';
+      if (mime.includes('jpeg') || mime.includes('jpg')) return 'jpg';
+      if (mime.includes('pdf')) return 'pdf';
+      if (mime.includes('wordprocessingml')) return 'docx';
+      if (mime.includes('spreadsheetml')) return 'xlsx';
+      if (mime.includes('text/plain')) return 'txt';
+      const extM = String(fallbackName || '').match(/\.([a-z0-9]{2,5})$/i);
+      return extM ? extM[1].toLowerCase() : 'bin';
+    }
+
+    function dataUrlToUint8Safe(dataUrl) {
+      const b64 = String(dataUrl || '').split(',')[1] || '';
+      const bin = atob(b64);
+      const out = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+      return out;
+    }
+
+    async function exportProjectStaticBundleForVercel() {
+      if (typeof isAdmin === 'undefined' || !isAdmin) {
+        showToast('Chỉ Admin mới có quyền đóng gói bản tĩnh cho Vercel', true);
+        return;
+      }
+      const slug = (typeof currentSlug !== 'undefined' && currentSlug) ? currentSlug : 'project';
+      const safeSlug = slug.replace(/[^a-zA-Z0-9._-]/g, '') || 'project';
+      showToast(`Đang đóng gói bản tĩnh Vercel cho "${safeSlug}"...`);
+
+      try {
+        const JSZipLib = await ensureJsZipLoaded();
+        const zip = new JSZipLib();
+        const baseDir = `projects/${safeSlug}`;
+        const mediaDir = `${baseDir}/media`;
+        const nowIso = new Date().toISOString();
+        const manifestFiles = {};
+
+        // 1) Ensure any lazy-loaded split parts are fetched into memory before packaging
+        if (typeof loadOrgFileFromCloud === 'function' && appState?.orgFile?.type === 'cloud-ref') {
+          await loadOrgFileFromCloud(slug);
+        }
+        if (typeof SPLIT_MODULE_FILE_SPECS !== 'undefined' && typeof loadModuleFilesFromCloud === 'function') {
+          for (const spec of SPLIT_MODULE_FILE_SPECS) {
+            if (state?._splitFiles?.[spec.key] && !window._splitFilesLoaded[spec.prefix + slug]) {
+              await loadModuleFilesFromCloud(spec.key, slug);
+            }
+          }
+        }
+        let cttSnap = (typeof getLiveCttStateSnapshot === 'function') ? getLiveCttStateSnapshot() : (state?.cttDossierData || null);
+        if (!cttSnap && typeof fetchCloudProject === 'function') {
+          const rCtt = await fetchCloudProject('_ctt_' + slug);
+          if (rCtt && rCtt.status === 'ok' && rCtt.data) cttSnap = rCtt.data;
+        }
+
+        // 2) Main lightweight project JSON
+        const mainPayload = serializeUnifiedPayload({ forCloud: true, slug });
+        zip.file(`${baseDir}/main.json`, JSON.stringify(mainPayload));
+        manifestFiles.main = `/${baseDir}/main.json`;
+
+        // 3) Org Chart (extract image/PDF as real static file!)
+        if (appState && appState.orgFile && (appState.orgFile.pdfBytes || appState.orgFile.dataUrl)) {
+          if (appState.orgFile.type === 'pdf' && appState.orgFile.pdfBytes) {
+            zip.file(`${mediaDir}/org.pdf`, new Uint8Array(appState.orgFile.pdfBytes));
+            const orgJson = { type: 'pdf', name: appState.orgFile.name || `${safeSlug}.pdf`, r2Url: `/${mediaDir}/org.pdf` };
+            zip.file(`${baseDir}/org.json`, JSON.stringify(orgJson));
+            manifestFiles.org = `/${baseDir}/org.json`;
+          } else if (appState.orgFile.dataUrl && appState.orgFile.dataUrl.startsWith('data:')) {
+            const opt = typeof compressImageDataUrlToWebp === 'function'
+              ? await compressImageDataUrlToWebp(appState.orgFile.dataUrl, 2400, 0.84)
+              : appState.orgFile.dataUrl;
+            const ext = guessExtFromDataUrl(opt, appState.orgFile.name);
+            zip.file(`${mediaDir}/org.${ext}`, dataUrlToUint8Safe(opt));
+            const orgJson = { type: 'image', name: appState.orgFile.name || `org.${ext}`, dataUrl: `/${mediaDir}/org.${ext}` };
+            zip.file(`${baseDir}/org.json`, JSON.stringify(orgJson));
+            manifestFiles.org = `/${baseDir}/org.json`;
+          } else if (appState.orgFile.dataUrl) {
+            zip.file(`${baseDir}/org.json`, JSON.stringify(appState.orgFile));
+            manifestFiles.org = `/${baseDir}/org.json`;
+          }
+        }
+
+        // 4) Module 5 CTT Dossier (extract every image to /projects/<slug>/media/ctt_*.webp!)
+        if (cttSnap && typeof cttSnap === 'object') {
+          const cttOut = {
+            ...cttSnap,
+            customImgs: { ...(cttSnap.customImgs || {}) },
+            insertedFigs: Array.isArray(cttSnap.insertedFigs) ? cttSnap.insertedFigs.map(f => ({ ...f })) : []
+          };
+          for (const k of Object.keys(cttOut.customImgs)) {
+            let u = cttOut.customImgs[k];
+            if (typeof u === 'string' && u.startsWith('data:image/')) {
+              if (typeof compressImageDataUrlToWebp === 'function') {
+                u = await compressImageDataUrlToWebp(u, 960, 0.74);
+              }
+              const ext = guessExtFromDataUrl(u);
+              const safeK = k.replace(/[^a-zA-Z0-9_-]/g, '_');
+              zip.file(`${mediaDir}/ctt_${safeK}.${ext}`, dataUrlToUint8Safe(u));
+              cttOut.customImgs[k] = `/${mediaDir}/ctt_${safeK}.${ext}`;
+            }
+          }
+          for (let i = 0; i < cttOut.insertedFigs.length; i++) {
+            let u = cttOut.insertedFigs[i] && cttOut.insertedFigs[i].dataUrl;
+            if (typeof u === 'string' && u.startsWith('data:image/')) {
+              if (typeof compressImageDataUrlToWebp === 'function') {
+                u = await compressImageDataUrlToWebp(u, 960, 0.74);
+              }
+              const ext = guessExtFromDataUrl(u);
+              zip.file(`${mediaDir}/ctt_ins_${i + 1}.${ext}`, dataUrlToUint8Safe(u));
+              cttOut.insertedFigs[i].dataUrl = `/${mediaDir}/ctt_ins_${i + 1}.${ext}`;
+            }
+          }
+          zip.file(`${baseDir}/ctt.json`, JSON.stringify(cttOut));
+          manifestFiles.ctt = `/${baseDir}/ctt.json`;
+        }
+
+        // 5) Split module file arrays (temp, sched, qaqc, narr, me) — extract every binary file into /projects/<slug>/media/
+        if (typeof SPLIT_MODULE_FILE_SPECS !== 'undefined') {
+          for (const spec of SPLIT_MODULE_FILE_SPECS) {
+            const arr = Array.isArray(state?.[spec.stateKey]) ? state[spec.stateKey] : [];
+            if (!arr.length) continue;
+            const outItems = [];
+            for (let i = 0; i < arr.length; i++) {
+              const it = arr[i];
+              if (!it || typeof it !== 'object') continue;
+              const copy = { ...it };
+              let u = copy.dataUrl;
+              if (typeof u === 'string' && u.startsWith('data:')) {
+                if (u.startsWith('data:image/') && !u.startsWith('data:image/svg') && typeof compressImageDataUrlToWebp === 'function') {
+                  u = await compressImageDataUrlToWebp(u, 2200, 0.82);
+                  if (u.startsWith('data:image/webp')) copy.mime = 'image/webp';
+                }
+                const ext = guessExtFromDataUrl(u, copy.name);
+                const fname = `${spec.key}_${i + 1}.${ext}`;
+                const bin = dataUrlToUint8Safe(u);
+                zip.file(`${mediaDir}/${fname}`, bin);
+                copy.dataUrl = `/${mediaDir}/${fname}`;
+                copy.size = bin.byteLength;
+              }
+              outItems.push(copy);
+            }
+            zip.file(`${baseDir}/${spec.key}.json`, JSON.stringify({ items: outItems }));
+            manifestFiles[spec.key] = `/${baseDir}/${spec.key}.json`;
+          }
+        }
+
+        // 6) Write manifest.json
+        const manifest = {
+          slug: safeSlug,
+          updated_at: nowIso,
+          files: manifestFiles
+        };
+        zip.file(`${baseDir}/manifest.json`, JSON.stringify(manifest, null, 2));
+
+        const blob = await zip.generateAsync({ type: 'blob', compression: 'DEFLATE', compressionOptions: { level: 6 } });
+        const dlUrl = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = dlUrl;
+        a.download = `CBC_Static_${safeSlug}.zip`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(dlUrl), 15000);
+        const mb = (blob.size / (1024 * 1024)).toFixed(2);
+        showToast(`Đã xuất gói tĩnh Vercel: CBC_Static_${safeSlug}.zip (${mb} MB). Giải nén vào thư mục tender-document rồi Push là đạt 0 byte Supabase Egress!`);
+      } catch (e) {
+        console.error('[StaticExport] Error:', e);
+        showToast('Lỗi đóng gói bản tĩnh Vercel: ' + (e && e.message || e), true);
+      }
+    }
+
+    // Lấy 1 dự án: Ưu tiên Cache IndexedDB theo updated_at -> Vercel Edge CDN (/api/project) -> fallback Supabase trực tiếp
     async function fetchCloudProject(slug, forceFull = false) {
       const cfg = getActiveCloudConfig();
       if (!cfg.supabaseUrl || !cfg.supabaseAnonKey) return { status: 'nocloud' };
+      const useProxy = canUseVercelCdnProxy(cfg);
       try {
+        let remoteTs = '';
         if (!forceFull) {
-          const metaRes = await fetch(
-            `${cfg.supabaseUrl}/rest/v1/tender_projects?slug=eq.${encodeURIComponent(slug)}&select=updated_at`,
-            { cache: 'no-store', headers: { ...cloudAuthHeaders(cfg), 'Cache-Control': 'no-cache' } }
-          );
-          if (!metaRes.ok) return { status: 'error' };
-          const metaRows = await metaRes.json();
-          if (!Array.isArray(metaRows) || metaRows.length === 0) return { status: 'notfound' };
-          const remoteTs = metaRows[0].updated_at || '';
+          let metaRows = null;
+          // 1) Kiểm tra updated_at (~150 byte) qua Vercel CDN (cache 15s) hoặc trực tiếp Supabase
+          if (useProxy) {
+            try {
+              const pMeta = await fetch(`/api/project?slug=${encodeURIComponent(slug)}&mode=meta`);
+              if (pMeta.ok) metaRows = await pMeta.json();
+              else if (pMeta.status === 404 || pMeta.status === 405) window._apiProjectDown = true;
+            } catch (e) {}
+          }
+          if (!metaRows) {
+            const metaRes = await fetch(
+              `${cfg.supabaseUrl}/rest/v1/tender_projects?slug=eq.${encodeURIComponent(slug)}&select=updated_at`,
+              { cache: 'no-store', headers: { ...cloudAuthHeaders(cfg), 'Cache-Control': 'no-cache' } }
+            );
+            if (!metaRes.ok) return { status: 'error' };
+            metaRows = await metaRes.json();
+          }
+          if (!Array.isArray(metaRows) || metaRows.length === 0) {
+            if (typeof tryFetchVercelStaticRow === 'function') {
+              const staticOnly = await tryFetchVercelStaticRow(slug, '');
+              if (staticOnly && staticOnly.data) return { status: 'ok', data: staticOnly.data, fromVercelStatic: true };
+            }
+            return { status: 'notfound' };
+          }
+          remoteTs = metaRows[0].updated_at || '';
           if (remoteTs) {
             const cached = await getCachedCloudRow(slug);
-            if (cached && cached.updated_at === remoteTs && cached.data) {
+            if (cached && cached.data && cbcSameTimestamp(cached.updated_at, remoteTs)) {
               return { status: 'ok', data: cached.data, fromCache: true };
             }
           }
         }
-        const res = await fetch(
-          `${cfg.supabaseUrl}/rest/v1/tender_projects?slug=eq.${encodeURIComponent(slug)}&select=data,updated_at`,
-          { cache: 'no-store', headers: { ...cloudAuthHeaders(cfg), 'Cache-Control': 'no-cache' } }
-        );
-        if (!res.ok) return { status: 'error' };
-        const rows = await res.json();
+
+        // 1.5) Ưu tiên đọc Bản Tĩnh trên Vercel (/projects/<slug>/) nếu đã xuất bản tĩnh và còn mới -> 0 BYTE Supabase Egress!
+        if (typeof tryFetchVercelStaticRow === 'function') {
+          const staticHit = await tryFetchVercelStaticRow(slug, remoteTs);
+          if (staticHit && staticHit.data) {
+            putCachedCloudRow(slug, staticHit.updated_at || remoteTs || '', staticHit.data);
+            return { status: 'ok', data: staticHit.data, fromVercelStatic: true };
+          }
+        }
+
+        // 2) Tải dữ liệu đầy đủ qua Vercel Edge CDN (?v=<updated_at> được cache bất biến trên 100GB CDN Vercel)
+        let rows = null;
+        if (useProxy && !window._apiProjectDown) {
+          try {
+            const qv = remoteTs ? `&v=${encodeURIComponent(remoteTs)}` : '';
+            const pRes = await fetch(`/api/project?slug=${encodeURIComponent(slug)}&mode=data${qv}`);
+            if (pRes.ok) rows = await pRes.json();
+          } catch (e) {}
+        }
+
+        // 3) Fallback gọi thẳng Supabase nếu proxy vượt 4.5MB hoặc chạy cục bộ
+        if (!rows) {
+          const res = await fetch(
+            `${cfg.supabaseUrl}/rest/v1/tender_projects?slug=eq.${encodeURIComponent(slug)}&select=data,updated_at`,
+            { cache: 'no-store', headers: { ...cloudAuthHeaders(cfg), 'Cache-Control': 'no-cache' } }
+          );
+          if (!res.ok) return { status: 'error' };
+          rows = await res.json();
+        }
+
         if (Array.isArray(rows) && rows.length > 0 && rows[0].data) {
-          putCachedCloudRow(slug, rows[0].updated_at || '', rows[0].data);
+          putCachedCloudRow(slug, rows[0].updated_at || remoteTs || '', rows[0].data);
           return { status: 'ok', data: rows[0].data };
         }
         return { status: 'notfound' };
@@ -8231,11 +8831,20 @@ CREATE POLICY "Admin Write" ON tender_projects FOR ALL TO authenticated USING (t
       cloudListStatus = 'loading';
       renderTopProjectPicker();
       try {
-        const base = `${cfg.supabaseUrl}/rest/v1/tender_projects`;
-        let res = await fetch(`${base}?select=slug,updated_at,name:data->project->>name,client:data->project->>client&order=updated_at.desc`, { cache: 'no-store', headers: cloudAuthHeaders(cfg) });
-        if (!res.ok) res = await fetch(`${base}?select=slug,updated_at&order=updated_at.desc`, { cache: 'no-store', headers: cloudAuthHeaders(cfg) });
-        if (!res.ok) { cloudListStatus = 'error'; renderTopProjectPicker(); return []; }
-        const rows = await res.json();
+        let rows = null;
+        if (canUseVercelCdnProxy(cfg)) {
+          try {
+            const pList = await fetch('/api/project?mode=list');
+            if (pList.ok) rows = await pList.json();
+          } catch (e) {}
+        }
+        if (!rows) {
+          const base = `${cfg.supabaseUrl}/rest/v1/tender_projects`;
+          let res = await fetch(`${base}?select=slug,updated_at,name:data->project->>name,client:data->project->>client&order=updated_at.desc`, { cache: 'no-store', headers: cloudAuthHeaders(cfg) });
+          if (!res.ok) res = await fetch(`${base}?select=slug,updated_at&order=updated_at.desc`, { cache: 'no-store', headers: cloudAuthHeaders(cfg) });
+          if (!res.ok) { cloudListStatus = 'error'; renderTopProjectPicker(); return []; }
+          rows = await res.json();
+        }
         cloudProjects = (Array.isArray(rows) ? rows : []).filter(r => r.slug && r.slug.charAt(0) !== '_');
         cloudListStatus = 'ok';
       } catch (e) { cloudListStatus = 'error'; console.warn('Fetch project list skipped:', e); }
@@ -8330,23 +8939,65 @@ CREATE POLICY "Admin Write" ON tender_projects FOR ALL TO authenticated USING (t
         return { ok: false, reason: 'auth' };
       }
       if (!snap) return { ok: true, skipped: true };
+      // Chỉ ghi dòng _ctt_<dự án> khi Mục 5 đã được mở cho đúng dự án này trong phiên làm việc.
+      // Tránh ghi đè bản trên Cloud bằng trạng thái rỗng (khung dossier mới khởi tạo) hoặc dữ liệu của dự án khác.
+      const cttOpenedForTarget = (window._cttCloudLoadedSlug === target);
+      if (!cttOpenedForTarget) {
+        const hasAny = (snap.customImgs && Object.keys(snap.customImgs).length) ||
+                       (snap.insertedFigs && snap.insertedFigs.length) ||
+                       (snap.deletedFigs && snap.deletedFigs.length) ||
+                       (snap.customContent && Object.keys(snap.customContent).length);
+        if (hasAny && notifyFrame === false) {
+          console.warn('[CTT] Bỏ qua lưu Mục 5: chưa mở Mục 5 cho dự án', target, '- tránh ghi nhầm dữ liệu dự án khác.');
+          showToast('Mục 5 chưa được mở cho dự án "' + target + '" trong phiên này nên KHÔNG ghi (để tránh ghi nhầm). Mở Mục 5 rồi lưu lại nếu cần.', true);
+        }
+        return { ok: true, skipped: true, reason: 'ctt-not-opened' };
+      }
       try {
+        // Auto-recompress legacy heavy PNG/JPEG images in Mục 5 to WebP (960px / 0.74) so _ctt_ stays under Vercel's 4.5MB limit
+        const optSnap = {
+          ...snap,
+          customImgs: { ...(snap.customImgs || {}) },
+          insertedFigs: Array.isArray(snap.insertedFigs) ? snap.insertedFigs.map(f => ({ ...f })) : []
+        };
+        if (typeof compressImageDataUrlToWebp === 'function') {
+          for (const k of Object.keys(optSnap.customImgs)) {
+            let u = optSnap.customImgs[k];
+            if (typeof u === 'string' && u.startsWith('data:image/')) {
+              if (!u.startsWith('data:image/webp') || u.length > 220000) {
+                u = await compressImageDataUrlToWebp(u, 960, 0.74);
+              }
+              optSnap.customImgs[k] = u;
+            }
+          }
+          for (let i = 0; i < optSnap.insertedFigs.length; i++) {
+            let u = optSnap.insertedFigs[i] && optSnap.insertedFigs[i].dataUrl;
+            if (typeof u === 'string' && u.startsWith('data:image/')) {
+              if (!u.startsWith('data:image/webp') || u.length > 220000) {
+                u = await compressImageDataUrlToWebp(u, 960, 0.74);
+              }
+              optSnap.insertedFigs[i].dataUrl = u;
+            }
+          }
+        }
         const cttTs = new Date().toISOString();
+        const cttBodyStr = JSON.stringify({ slug: '_ctt_' + target, data: optSnap, updated_at: cttTs });
+        const cttKb = Math.round(cttBodyStr.length / 1024);
         const res = await fetch(`${cfg.supabaseUrl}/rest/v1/tender_projects?on_conflict=slug`, {
           method: 'POST',
           headers: { ...cloudAuthHeaders(cfg, adminAccessToken), 'Content-Type': 'application/json', Prefer: 'resolution=merge-duplicates' },
-          body: JSON.stringify({ slug: '_ctt_' + target, data: snap, updated_at: cttTs })
+          body: cttBodyStr
         });
         if (res.ok) {
-          putCachedCloudRow('_ctt_' + target, cttTs, snap);
+          putCachedCloudRow('_ctt_' + target, cttTs, optSnap);
           if (typeof state !== 'undefined' && state) {
-            state.cttDossierData = snap;
+            state.cttDossierData = optSnap;
             if (typeof saveStateLocal === 'function') saveStateLocal();
           }
-          const nRep = Object.keys(snap.customImgs || {}).length;
-          const nIns = (snap.insertedFigs || []).length;
-          const nDel = (snap.deletedFigs || []).length;
-          const summary = `Đã lưu Mục 5 lên Cloud (${nRep} ảnh thay, ${nIns} ảnh chèn, ${nDel} ảnh ẩn)!`;
+          const nRep = Object.keys(optSnap.customImgs || {}).length;
+          const nIns = (optSnap.insertedFigs || []).length;
+          const nDel = (optSnap.deletedFigs || []).length;
+          const summary = `Đã lưu Mục 5 lên Cloud (${nRep} ảnh thay, ${nIns} ảnh chèn, ${nDel} ảnh ẩn · ~${cttKb} KB WebP)!`;
           if (notifyFrame) {
             showToast(summary);
             const nf = document.getElementById('narrativeDossierFrame');
@@ -8366,6 +9017,472 @@ CREATE POLICY "Admin Write" ON tender_projects FOR ALL TO authenticated USING (t
         console.error('[CTT Cloud] Save error:', e);
         if (notifyFrame) showToast('Không thể kết nối Supabase để lưu Mục 5', true);
         return { ok: false };
+      }
+    }
+
+    window._orgCloudLoadedSlug = null;
+
+    window._staticOrgCheckedSlug = null;
+
+    async function tryLoadStaticOrgFile(slug, force = false) {
+      const target = String(slug || (typeof currentSlug !== 'undefined' ? currentSlug : '') || '').trim();
+      if (!target) return false;
+      const safeSlug = target.replace(/[^a-zA-Z0-9._-]/g, '');
+      if (!safeSlug) return false;
+      if (!force && window._staticOrgCheckedSlug === safeSlug && appState?.orgFile?.isStaticVercel) {
+        return true;
+      }
+      const candidates = [
+        { ext: 'webp', type: 'image' },
+        { ext: 'pdf',  type: 'pdf'   },
+        { ext: 'png',  type: 'image' },
+        { ext: 'jpg',  type: 'image' },
+        { ext: 'jpeg', type: 'image' }
+      ];
+      for (const c of candidates) {
+        const url = `assets/org/${safeSlug}.${c.ext}`;
+        try {
+          const headRes = await fetch(url, { method: 'HEAD', cache: 'no-cache' });
+          const ct = (headRes.headers.get('content-type') || '').toLowerCase();
+          if (!headRes.ok || ct.includes('text/html')) continue;
+          if (c.type === 'pdf') {
+            const pdfRes = await fetch(url, { cache: 'default' });
+            if (!pdfRes.ok) continue;
+            const buf = await pdfRes.arrayBuffer();
+            appState.orgFile = {
+              type: 'pdf',
+              name: `${safeSlug}.pdf`,
+              pdfBytes: buf,
+              staticUrl: url,
+              isStaticVercel: true
+            };
+          } else {
+            appState.orgFile = {
+              type: 'image',
+              name: `${safeSlug}.${c.ext}`,
+              dataUrl: url,
+              staticUrl: url,
+              isStaticVercel: true
+            };
+          }
+          window._staticOrgCheckedSlug = safeSlug;
+          window._orgCloudLoadedSlug = '_org_' + safeSlug;
+          if (typeof restoreOrgViewerFromState === 'function') {
+            await restoreOrgViewerFromState();
+          }
+          return true;
+        } catch (e) {}
+      }
+      window._staticOrgCheckedSlug = safeSlug;
+      return false;
+    }
+
+    async function compressImageDataUrlToWebp(dataUrl, maxW = 2400, quality = 0.84) {
+      if (!dataUrl || typeof dataUrl !== 'string' || !dataUrl.startsWith('data:image/')) return dataUrl;
+      return new Promise((resolve) => {
+        const img = new Image();
+        img.onload = () => {
+          try {
+            let w = img.naturalWidth || img.width || 1600;
+            let h = img.naturalHeight || img.height || 1000;
+            const maxDim = Math.max(w, h);
+            if (maxDim > maxW) {
+              const ratio = maxW / maxDim;
+              w = Math.round(w * ratio);
+              h = Math.round(h * ratio);
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, w, h);
+            ctx.drawImage(img, 0, 0, w, h);
+            let out = canvas.toDataURL('image/webp', quality);
+            if (!out || !out.startsWith('data:image/webp')) {
+              out = canvas.toDataURL('image/jpeg', Math.min(0.88, quality + 0.04));
+            }
+            resolve(out.length < dataUrl.length ? out : dataUrl);
+          } catch (e) {
+            resolve(dataUrl);
+          }
+        };
+        img.onerror = () => resolve(dataUrl);
+        img.src = dataUrl;
+      });
+    }
+
+    async function renderOrgPdfBytesToWebp(pdfBytes, name, maxW = 2600, quality = 0.85) {
+      if (!pdfBytes || typeof pdfjsLib === 'undefined') return null;
+      const loadingTask = pdfjsLib.getDocument({ data: pdfBytes.slice(0) });
+      const doc = await loadingTask.promise;
+      try {
+        if (doc.numPages > 1 && typeof showToast === 'function') {
+          showToast(`Lưu ý: PDF sơ đồ có ${doc.numPages} trang - bản Cloud chỉ giữ trang 1 (dạng ảnh WebP). Giữ lại file PDF gốc ở máy.`, true);
+        }
+        const page = await doc.getPage(1);
+        const vp1 = page.getViewport({ scale: 1.0 });
+        const maxDim = Math.max(vp1.width, vp1.height) || 1200;
+        const scale = Math.min(3.0, Math.max(1.0, maxW / maxDim));
+        const vp = page.getViewport({ scale });
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.round(vp.width);
+        canvas.height = Math.round(vp.height);
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        await page.render({ canvasContext: ctx, viewport: vp }).promise;
+        let dataUrl = canvas.toDataURL('image/webp', quality);
+        if (!dataUrl || !dataUrl.startsWith('data:image/webp')) {
+          dataUrl = canvas.toDataURL('image/jpeg', 0.86);
+        }
+        return {
+          type: 'image',
+          name: (name || 'org-chart.pdf').replace(/\.pdf$/i, '') + ' (WebP)',
+          sourceType: 'pdf-webp',
+          width: canvas.width,
+          height: canvas.height,
+          dataUrl
+        };
+      } finally {
+        try { if (doc && typeof doc.destroy === 'function') await doc.destroy(); } catch (e) {}
+      }
+    }
+
+    async function prepareLightweightOrgFileForCloud(orgFile) {
+      if (!orgFile) return null;
+      if (orgFile.type === 'pdf' && orgFile.pdfBytes) {
+        return await renderOrgPdfBytesToWebp(orgFile.pdfBytes, orgFile.name, 2600, 0.85);
+      }
+      if (orgFile.dataUrl) {
+        const compressed = await compressImageDataUrlToWebp(orgFile.dataUrl, 2400, 0.84);
+        return {
+          type: 'image',
+          name: orgFile.name || 'org-chart.webp',
+          sourceType: orgFile.sourceType || 'image-webp',
+          dataUrl: compressed
+        };
+      }
+      return null;
+    }
+
+    async function saveOrgFileToCloud(slug) {
+      const cfg = getActiveCloudConfig();
+      const target = slug || currentSlug;
+      if (!cfg.supabaseUrl || !cfg.supabaseAnonKey || !adminAccessToken || !target) {
+        return { ok: false, reason: 'auth' };
+      }
+      if (typeof appState === 'undefined' || !appState || !appState.orgFile) {
+        return { ok: true, skipped: true };
+      }
+      const refSlug = '_org_' + target;
+      let sourceOrg = appState.orgFile;
+      if (sourceOrg.isStaticVercel || sourceOrg.type === 'static-vercel') {
+        return { ok: true, skipped: true, isStaticVercel: true };
+      }
+      if (sourceOrg.type === 'cloud-ref') {
+        if (!sourceOrg.refSlug || sourceOrg.refSlug === refSlug) {
+          return { ok: true, skipped: true };
+        }
+        // Cloning an existing project to a new slug: fetch original _org_ row once
+        try {
+          const prevRow = await fetchCloudProject(sourceOrg.refSlug);
+          if (prevRow && prevRow.data && prevRow.data.dataUrl) {
+            sourceOrg = prevRow.data;
+          } else {
+            return { ok: true, skipped: true };
+          }
+        } catch (e) {
+          return { ok: true, skipped: true };
+        }
+      }
+      try {
+        const lightOrg = await prepareLightweightOrgFileForCloud(sourceOrg);
+        if (!lightOrg || !lightOrg.dataUrl) return { ok: true, skipped: true };
+        const orgTs = new Date().toISOString();
+        const orgBodyStr = JSON.stringify({ slug: refSlug, data: lightOrg, updated_at: orgTs });
+        const res = await fetch(`${cfg.supabaseUrl}/rest/v1/tender_projects?on_conflict=slug`, {
+          method: 'POST',
+          headers: { ...cloudAuthHeaders(cfg, adminAccessToken), 'Content-Type': 'application/json', Prefer: 'resolution=merge-duplicates' },
+          body: orgBodyStr
+        });
+        if (res.ok) {
+          putCachedCloudRow(refSlug, orgTs, lightOrg);
+          const kb = Math.max(1, Math.round(orgBodyStr.length / 1024));
+          return { ok: true, kb };
+        } else {
+          const errTxt = await res.text();
+          console.error('[ORG Cloud] Save failed:', res.status, errTxt);
+          return { ok: false, status: res.status };
+        }
+      } catch (e) {
+        console.error('[ORG Cloud] Save error:', e);
+        return { ok: false };
+      }
+    }
+
+    async function loadOrgFileFromCloud(slug, force = false) {
+      if (typeof appState === 'undefined' || !appState || !appState.orgFile) return false;
+      if (appState.orgFile.type !== 'cloud-ref') return false;
+      const target = slug || currentSlug;
+      const refSlug = appState.orgFile.refSlug || ('_org_' + target);
+      if (!refSlug) return false;
+      if (!force && window._orgCloudLoadedSlug === refSlug && (appState.orgFile.dataUrl || appState.orgFile.pdfBytes)) {
+        return true;
+      }
+      try {
+        const row = await fetchCloudProject(refSlug);
+        if (row && row.data && (row.data.dataUrl || row.data.pdfBase64 || row.data.r2Url)) {
+          let restored = { ...row.data };
+          if (restored.type === 'pdf' && restored.pdfBase64) {
+            restored = { type: 'pdf', name: restored.name, pdfBytes: base64ToArrayBuffer(restored.pdfBase64) };
+          } else if (restored.type === 'pdf' && restored.r2Url) {
+            try {
+              const pdfResp = await fetch(restored.r2Url);
+              if (pdfResp.ok) {
+                restored.pdfBytes = await pdfResp.arrayBuffer();
+              }
+            } catch (pdfErr) {
+              console.warn('[ORG R2] PDF fetch warning:', pdfErr);
+            }
+          }
+          appState.orgFile = restored;
+          window._orgCloudLoadedSlug = refSlug;
+          if (typeof saveToIndexedDB === 'function') await saveToIndexedDB();
+          if (typeof restoreOrgViewerFromState === 'function') {
+            await restoreOrgViewerFromState();
+          }
+          return true;
+        }
+      } catch (e) {
+        console.warn('[ORG Cloud] Lazy load warning:', e);
+      }
+      return false;
+    }
+
+    const SPLIT_MODULE_FILE_SPECS = [
+      { key: 'temp',  stateKey: 'tempDrawings',   prefix: '_temp_'  },
+      { key: 'sched', stateKey: 'scheduleFiles',  prefix: '_sched_' },
+      { key: 'qaqc',  stateKey: 'qaqcFiles',      prefix: '_qaqc_'  },
+      { key: 'narr',  stateKey: 'narrativeFiles', prefix: '_narr_'  },
+      { key: 'me',    stateKey: 'meFiles',        prefix: '_me_'    }
+    ];
+    window._splitFilesLoaded = {};
+
+    async function optimizeModuleFileItems(items, slug, folder) {
+      if (!Array.isArray(items) || !items.length) return [];
+      const out = [];
+      for (const it of items) {
+        if (!it || typeof it !== 'object' || it.isStaticVercel) continue;
+        const copy = { ...it };
+        let u = copy.dataUrl;
+        if (typeof u === 'string' && u.startsWith('data:')) {
+          if (u.startsWith('data:image/') && !u.startsWith('data:image/svg') && (!u.startsWith('data:image/webp') || u.length > 350000)) {
+            if (typeof compressImageDataUrlToWebp === 'function') {
+              const opt = await compressImageDataUrlToWebp(u, 2200, 0.82);
+              u = opt;
+              if (opt.startsWith('data:image/webp')) copy.mime = 'image/webp';
+              copy.size = Math.round((opt.length * 0.75));
+            }
+          }
+          copy.dataUrl = u;
+        }
+        out.push(copy);
+      }
+      return out;
+    }
+
+    async function saveModuleFilesToCloud(slug) {
+      const cfg = getActiveCloudConfig();
+      const target = slug || currentSlug;
+      if (!cfg.supabaseUrl || !cfg.supabaseAnonKey || !adminAccessToken || !target || typeof state === 'undefined' || !state) {
+        return { ok: false, saved: [] };
+      }
+      const savedSummary = [];
+      const failedKeys = [];
+      for (const spec of SPLIT_MODULE_FILE_SPECS) {
+        const refSlug = spec.prefix + target;
+        const arr = Array.isArray(state[spec.stateKey]) ? state[spec.stateKey] : [];
+        const existingRef = state._splitFiles && state._splitFiles[spec.key];
+        const wasLoaded = !!window._splitFilesLoaded[refSlug];
+        // If untouched lazy-loaded module (not opened in this session and array empty), skip overwriting existing Cloud row
+        if (arr.length === 0 && existingRef && !wasLoaded) {
+          continue;
+        }
+        if (arr.length === 0 && !existingRef) {
+          continue;
+        }
+        try {
+          const optItems = await optimizeModuleFileItems(arr, target, spec.key);
+          state[spec.stateKey] = optItems;
+          const ts = new Date().toISOString();
+          const fullRowData = { items: optItems };
+          const fullBodyStr = JSON.stringify({ slug: refSlug, data: fullRowData, updated_at: ts });
+          const CHUNK_LIMIT = 2.8 * 1024 * 1024;
+          if (fullBodyStr.length > CHUNK_LIMIT && optItems.length > 1) {
+            // Auto-chunk into multiple rows < 2.8MB each so 100% pass through Vercel's 4.5MB Edge CDN Proxy!
+            const chunks = [];
+            let curChunk = [], curBytes = 0;
+            for (const it of optItems) {
+              const sz = JSON.stringify(it).length;
+              if (curChunk.length > 0 && curBytes + sz > CHUNK_LIMIT) {
+                chunks.push(curChunk);
+                curChunk = [];
+                curBytes = 0;
+              }
+              curChunk.push(it);
+              curBytes += sz;
+            }
+            if (curChunk.length) chunks.push(curChunk);
+            const chunkSlugs = [];
+            let allOk = true;
+            for (let ci = 0; ci < chunks.length; ci++) {
+              const cSlug = `${refSlug}_c${ci}`;
+              const cData = { items: chunks[ci] };
+              const cRes = await fetch(`${cfg.supabaseUrl}/rest/v1/tender_projects?on_conflict=slug`, {
+                method: 'POST',
+                headers: { ...cloudAuthHeaders(cfg, adminAccessToken), 'Content-Type': 'application/json', Prefer: 'resolution=merge-duplicates' },
+                body: JSON.stringify({ slug: cSlug, data: cData, updated_at: ts })
+              });
+              if (cRes.ok) {
+                putCachedCloudRow(cSlug, ts, cData);
+                chunkSlugs.push(cSlug);
+              } else {
+                allOk = false;
+              }
+            }
+            if (!allOk) failedKeys.push(spec.key);
+            if (allOk && chunkSlugs.length) {
+              const manifestData = { chunked: true, chunks: chunkSlugs };
+              const mRes = await fetch(`${cfg.supabaseUrl}/rest/v1/tender_projects?on_conflict=slug`, {
+                method: 'POST',
+                headers: { ...cloudAuthHeaders(cfg, adminAccessToken), 'Content-Type': 'application/json', Prefer: 'resolution=merge-duplicates' },
+                body: JSON.stringify({ slug: refSlug, data: manifestData, updated_at: ts })
+              });
+              if (mRes.ok) {
+                putCachedCloudRow(refSlug, ts, manifestData);
+                window._splitFilesLoaded[refSlug] = true;
+                savedSummary.push(`${spec.key}:${chunks.length} mảnh`);
+              } else {
+                failedKeys.push(spec.key);
+              }
+            }
+          } else {
+            const res = await fetch(`${cfg.supabaseUrl}/rest/v1/tender_projects?on_conflict=slug`, {
+              method: 'POST',
+              headers: { ...cloudAuthHeaders(cfg, adminAccessToken), 'Content-Type': 'application/json', Prefer: 'resolution=merge-duplicates' },
+              body: fullBodyStr
+            });
+            if (res.ok) {
+              putCachedCloudRow(refSlug, ts, fullRowData);
+              window._splitFilesLoaded[refSlug] = true;
+              savedSummary.push(`${spec.key}:${Math.round(fullBodyStr.length / 1024)}KB`);
+            } else {
+              failedKeys.push(spec.key);
+              console.error('[SplitFiles] Save failed for', refSlug, res.status);
+            }
+          }
+        } catch (e) {
+          failedKeys.push(spec.key);
+          console.error('[SplitFiles] Save error for', refSlug, e);
+        }
+      }
+      if (savedSummary.length && typeof saveStateLocal === 'function') {
+        try { saveStateLocal(); } catch (e) {}
+      }
+      return { ok: failedKeys.length === 0, saved: savedSummary, failed: failedKeys };
+    }
+
+    async function loadModuleFilesFromCloud(modKey, slug) {
+      if (typeof state === 'undefined' || !state) return false;
+      const spec = SPLIT_MODULE_FILE_SPECS.find(s => s.key === modKey);
+      if (!spec) return false;
+      const target = slug || (typeof currentSlug !== 'undefined' ? currentSlug : '');
+      const refSlug = (state._splitFiles && state._splitFiles[spec.key]) || (target ? (spec.prefix + target) : '');
+      if (!refSlug || !state._splitFiles || !state._splitFiles[spec.key]) return false;
+      if (window._splitFilesLoaded[refSlug]) return true;
+      try {
+        const row = await fetchCloudProject(refSlug);
+        let loadedItems = null;
+        if (row && row.data && row.data.chunked && Array.isArray(row.data.chunks)) {
+          const chunkResults = await Promise.all(row.data.chunks.map(cs => fetchCloudProject(cs)));
+          loadedItems = [];
+          for (const cr of chunkResults) {
+            if (cr && cr.data && Array.isArray(cr.data.items)) loadedItems.push(...cr.data.items);
+          }
+        } else if (row && row.data && Array.isArray(row.data.items)) {
+          loadedItems = row.data.items;
+        }
+        if (Array.isArray(loadedItems)) {
+          state[spec.stateKey] = loadedItems;
+          window._splitFilesLoaded[refSlug] = true;
+          if (typeof saveStateLocal === 'function') {
+            try { saveStateLocal(); } catch (e) {}
+          }
+          if (spec.key === 'temp' && typeof renderTempDrawings === 'function') renderTempDrawings();
+          else if (spec.key === 'sched' && typeof renderScheduleFiles === 'function') renderScheduleFiles();
+          else if (spec.key === 'qaqc' && typeof renderDocModule === 'function') renderDocModule('qaqc');
+          else if (spec.key === 'narr' && typeof renderDocModule === 'function') renderDocModule('narrative');
+          else if (spec.key === 'me' && typeof renderDocModule === 'function') renderDocModule('me');
+          return true;
+        }
+      } catch (e) {
+        console.warn('[SplitFiles] Lazy load warning for', refSlug, e);
+      }
+      return false;
+    }
+
+    window._staticSchedCheckedSlug = null;
+
+    async function tryLoadStaticScheduleFile(slug, force = false) {
+      const target = String(slug || (typeof currentSlug !== 'undefined' ? currentSlug : '') || '').trim();
+      if (!target) return false;
+      const safeSlug = target.replace(/[^a-zA-Z0-9._-]/g, '');
+      if (!safeSlug) return false;
+      if (!force && window._staticSchedCheckedSlug === safeSlug) return false;
+      window._staticSchedCheckedSlug = safeSlug;
+      const candidates = [
+        { ext: 'pdf',  mime: 'application/pdf' },
+        { ext: 'webp', mime: 'image/webp' },
+        { ext: 'png',  mime: 'image/png' },
+        { ext: 'jpg',  mime: 'image/jpeg' }
+      ];
+      for (const c of candidates) {
+        const url = `assets/schedule/${safeSlug}.${c.ext}`;
+        try {
+          const headRes = await fetch(url, { method: 'HEAD', cache: 'no-cache' });
+          const ct = (headRes.headers.get('content-type') || '').toLowerCase();
+          if (!headRes.ok || ct.includes('text/html')) continue;
+          const sizeBytes = Number(headRes.headers.get('content-length') || 0);
+          const arr = ensureScheduleFilesArray();
+          const staticId = 'static_sched_' + safeSlug;
+          const existingIdx = arr.findIndex(x => x && x.id === staticId);
+          const item = {
+            id: staticId,
+            name: `${safeSlug}.${c.ext} (Vercel Static)`,
+            mime: c.mime,
+            size: sizeBytes,
+            uploadedAt: 'Vercel 100GB CDN (0 KB Supabase)',
+            dataUrl: url,
+            isStaticVercel: true
+          };
+          if (existingIdx >= 0) arr[existingIdx] = item;
+          else arr.unshift(item);
+          if (!activeScheduleFileId) activeScheduleFileId = staticId;
+          if (typeof renderScheduleFiles === 'function') renderScheduleFiles();
+          return true;
+        } catch (e) {}
+      }
+      return false;
+    }
+
+    async function loadScheduleFilesIfNeeded(slug) {
+      const sl = slug || (typeof currentSlug !== 'undefined' ? currentSlug : '');
+      if (typeof tryLoadStaticScheduleFile === 'function') {
+        await tryLoadStaticScheduleFile(sl);
+      }
+      if (typeof loadModuleFilesFromCloud === 'function') {
+        await loadModuleFilesFromCloud('sched', sl);
       }
     }
 
@@ -8404,7 +9521,22 @@ CREATE POLICY "Admin Write" ON tender_projects FOR ALL TO authenticated USING (t
       if (!(await axConfirm(msg, 'Lưu & Xuất bản lên Cloud'))) return;
       // 2) Ghi lên Cloud
       try {
-        const savePayload = serializeUnifiedPayload();
+        // Ghi các dòng phụ (Mục 5, sơ đồ, tài liệu module) TRƯỚC; chỉ khi tất cả thành công mới ghi dòng chính.
+        // Nhờ vậy dòng chính không bao giờ trỏ tới dòng phụ chưa lưu được (tránh mất dữ liệu).
+        const [cttRes, orgRes, modRes] = await Promise.all([
+          saveCttToCloud(slug, null, false),
+          saveOrgFileToCloud(slug),
+          saveModuleFilesToCloud(slug)
+        ]);
+        const failedParts = [];
+        if (cttRes && cttRes.ok === false) failedParts.push('Mục 5');
+        if (orgRes && orgRes.ok === false) failedParts.push('Sơ đồ tổ chức');
+        if (modRes && Array.isArray(modRes.failed) && modRes.failed.length) failedParts.push('Tài liệu: ' + modRes.failed.join(', '));
+        if (failedParts.length) {
+          showToast('CHƯA lưu dự án vì không ghi được: ' + failedParts.join('; ') + '. Dữ liệu cũ trên Cloud được giữ nguyên - hãy thử lại.', true);
+          return;
+        }
+        const savePayload = serializeUnifiedPayload({ forCloud: true, slug });
         const saveTs = new Date().toISOString();
         const res = await fetch(`${cfg.supabaseUrl}/rest/v1/tender_projects?on_conflict=slug`, {
           method: 'POST',
@@ -8417,9 +9549,12 @@ CREATE POLICY "Admin Write" ON tender_projects FOR ALL TO authenticated USING (t
           projectStatus = 'ok';
           explicitSlug = true;
           setUrlSlug(slug);
-          const cttRes = await saveCttToCloud(slug, null, false);
-          showToast(cttRes && cttRes.summary
-            ? `Đã lưu dự án "${slug}" + Mục 5 lên Cloud!`
+          const extras = [];
+          if (orgRes && orgRes.isStaticVercel) extras.push('Sơ đồ tĩnh Vercel (0 KB Supabase)'); else if (orgRes && orgRes.ok && !orgRes.skipped && orgRes.kb) extras.push(`Sơ đồ WebP ${orgRes.kb} KB`);
+          if (modRes && modRes.saved && modRes.saved.length) extras.push(`Tài liệu tách (${modRes.saved.join(', ')})`);
+          if (cttRes && cttRes.summary) extras.push('Mục 5 WebP');
+          showToast(extras.length
+            ? `Đã lưu dự án "${slug}" (${extras.join(' + ')}) lên Cloud!`
             : `Đã lưu & xuất bản dự án "${slug}" lên Web!`);
           await saveGlossaryToCloud();
           await fetchCloudProjectList();
@@ -12536,17 +13671,23 @@ CREATE POLICY "Admin Write" ON tender_projects FOR ALL TO authenticated USING (t
 
       if (file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf')) {
         const buffer = await file.arrayBuffer();
+        window._orgCloudLoadedSlug = null;
         appState.orgFile = { type: 'pdf', name: file.name, pdfBytes: buffer };
         await saveToIndexedDB();
         await restoreOrgViewerFromState();
-        showToast(`Đã tải lên PDF: ${file.name}. Bấm "Quét Sơ đồ ON-SITE" để tự động bóc tách nhân sự.`);
+        showToast(`Đã tải lên PDF: ${file.name}. Bấm "Quét Sơ đồ ON-SITE" để bóc tách nhân sự (khi Lưu Cloud sẽ tự nén WebP siêu nhẹ).`);
       } else {
         const reader = new FileReader();
         reader.onload = async (e) => {
-          appState.orgFile = { type: 'image', name: file.name, dataUrl: e.target.result };
+          window._orgCloudLoadedSlug = null;
+          const compressedUrl = typeof compressImageDataUrlToWebp === 'function'
+            ? await compressImageDataUrlToWebp(e.target.result, 2400, 0.84)
+            : e.target.result;
+          const kb = Math.round((compressedUrl.length * 0.75) / 1024);
+          appState.orgFile = { type: 'image', name: file.name, dataUrl: compressedUrl };
           await saveToIndexedDB();
           await restoreOrgViewerFromState();
-          showToast(`Đã tải lên ảnh sơ đồ: ${file.name}`);
+          showToast(`Đã tải lên & nén ảnh sơ đồ: ${file.name} (~${kb} KB WebP)`);
         };
         reader.readAsDataURL(file);
       }
@@ -12564,6 +13705,12 @@ CREATE POLICY "Admin Write" ON tender_projects FOR ALL TO authenticated USING (t
       empty.classList.add('hidden');
       layer.classList.remove('hidden');
 
+      if (appState.orgFile.type === 'pdf' && !appState.orgFile.pdfBytes && appState.orgFile.r2Url) {
+        try {
+          const r2Resp = await fetch(appState.orgFile.r2Url);
+          if (r2Resp.ok) appState.orgFile.pdfBytes = await r2Resp.arrayBuffer();
+        } catch (e) { console.warn('[ORG R2] Fetch warning:', e); }
+      }
       if (appState.orgFile.type === 'pdf' && appState.orgFile.pdfBytes) {
         imgEl.classList.add('hidden');
         pdfCanvas.classList.remove('hidden');
@@ -16780,14 +17927,30 @@ Trả về JSON array: [{"id":"ID vị trí","jdDuties":"Nhiệm vụ trích xu�
       return bytes.buffer;
     }
 
-    function serializeUnifiedPayload() {
+    function serializeUnifiedPayload(options = {}) {
+      const forCloud = !!(options && options.forCloud);
+      const targetSlug = (options && options.slug) || (typeof currentSlug !== 'undefined' ? currentSlug : '');
       let orgClone = null;
       if (typeof appState !== 'undefined' && appState) {
         orgClone = { ...appState };
         delete orgClone._orgSlug;
         delete orgClone.adminPassword;
         if (orgClone.orgFile) {
-          if (orgClone.orgFile.type === 'pdf' && orgClone.orgFile.pdfBytes) {
+          if (forCloud && targetSlug) {
+            if (orgClone.orgFile.isStaticVercel || orgClone.orgFile.type === 'static-vercel') {
+              orgClone.orgFile = {
+                type: 'static-vercel',
+                name: orgClone.orgFile.name || (targetSlug + '.pdf'),
+                staticUrl: orgClone.orgFile.staticUrl || (`assets/org/${targetSlug}.pdf`)
+              };
+            } else {
+              orgClone.orgFile = {
+                type: 'cloud-ref',
+                name: orgClone.orgFile.name || 'org-chart',
+                refSlug: '_org_' + targetSlug
+              };
+            }
+          } else if (orgClone.orgFile.type === 'pdf' && orgClone.orgFile.pdfBytes) {
             try {
               const byteLen = orgClone.orgFile.pdfBytes.byteLength || 0;
               if (byteLen > 0 && byteLen <= 8 * 1024 * 1024) {
@@ -16823,8 +17986,21 @@ Trả về JSON array: [{"id":"ID vị trí","jdDuties":"Nhiệm vụ trích xu�
           }
         }
       } catch (e) {}
-      const { cttDossierData: _omitCttFromMain, ...stateWithoutHeavyCtt } = state || {};
-      return { ...stateWithoutHeavyCtt, orgDossier: orgClone };
+      const { cttDossierData: _omitCttFromMain, ...stateCopy } = state || {};
+      if (forCloud && targetSlug && typeof SPLIT_MODULE_FILE_SPECS !== 'undefined') {
+        const splitMap = { ...(stateCopy._splitFiles || {}) };
+        for (const spec of SPLIT_MODULE_FILE_SPECS) {
+          const arr = Array.isArray(stateCopy[spec.stateKey]) ? stateCopy[spec.stateKey] : [];
+          if (arr.length > 0 || splitMap[spec.key]) {
+            splitMap[spec.key] = spec.prefix + targetSlug;
+          }
+          delete stateCopy[spec.stateKey];
+        }
+        if (Object.keys(splitMap).length > 0) {
+          stateCopy._splitFiles = splitMap;
+        }
+      }
+      return { ...stateCopy, orgDossier: orgClone };
     }
 
     // Dự án chưa có hồ sơ Tổ chức & RACI: dùng hồ sơ trống, không giữ lại nhân sự / sơ đồ của dự án trước
@@ -16857,8 +18033,18 @@ Trả về JSON array: [{"id":"ID vị trí","jdDuties":"Nhiệm vụ trích xu�
     async function hydrateUnifiedPayload(cloudData, slug, switching = false) {
       if (!cloudData || typeof cloudData !== 'object') return;
       const { orgDossier, ...mobData } = cloudData;
+      window._splitFilesLoaded = {};
+      window._staticSchedCheckedSlug = null;
       if (mobData && mobData.project) {
         state = mobData;
+        if (typeof activeModule !== 'undefined') {
+          if (activeModule === 'schedule' && typeof activeScheduleSubTab !== 'undefined' && activeScheduleSubTab === 'files' && typeof loadScheduleFilesIfNeeded === 'function') {
+            loadScheduleFilesIfNeeded(slug);
+          } else if (state._splitFiles && typeof loadModuleFilesFromCloud === 'function') {
+            const modMap = { temp: 'temp', qaqc: 'qaqc', narrative: 'narr', me: 'me' };
+            if (modMap[activeModule]) loadModuleFilesFromCloud(modMap[activeModule], slug);
+          }
+        }
       }
       if (orgDossier && typeof orgDossier === 'object') {
         const cloned = { ...orgDossier };
@@ -16874,10 +18060,21 @@ Trả về JSON array: [{"id":"ID vị trí","jdDuties":"Nhiệm vụ trích xu�
           }
         }
         if (switching) resetOrgForProject(mobData.project);
+        window._orgCloudLoadedSlug = null;
+        window._staticOrgCheckedSlug = null;
         appState = { ...appState, ...cloned, _orgSlug: slug || '' };
         if (typeof saveToIndexedDB === 'function') await saveToIndexedDB();
         clearOrgChartViewer();
-        if (appState.orgFile && (appState.orgFile.pdfBytes || appState.orgFile.dataUrl) && typeof restoreOrgViewerFromState === 'function') {
+        if (typeof activeModule !== 'undefined' && activeModule === 'org') {
+          const loadedStatic = typeof tryLoadStaticOrgFile === 'function' ? await tryLoadStaticOrgFile(slug) : false;
+          if (!loadedStatic) {
+            if (appState.orgFile && appState.orgFile.type === 'cloud-ref' && typeof loadOrgFileFromCloud === 'function') {
+              loadOrgFileFromCloud(slug);
+            } else if (appState.orgFile && (appState.orgFile.pdfBytes || appState.orgFile.dataUrl) && typeof restoreOrgViewerFromState === 'function') {
+              try { await restoreOrgViewerFromState(); } catch (e) {}
+            }
+          }
+        } else if (appState.orgFile && appState.orgFile.type !== 'cloud-ref' && appState.orgFile.type !== 'static-vercel' && (appState.orgFile.pdfBytes || appState.orgFile.dataUrl) && typeof restoreOrgViewerFromState === 'function') {
           try { await restoreOrgViewerFromState(); } catch (e) {}
         }
       } else if (slug && (switching || (appState._orgSlug && appState._orgSlug !== slug))) {
@@ -17013,29 +18210,43 @@ Trả về JSON array: [{"id":"ID vị trí","jdDuties":"Nhiệm vụ trích xu�
         }, 60);
       } else if (activeModule === 'org') {
         document.body.dataset.printMode = 'org';
+        (async () => {
+          const sl = typeof currentSlug !== 'undefined' ? currentSlug : '';
+          const loadedStatic = typeof tryLoadStaticOrgFile === 'function' ? await tryLoadStaticOrgFile(sl) : false;
+          if (!loadedStatic && appState?.orgFile?.type === 'cloud-ref' && typeof loadOrgFileFromCloud === 'function') {
+            await loadOrgFileFromCloud(sl);
+          }
+        })();
         setTimeout(() => {
           if (typeof fitViewerToScreen === 'function' && appState?.orgFile) fitViewerToScreen();
           if (typeof fitCoverPreview === 'function') fitCoverPreview();
         }, 80);
       } else if (activeModule === 'temp') {
         document.body.dataset.printMode = 'none';
+        if (typeof loadModuleFilesFromCloud === 'function') loadModuleFilesFromCloud('temp', currentSlug);
         if (typeof renderTempDrawings === 'function') renderTempDrawings();
-      if (typeof renderBptcLinks === 'function') renderBptcLinks();
+        if (typeof renderBptcLinks === 'function') renderBptcLinks();
       } else if (activeModule === 'schedule') {
         document.body.dataset.printMode = (typeof activeScheduleSubTab !== 'undefined' && activeScheduleSubTab === 'timeline') ? 'timeline' : 'none';
+        if ((typeof activeScheduleSubTab === 'undefined' || activeScheduleSubTab === 'files') && typeof loadScheduleFilesIfNeeded === 'function') {
+          loadScheduleFilesIfNeeded(currentSlug);
+        }
         if (typeof renderScheduleFiles === 'function') renderScheduleFiles();
         if (typeof renderScheduleTl3 === 'function') renderScheduleTl3();
         if (typeof renderScheduleTl3Config === 'function') renderScheduleTl3Config();
       } else if (activeModule === 'qaqc') {
         document.body.dataset.printMode = 'none';
+        if (typeof loadModuleFilesFromCloud === 'function') loadModuleFilesFromCloud('qaqc', currentSlug);
         if (typeof renderDocModule === 'function') renderDocModule('qaqc');
         if (typeof ensureEmbeddedDossierMounted === 'function') ensureEmbeddedDossierMounted('qaqc');
       } else if (activeModule === 'narrative') {
         document.body.dataset.printMode = 'none';
+        if (typeof loadModuleFilesFromCloud === 'function') loadModuleFilesFromCloud('narr', currentSlug);
         if (typeof renderDocModule === 'function') renderDocModule('narrative');
         if (typeof ensureEmbeddedDossierMounted === 'function') ensureEmbeddedDossierMounted('narrative');
       } else if (activeModule === 'me') {
         document.body.dataset.printMode = 'none';
+        if (typeof loadModuleFilesFromCloud === 'function') loadModuleFilesFromCloud('me', currentSlug);
         if (typeof renderDocModule === 'function') renderDocModule('me');
         if (typeof ensureEmbeddedDossierMounted === 'function') ensureEmbeddedDossierMounted('me');
       } else if (activeModule === 'notes') {
@@ -17101,6 +18312,11 @@ Trả về JSON array: [{"id":"ID vị trí","jdDuties":"Nhiệm vụ trích xu�
       renderTopProjectPicker();
 
       const saveBtn = document.getElementById('axQuickSaveBtn');
+      const staticBtn = document.getElementById('axExportStaticVercelBtn');
+      if (staticBtn) {
+        staticBtn.classList.toggle('hidden', !isAdmin);
+        staticBtn.classList.toggle('inline-flex', !!isAdmin);
+      }
       const admText = document.getElementById('axQuickAdminText');
       const admIcon = document.getElementById('axQuickAdminIcon');
       if (saveBtn) {
@@ -17294,6 +18510,16 @@ Trả về JSON array: [{"id":"ID vị trí","jdDuties":"Nhiệm vụ trích xu�
       const arr = new Uint8Array(bin.length);
       for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
       return arr;
+    }
+
+    async function fetchDataUrlAsUint8Array(urlOrDataUrl) {
+      if (!urlOrDataUrl) return new Uint8Array(0);
+      if (typeof urlOrDataUrl === 'string' && !urlOrDataUrl.startsWith('data:')) {
+        const resp = await fetch(urlOrDataUrl);
+        if (!resp.ok) throw new Error('HTTP ' + resp.status);
+        return new Uint8Array(await resp.arrayBuffer());
+      }
+      return dataUrlToUint8Array(urlOrDataUrl);
     }
 
     async function processUploadedTempFiles(fileList) {
@@ -17516,7 +18742,7 @@ Trả về JSON array: [{"id":"ID vị trí","jdDuties":"Nhiệm vụ trích xu�
           if (pdfjsLib.GlobalWorkerOptions && !pdfjsLib.GlobalWorkerOptions.workerSrc) {
             pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
           }
-          const bytes = dataUrlToUint8Array(file.dataUrl);
+          const bytes = await fetchDataUrlAsUint8Array(file.dataUrl);
           tempPdfInstance = await pdfjsLib.getDocument({ data: bytes }).promise;
           await renderTempPdfPage(1);
         } catch (err) {
@@ -17531,7 +18757,7 @@ Trả về JSON array: [{"id":"ID vị trí","jdDuties":"Nhiệm vụ trích xu�
       if (kind === 'docx' && typeof mammoth !== 'undefined') {
         container.innerHTML = `<div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8 ax-docx-preview">Đang đọc nội dung Word...</div>`;
         try {
-          const bytes = dataUrlToUint8Array(file.dataUrl);
+          const bytes = await fetchDataUrlAsUint8Array(file.dataUrl);
           const result = await mammoth.convertToHtml({ arrayBuffer: bytes.buffer });
           container.innerHTML = `<div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8 ax-docx-preview">${result.value || '<p class="text-slate-500">File trống.</p>'}</div>`;
         } catch (err) {
@@ -17542,7 +18768,7 @@ Trả về JSON array: [{"id":"ID vị trí","jdDuties":"Nhiệm vụ trích xu�
 
       if (kind === 'xlsx' && typeof XLSX !== 'undefined') {
         try {
-          const bytes = dataUrlToUint8Array(file.dataUrl);
+          const bytes = await fetchDataUrlAsUint8Array(file.dataUrl);
           tempXlsxWorkbook = XLSX.read(bytes, { type: 'array' });
           const tabsHtml = tempXlsxWorkbook.SheetNames.map((n, i) =>
             `<button type="button" onclick="renderTempXlsxSheet(${i})" class="temp-xlsx-tab px-3 py-1.5 rounded-lg text-xs font-medium">${escapeHtml(n)}</button>`
@@ -17560,7 +18786,7 @@ Trả về JSON array: [{"id":"ID vị trí","jdDuties":"Nhiệm vụ trích xu�
 
       if (kind === 'text') {
         try {
-          const text = new TextDecoder('utf-8').decode(dataUrlToUint8Array(file.dataUrl));
+          const text = new TextDecoder('utf-8').decode(await fetchDataUrlAsUint8Array(file.dataUrl));
           container.innerHTML = `<div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 overflow-auto max-h-[70vh]">
             <pre class="text-xs sm:text-sm font-mono whitespace-pre-wrap text-slate-800 leading-relaxed">${escapeHtml(text)}</pre>
           </div>`;
@@ -18253,7 +19479,13 @@ Trả về JSON array: [{"id":"ID vị trí","jdDuties":"Nhiệm vụ trích xu�
       if (added > 0) {
         if (typeof saveStateLocal === 'function') try { saveStateLocal(); } catch (e) {}
         renderScheduleFiles();
-        showToast(`Đã tải lên ${added} file tiến độ thi công`);
+        const totalCloudBytes = arr.filter(x => x && !x.isStaticVercel).reduce((s, x) => s + (Number(x.size) || 0), 0);
+        const totalMb = (totalCloudBytes / (1024 * 1024)).toFixed(2);
+        if (totalCloudBytes > 3.2 * 1024 * 1024) {
+          showToast(`Đã tải ${added} file (Tổng ${totalMb} MB > 3,2 MB — nên xóa bản cũ hoặc đặt file vào assets/schedule/${currentSlug || 'slug'}.pdf để không tốn Egress Supabase)`, true);
+        } else {
+          showToast(`Đã tải lên ${added} file tiến độ thi công (Tổng ${totalMb} MB — đạt chuẩn Vercel CDN)`);
+        }
       }
     }
 
@@ -18314,6 +19546,10 @@ Trả về JSON array: [{"id":"ID vị trí","jdDuties":"Nhiệm vụ trích xu�
         return;
       }
       try {
+        if (!f.dataUrl.startsWith('data:')) {
+          window.open(f.dataUrl, '_blank', 'noopener');
+          return;
+        }
         const blob = dataUrlToBlob(f.dataUrl, f.mime || 'application/pdf');
         const url = URL.createObjectURL(blob);
         window.open(url, '_blank', 'noopener');
@@ -18347,10 +19583,7 @@ Trả về JSON array: [{"id":"ID vị trí","jdDuties":"Nhiệm vụ trích xu�
           }
           let pdfDoc = schedulePdfInstance;
           if (!pdfDoc) {
-            const rawBase64 = (f.dataUrl || '').split(',')[1] || '';
-            const bin = atob(rawBase64);
-            const bytes = new Uint8Array(bin.length);
-            for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+            const bytes = await fetchDataUrlAsUint8Array(f.dataUrl);
             pdfDoc = await pdfjsLib.getDocument({ data: bytes }).promise;
           }
           const totalPages = pdfDoc.numPages || 1;
@@ -18556,7 +19789,7 @@ Trả về JSON array: [{"id":"ID vị trí","jdDuties":"Nhiệm vụ trích xu�
           if (pdfjsLib.GlobalWorkerOptions && !pdfjsLib.GlobalWorkerOptions.workerSrc) {
             pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
           }
-          const bytes = dataUrlToUint8Array(file.dataUrl);
+          const bytes = await fetchDataUrlAsUint8Array(file.dataUrl);
           schedulePdfInstance = await pdfjsLib.getDocument({ data: bytes }).promise;
           await renderSchedulePdfPage(1);
         } catch (err) {
@@ -18571,7 +19804,7 @@ Trả về JSON array: [{"id":"ID vị trí","jdDuties":"Nhiệm vụ trích xu�
       if (kind === 'docx' && typeof mammoth !== 'undefined') {
         container.innerHTML = `<div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8 ax-docx-preview">Đang đọc nội dung Word...</div>`;
         try {
-          const bytes = dataUrlToUint8Array(file.dataUrl);
+          const bytes = await fetchDataUrlAsUint8Array(file.dataUrl);
           const result = await mammoth.convertToHtml({ arrayBuffer: bytes.buffer });
           container.innerHTML = `<div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8 ax-docx-preview">${result.value || '<p class="text-slate-500">File trống.</p>'}</div>`;
         } catch (err) {
@@ -18582,7 +19815,7 @@ Trả về JSON array: [{"id":"ID vị trí","jdDuties":"Nhiệm vụ trích xu�
 
       if (kind === 'xlsx' && typeof XLSX !== 'undefined') {
         try {
-          const bytes = dataUrlToUint8Array(file.dataUrl);
+          const bytes = await fetchDataUrlAsUint8Array(file.dataUrl);
           scheduleXlsxWorkbook = XLSX.read(bytes, { type: 'array' });
           const tabsHtml = scheduleXlsxWorkbook.SheetNames.map((n, i) =>
             `<button type="button" onclick="renderScheduleXlsxSheet(${i})" class="schedule-xlsx-tab px-3 py-1.5 rounded-lg text-xs font-medium">${escapeHtml(n)}</button>`
@@ -18600,7 +19833,7 @@ Trả về JSON array: [{"id":"ID vị trí","jdDuties":"Nhiệm vụ trích xu�
 
       if (kind === 'text') {
         try {
-          const text = new TextDecoder('utf-8').decode(dataUrlToUint8Array(file.dataUrl));
+          const text = new TextDecoder('utf-8').decode(await fetchDataUrlAsUint8Array(file.dataUrl));
           container.innerHTML = `<div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 overflow-auto max-h-[70vh]">
             <pre class="text-xs sm:text-sm font-mono whitespace-pre-wrap text-slate-800 leading-relaxed">${escapeHtml(text)}</pre>
           </div>`;
@@ -18955,6 +20188,7 @@ Trả về JSON array: [{"id":"ID vị trí","jdDuties":"Nhiệm vụ trích xu�
 
       if (activeScheduleSubTab === 'files') {
         document.body.dataset.printMode = 'none';
+        if (typeof loadScheduleFilesIfNeeded === 'function') loadScheduleFilesIfNeeded(typeof currentSlug !== 'undefined' ? currentSlug : '');
         if (typeof renderScheduleFiles === 'function') renderScheduleFiles();
       } else if (activeScheduleSubTab === 'timeline') {
         document.body.dataset.printMode = 'timeline';
@@ -18997,11 +20231,176 @@ Trả về JSON array: [{"id":"ID vị trí","jdDuties":"Nhiệm vụ trích xu�
       }
     }
 
+    function hexToSoftBg(hex, alpha = 0.09) {
+      const m = String(hex || '#2563eb').replace('#', '').match(/^([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i);
+      if (!m) return '#eff6ff';
+      const r = parseInt(m[1], 16), g = parseInt(m[2], 16), b = parseInt(m[3], 16);
+      return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+    }
+
+    function fmtShortDMY(isoStr) {
+      if (!isoStr || typeof isoStr !== 'string') return '';
+      const p = isoStr.split('-');
+      if (p.length !== 3) return isoStr;
+      return `${p[2]}/${p[1]}/${p[0].slice(2)}`;
+    }
+
+    function parseFlexibleStageDates(st) {
+      if (!st) return null;
+      const txt = `${st.period || ''} ${st.year || ''}`;
+      // Match DD-MM-YY or DD/MM/YY or DD-MM-YYYY
+      const matches = [...txt.matchAll(/(\d{1,2})[-\/](\d{1,2})[-\/](\d{2,4})/g)];
+      const toIso = (d, m, y) => {
+        const yr = y.length === 2 ? ('20' + y) : y;
+        return `${yr}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+      };
+      if (matches.length >= 2) {
+        return {
+          startDate: toIso(matches[0][1], matches[0][2], matches[0][3]),
+          endDate: toIso(matches[1][1], matches[1][2], matches[1][3])
+        };
+      }
+      if (matches.length === 1) {
+        const d = toIso(matches[0][1], matches[0][2], matches[0][3]);
+        return { startDate: d, endDate: d };
+      }
+      return null;
+    }
+
+    function getSyncedTimelineModel(lang) {
+      const palette = ['#2563EB', '#0284C7', '#D97706', '#DC2626', '#0D9488', '#15803D', '#7C3AED'];
+      const periods = (typeof generatePeriods === 'function') ? generatePeriods() : [];
+      const hasMobMilestones = (typeof state !== 'undefined' && state && Array.isArray(state.milestones) && state.milestones.length > 0 && periods.length > 0);
+      const tl3Data = ensureScheduleTl3Data();
+      const tl3Stages = Array.isArray(tl3Data.stages) ? tl3Data.stages : [];
+
+      let items = [];
+      let syncedFromMob = false;
+      let holidayBand = null;
+
+      if (hasMobMilestones) {
+        syncedFromMob = true;
+        // Detect holiday band from Module 3 project holidayPeriodIndex
+        const holPeriod = periods.find(p => p.isHoliday);
+        if (holPeriod) {
+          holidayBand = {
+            startMs: holPeriod.start.getTime(),
+            endMs: holPeriod.end.getTime(),
+            label: (state.project && state.project.holidayLabel) ? state.project.holidayLabel : 'NGHỈ TẾT / TET HOLIDAY'
+          };
+        }
+
+        items = state.milestones.map((ms, i) => {
+          const r = (typeof resolveMilestoneRange === 'function')
+            ? resolveMilestoneRange(ms, periods)
+            : { startDate: ms.startDate, endDate: ms.endDate || ms.startDate };
+          const sDate = r.startDate;
+          const eDate = r.endDate || r.startDate;
+          const sMs = (typeof parseISODate === 'function' ? parseISODate(sDate) : new Date(sDate)).getTime();
+          const eMs = (typeof parseISODate === 'function' ? parseISODate(eDate) : new Date(eDate)).getTime();
+          const durDays = Math.max(1, Math.round((eMs - sMs) / 86400000) + 1);
+          const isHolidayMs = /nghỉ\s*tết|tết\s*nguyên\s*đán|tet\s*holiday/i.test(ms.label || '');
+          if (isHolidayMs && !holidayBand) {
+            holidayBand = { startMs: sMs, endMs: eMs, label: ms.label };
+          }
+          // Compute week range label from periods
+          let wFirst = -1, wLast = -1;
+          periods.forEach((p, idx) => {
+            if (p.end.getTime() >= sMs && p.start.getTime() <= eMs) {
+              if (wFirst === -1) wFirst = idx;
+              wLast = idx;
+            }
+          });
+          const weekSpan = wFirst === -1 ? '' : (wFirst === wLast ? periods[wFirst].weekLabel : `${periods[wFirst].weekLabel} → ${periods[wLast].weekLabel}`);
+
+          // Bilingual label using existing Module 3 translator (msLabel) if available
+          const rawVi = ms.label || `Giai đoạn ${i + 1}`;
+          let dispTitle = rawVi;
+          if (typeof msLabel === 'function') {
+            const prevLang = typeof currentLang !== 'undefined' ? currentLang : 'bi';
+            try {
+              if (typeof currentLang !== 'undefined') currentLang = (lang === 'zh' ? 'bi' : lang);
+              dispTitle = msLabel(ms);
+            } finally {
+              if (typeof currentLang !== 'undefined') currentLang = prevLang;
+            }
+          }
+
+          return {
+            id: ms.id || ('ms_' + i),
+            origIndex: i,
+            fromMob: true,
+            isHoliday: isHolidayMs,
+            title: dispTitle,
+            desc: weekSpan ? `${weekSpan}` : '',
+            startDate: sDate,
+            endDate: eDate,
+            startMs: sMs,
+            endMs: eMs,
+            durDays,
+            color: ms.color || palette[i % palette.length]
+          };
+        }).sort((a, b) => a.startMs - b.startMs);
+
+        // Project axis span covers full Module 3 periods + all milestones
+        let minMs = periods[0].start.getTime();
+        let maxMs = periods[periods.length - 1].end.getTime();
+        items.forEach(it => {
+          if (it.startMs < minMs) minMs = it.startMs;
+          if (it.endMs > maxMs) maxMs = it.endMs;
+        });
+
+        return { items, minMs, maxMs, periods, syncedFromMob, holidayBand };
+      }
+
+      // Fallback to manual scheduleTimeline3 stages when Module 3 has no milestones
+      const parsedDates = tl3Stages.map(parseFlexibleStageDates);
+      const hasAnyDates = parsedDates.some(Boolean);
+      const baseStart = new Date(2026, 9, 1).getTime();
+      items = tl3Stages.map((st, i) => {
+        const pd = parsedDates[i];
+        const sMs = pd ? new Date(pd.startDate).getTime() : (baseStart + i * 30 * 86400000);
+        const eMs = pd ? new Date(pd.endDate).getTime() : (sMs + 29 * 86400000);
+        const sIso = pd ? pd.startDate : new Date(sMs).toISOString().slice(0, 10);
+        const eIso = pd ? pd.endDate : new Date(eMs).toISOString().slice(0, 10);
+        const titleVi = st.title || `Giai đoạn ${i + 1}`;
+        const titleEn = st.titleEn || '';
+        const titleZh = st.titleZh || '';
+        const dispTitle = lang === 'en' ? (titleEn || titleVi)
+          : (lang === 'zh' ? (titleZh || titleVi)
+          : (lang === 'bi' && titleEn ? `${titleVi} / ${titleEn}` : titleVi));
+        const descVi = st.desc || '';
+        const descEn = st.descEn || '';
+        const dispDesc = lang === 'en' ? (descEn || descVi)
+          : (lang === 'bi' && descEn ? `${descVi} · ${descEn}` : descVi);
+        return {
+          id: 'st_' + i,
+          origIndex: i,
+          fromMob: false,
+          isHoliday: /nghỉ\s*tết|tet\s*holiday/i.test(titleVi),
+          title: dispTitle,
+          desc: dispDesc,
+          startDate: sIso,
+          endDate: eIso,
+          startMs: sMs,
+          endMs: eMs,
+          durDays: Math.max(1, Math.round((eMs - sMs) / 86400000) + 1),
+          color: st.color || palette[i % palette.length]
+        };
+      }).sort((a, b) => a.startMs - b.startMs);
+
+      let minMs = items.length ? Math.min(...items.map(x => x.startMs)) : baseStart;
+      let maxMs = items.length ? Math.max(...items.map(x => x.endMs)) : (baseStart + 180 * 86400000);
+      if (maxMs <= minMs) maxMs = minMs + 30 * 86400000;
+      return { items, minMs, maxMs, periods, syncedFromMob: false, holidayBand };
+    }
+
     function renderScheduleTl3() {
       const data = ensureScheduleTl3Data();
       const meta = data.meta || SCHEDULE_TL3_PRESETS.mau3.meta;
-      const stages = data.stages || [];
       const lang = getActiveTl3Lang();
+      const model = getSyncedTimelineModel(lang);
+      const items = model.items || [];
 
       // Sync toolbar language buttons
       document.querySelectorAll('.tl3-lang-btn').forEach(btn => {
@@ -19014,7 +20413,7 @@ Trả về JSON array: [{"id":"ID vị trí","jdDuties":"Nhiệm vụ trích xu�
       syncScheduleTl3Logos();
 
       const badge = document.getElementById('schedule-timeline-badge-count');
-      if (badge) badge.textContent = String(stages.length);
+      if (badge) badge.textContent = String(items.length);
 
       // Localized Heading
       const heading = document.getElementById('schedTl3Heading');
@@ -19038,7 +20437,7 @@ Trả về JSON array: [{"id":"ID vị trí","jdDuties":"Nhiệm vụ trích xu�
         }
       }
 
-      // Localized Project Name Subtitle (auto-falls back to active project name!)
+      // Localized Project Name Subtitle
       const sub = document.getElementById('schedTl3Subtitle');
       if (sub) {
         const defaultProjName = (typeof state !== 'undefined' && state && state.project && state.project.name)
@@ -19055,105 +20454,207 @@ Trả về JSON array: [{"id":"ID vị trí","jdDuties":"Nhiệm vụ trích xu�
       }
 
       const stageCnt = document.getElementById('schedTl3StageCount');
-      if (stageCnt) stageCnt.textContent = String(stages.length);
+      if (stageCnt) stageCnt.textContent = String(items.length);
 
       const grid = document.getElementById('schedTl3Grid');
       if (grid) {
-        const count = Math.max(1, stages.length);
-        const minW = Math.max(960, count * (lang === 'bi' ? 196 : 184));
-        grid.style.width = minW + 'px';
-        grid.style.gridTemplateColumns = `repeat(${count}, 1fr)`;
+        grid.classList.add('ax-gt-mode');
         grid.classList.toggle('is-bilingual', lang === 'bi');
 
-        grid.innerHTML = stages.map((st, i) => {
-          const cls = i % 2 === 0 ? 'ax-tl3-up' : 'ax-tl3-dn';
-          const color = st.color || '#1d4ed8';
-          const periodTxt = lang === 'en' ? (st.periodEn || st.period || '')
-            : (lang === 'zh' ? (st.periodZh || st.period || '') : (st.period || ''));
-          const titleVi = st.title || '';
-          const titleEn = st.titleEn || '';
-          const titleZh = st.titleZh || '';
-          const descVi = st.desc || '';
-          const descEn = st.descEn || '';
-          const descZh = st.descZh || '';
+        const totalSpanMs = Math.max(86400000, model.maxMs - model.minMs);
+        const totalProjDays = Math.max(1, Math.round(totalSpanMs / 86400000) + 1);
+        const toPct = (ms) => Math.max(0, Math.min(100, ((ms - model.minMs) / totalSpanMs) * 100));
 
-          let titleHtml = escapeHtml(titleVi);
-          let descHtml = escapeHtml(descVi);
-          if (lang === 'en') {
-            titleHtml = escapeHtml(titleEn || titleVi);
-            descHtml = escapeHtml(descEn || descVi);
-          } else if (lang === 'zh') {
-            titleHtml = escapeHtml(titleZh || titleVi);
-            descHtml = escapeHtml(descZh || descVi);
-          } else if (lang === 'bi') {
-            titleHtml = escapeHtml(titleVi) + (titleEn ? `<span class="ax-tl3-sub-title">${escapeHtml(titleEn)}</span>` : '');
-            descHtml = escapeHtml(descVi) + (descEn ? `<span class="ax-tl3-desc-sub">${escapeHtml(descEn)}</span>` : '');
+        // Build monthly column bands for background + bottom axis
+        const startD = new Date(model.minMs);
+        const endD = new Date(model.maxMs);
+        const monthBounds = [model.minMs];
+        let cur = new Date(startD.getFullYear(), startD.getMonth() + 1, 1);
+        while (cur.getTime() < model.maxMs) {
+          monthBounds.push(cur.getTime());
+          cur = new Date(cur.getFullYear(), cur.getMonth() + 1, 1);
+        }
+        monthBounds.push(model.maxMs);
+
+        const bgBandsHtml = [];
+        const axisTicksHtml = [];
+        const axisLabelsHtml = [];
+        for (let i = 0; i < monthBounds.length - 1; i++) {
+          const b0 = monthBounds[i];
+          const b1 = monthBounds[i + 1];
+          const p0 = toPct(b0);
+          const p1 = toPct(b1);
+          const wPct = p1 - p0;
+          bgBandsHtml.push(`<div class="ax-gt-month-band ${i % 2 === 1 ? 'is-alt' : ''}" style="left:${p0.toFixed(3)}%;width:${wPct.toFixed(3)}%;"></div>`);
+          if (i > 0) {
+            axisTicksHtml.push(`<div class="ax-gt-tick" style="left:${p0.toFixed(3)}%;"></div>`);
           }
+          // Only show centered month label when column is wide enough (> 6.5%) and doesn't collide with start/end anchor badges
+          const midPct = (p0 + p1) / 2;
+          if (wPct >= 6.5 && midPct >= 8.5 && midPct <= 91.5) {
+            const md = new Date((b0 + b1) / 2);
+            const mm = String(md.getMonth() + 1).padStart(2, '0');
+            const yyyy = md.getFullYear();
+            // Find week range falling in this month
+            let wMin = '', wMax = '';
+            if (model.periods && model.periods.length) {
+              const inMonth = model.periods.filter(p => p.end.getTime() >= b0 && p.start.getTime() <= b1);
+              if (inMonth.length) {
+                wMin = inMonth[0].weekLabel;
+                wMax = inMonth[inMonth.length - 1].weekLabel;
+              }
+            }
+            const wkTxt = wMin ? (wMin === wMax ? wMin : `${wMin.split('-')[0]}–${wMax.split('-').pop()}`) : '';
+            axisLabelsHtml.push(`
+              <div class="ax-gt-month-lbl" style="left:${midPct.toFixed(3)}%;">
+                T${mm}/${yyyy}
+                ${wkTxt ? `<small>${escapeHtml(wkTxt)}</small>` : ''}
+              </div>
+            `);
+          }
+        }
+
+        // Holiday shaded band (if project crosses Tet / holiday period)
+        let holidayHtml = '';
+        if (model.holidayBand && model.holidayBand.endMs >= model.minMs && model.holidayBand.startMs <= model.maxMs) {
+          const hp0 = toPct(model.holidayBand.startMs);
+          const hp1 = toPct(model.holidayBand.endMs);
+          const hw = Math.max(2.2, hp1 - hp0);
+          holidayHtml = `
+            <div class="ax-gt-holiday-band" style="left:${hp0.toFixed(3)}%;width:${hw.toFixed(3)}%;">
+              <span class="ax-gt-holiday-label">${escapeHtml(model.holidayBand.label || 'NGHỈ TẾT')}</span>
+            </div>
+          `;
+        }
+
+        const dayUnit = lang === 'en' ? 'days' : (lang === 'zh' ? '天' : 'ngày');
+        const startIso = new Date(model.minMs).toISOString().slice(0, 10);
+        const endIso = new Date(model.maxMs).toISOString().slice(0, 10);
+
+        // Compute rows + full-height vertical dashed drop lines
+        const rowStep = 74; // 68px row height + 6px gap
+        const topPad = 14;
+        const dropLinesHtml = [];
+        const rowsHtml = items.map((it, idx) => {
+          const pStart = toPct(it.startMs);
+          const pEnd = toPct(it.endMs);
+          const barW = Math.max(2.2, pEnd - pStart);
+          const nearRight = pStart > 63;
+          const anchorPct = nearRight ? Math.min(100, pStart + barW) : pStart;
+          const softBg = hexToSoftBg(it.color, 0.09);
+          const dateRangeTxt = it.startDate === it.endDate
+            ? fmtShortDMY(it.startDate)
+            : `${fmtShortDMY(it.startDate)} → ${fmtShortDMY(it.endDate)}`;
+          const topDropPx = topPad + idx * rowStep + 35;
+
+          dropLinesHtml.push(`<div class="ax-gt-drop-start" style="left:${pStart.toFixed(3)}%;top:${topDropPx}px;--c:${escapeHtml(it.color)};"></div>`);
+          dropLinesHtml.push(`<div class="ax-gt-drop-end" style="left:${Math.min(100, pStart + barW).toFixed(3)}%;top:${topDropPx}px;--c:${escapeHtml(it.color)};"></div>`);
+
+          const clickHandler = it.fromMob
+            ? `openMilestoneEditorFromTimeline()`
+            : `jumpEditScheduleTl3(${it.origIndex})`;
 
           return `
-            <div class="ax-tl3-col ${cls}" style="--c:${escapeHtml(color)}" onclick="jumpEditScheduleTl3(${i})" title="Bấm để chỉnh sửa giai đoạn ${i + 1}">
-              <div class="ax-tl3-seg"></div>
-              <div class="ax-tl3-notch"></div>
-              <div class="ax-tl3-stem"></div>
-              <div class="ax-tl3-circ">
-                <b>${escapeHtml(periodTxt)}</b>
-                <small>${escapeHtml(st.year || '')}</small>
+            <div class="ax-gt-row" style="--c:${escapeHtml(it.color)};--bg:${softBg};" onclick="${clickHandler}" title="${escapeHtml(it.title)} (${dateRangeTxt})">
+              <div class="ax-gt-pill ${nearRight ? 'align-right' : ''}" style="left:${anchorPct.toFixed(3)}%;">
+                <span>${idx + 1}. ${escapeHtml(it.title)}</span>
               </div>
-              <div class="ax-tl3-txt">
-                <h3>${titleHtml}</h3>
-                <p>${descHtml}</p>
+              <div class="ax-gt-bar" style="left:${pStart.toFixed(3)}%;width:${barW.toFixed(3)}%;"></div>
+              <div class="ax-gt-diamond" style="left:${pStart.toFixed(3)}%;"></div>
+              <div class="ax-gt-end-dot" style="left:${Math.min(100, pStart + barW).toFixed(3)}%;"></div>
+              <div class="ax-gt-meta ${nearRight ? 'align-right' : ''}" style="left:${anchorPct.toFixed(3)}%;">
+                <strong>${escapeHtml(dateRangeTxt)}</strong> (${it.durDays} ${dayUnit})${it.desc ? ` &nbsp;•&nbsp; ${escapeHtml(it.desc)}` : ''}
               </div>
             </div>
           `;
         }).join('');
+
+        const startLbl = lang === 'en' ? 'Start' : (lang === 'zh' ? '开工' : 'Khởi công');
+        const endLbl = lang === 'en' ? 'Handover' : (lang === 'zh' ? '移交' : 'Bàn giao');
+        const syncLbl = model.syncedFromMob
+          ? (lang === 'en' ? 'Auto-synced from Mob & Equipment' : 'Đồng bộ tự động từ Mục 3: Huy động NL & TB')
+          : (lang === 'en' ? 'Manual Timeline Setup' : 'Khai báo Timeline thủ công');
+
+        grid.innerHTML = `
+          <div class="ax-gt-wrap">
+            <div class="ax-gt-meta-strip">
+              <span>${fmtShortDMY(startIso)} – ${fmtShortDMY(endIso)} (${totalProjDays} ${dayUnit} · ${items.length} ${lang === 'en' ? 'milestones' : 'mốc tiến độ'})</span>
+              <span class="ax-gt-sync-badge">● ${escapeHtml(syncLbl)}</span>
+            </div>
+            <div class="ax-gt-canvas">
+              <div class="ax-gt-bg-layer">${bgBandsHtml.join('')}</div>
+              ${holidayHtml}
+              <div class="ax-gt-drops-layer">${dropLinesHtml.join('')}</div>
+              <div class="ax-gt-rows">${rowsHtml}</div>
+            </div>
+            <div class="ax-gt-axis">
+              ${axisTicksHtml.join('')}
+              ${axisLabelsHtml.join('')}
+              <div class="ax-gt-anchor is-start">${fmtShortDMY(startIso)}<br/>${startLbl}</div>
+              <div class="ax-gt-anchor is-end">${fmtShortDMY(endIso)}<br/>${endLbl}</div>
+            </div>
+            <div class="ax-gt-legend">
+              <span>◆ ${lang === 'en' ? 'Phase Start' : 'Mốc khởi công giai đoạn'} &nbsp;•&nbsp; ● ${lang === 'en' ? 'Phase End' : 'Mốc hoàn thành giai đoạn'} &nbsp;•&nbsp; ${lang === 'en' ? 'Dashed lines drop to exact project timeline' : 'Đường nét đứt gióng thẳng xuống trục thời gian thực tế'}</span>
+              <span class="italic">${lang === 'en' ? 'A3 Landscape Print Ready' : 'Chuẩn in PDF A3 ngang'}</span>
+            </div>
+          </div>
+        `;
       }
 
-      // Sidebar mini list
+      // Sidebar mini list (synced with same milestones!)
       const sbList = document.getElementById('schedTl3SidebarList');
       if (sbList) {
-        sbList.innerHTML = stages.map((st, i) => {
-          const dispTitle = lang === 'en' ? (st.titleEn || st.title) : (lang === 'zh' ? (st.titleZh || st.title) : st.title);
-          const dispPeriod = lang === 'en' ? (st.periodEn || st.period) : (lang === 'zh' ? (st.periodZh || st.period) : st.period);
+        const dayUnit = lang === 'en' ? 'days' : (lang === 'zh' ? '天' : 'ngày');
+        sbList.innerHTML = items.map((it, i) => {
+          const clickHandler = it.fromMob
+            ? `openMilestoneEditorFromTimeline()`
+            : `jumpEditScheduleTl3(${it.origIndex})`;
           return `
-            <button type="button" onclick="jumpEditScheduleTl3(${i})" class="w-full flex items-center gap-2 px-2.5 py-2 rounded-xl border border-slate-200/80 bg-white hover:bg-slate-50 text-left transition">
-              <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${escapeHtml(st.color || '#1d4ed8')}"></span>
+            <button type="button" onclick="${clickHandler}" class="w-full flex items-center gap-2 px-2.5 py-2 rounded-xl border border-slate-200/80 bg-white hover:bg-slate-50 text-left transition">
+              <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${escapeHtml(it.color)}"></span>
               <div class="min-w-0 flex-1">
-                <div class="text-[11px] font-bold text-slate-800 truncate">${escapeHtml(dispTitle || '')}</div>
-                <div class="text-[10px] text-slate-400 tabular-nums">${escapeHtml(dispPeriod || '')} • ${escapeHtml(st.year || '')}</div>
+                <div class="text-[11px] font-bold text-slate-800 truncate">${i + 1}. ${escapeHtml(it.title)}</div>
+                <div class="text-[10px] text-slate-400 tabular-nums">${fmtShortDMY(it.startDate)} → ${fmtShortDMY(it.endDate)} • ${it.durDays} ${dayUnit}</div>
               </div>
             </button>
           `;
         }).join('');
       }
 
-      // Detail summary cards below infographic
+      // Detail summary cards below infographic (synced with same milestones!)
       const cardsGrid = document.getElementById('schedTl3CardsGrid');
       if (cardsGrid) {
-        cardsGrid.innerHTML = stages.map((st, i) => {
-          const dispPeriod = lang === 'en' ? (st.periodEn || st.period) : (lang === 'zh' ? (st.periodZh || st.period) : st.period);
-          const dispTitle = lang === 'en' ? (st.titleEn || st.title)
-            : (lang === 'zh' ? (st.titleZh || st.title)
-            : (lang === 'bi' && st.titleEn ? `${st.title} / ${st.titleEn}` : st.title));
-          const dispDesc = lang === 'en' ? (st.descEn || st.desc)
-            : (lang === 'zh' ? (st.descZh || st.desc)
-            : (lang === 'bi' && st.descEn ? `${st.desc} (${st.descEn})` : st.desc));
+        const dayUnit = lang === 'en' ? 'days' : (lang === 'zh' ? '天' : 'ngày');
+        cardsGrid.innerHTML = items.map((it, i) => {
+          const clickHandler = it.fromMob
+            ? `openMilestoneEditorFromTimeline()`
+            : `jumpEditScheduleTl3(${it.origIndex})`;
           return `
-            <div class="sched-tl3-detail-card p-3.5 rounded-xl border border-slate-200 bg-slate-50/70 hover:bg-white hover:shadow-sm transition flex flex-col gap-1.5" style="border-top: 3px solid ${escapeHtml(st.color || '#1d4ed8')}">
+            <div class="sched-tl3-detail-card p-3.5 rounded-xl border border-slate-200 bg-slate-50/70 hover:bg-white hover:shadow-sm transition flex flex-col gap-1.5" style="border-top: 3px solid ${escapeHtml(it.color)}">
               <div class="flex items-center justify-between gap-2">
-                <span class="inline-flex items-center gap-1.5 text-[11px] font-extrabold tabular-nums" style="color:${escapeHtml(st.color || '#1d4ed8')}">
-                  <span class="w-2 h-2 rounded-full" style="background:${escapeHtml(st.color || '#1d4ed8')}"></span>
-                  ${lang === 'en' ? 'Phase' : (lang === 'zh' ? '阶段' : 'GĐ')} ${i + 1}: ${escapeHtml(dispPeriod || '')} (${escapeHtml(st.year || '')})
+                <span class="inline-flex items-center gap-1.5 text-[11px] font-extrabold tabular-nums" style="color:${escapeHtml(it.color)}">
+                  <span class="w-2 h-2 rounded-full" style="background:${escapeHtml(it.color)}"></span>
+                  ${lang === 'en' ? 'Milestone' : (lang === 'zh' ? '里程碑' : 'Mốc')} ${i + 1}: ${fmtShortDMY(it.startDate)} → ${fmtShortDMY(it.endDate)} (${it.durDays} ${dayUnit})
                 </span>
-                <button type="button" onclick="jumpEditScheduleTl3(${i})" class="admin-only tl3-no-print text-[10px] font-semibold text-slate-500 hover:text-blue-600">${lang === 'en' ? 'Edit' : (lang === 'zh' ? '编辑' : 'Sửa')}</button>
+                <button type="button" onclick="${clickHandler}" class="admin-only tl3-no-print text-[10px] font-semibold text-slate-500 hover:text-blue-600">${lang === 'en' ? 'Edit' : (lang === 'zh' ? '编辑' : 'Sửa')}</button>
               </div>
-              <div class="text-xs font-bold text-slate-900 uppercase">${escapeHtml(dispTitle || '')}</div>
-              <p class="text-[11px] text-slate-600 leading-relaxed m-0">${escapeHtml(dispDesc || '')}</p>
+              <div class="text-xs font-bold text-slate-900 uppercase">${escapeHtml(it.title)}</div>
+              ${it.desc ? `<p class="text-[11px] text-slate-600 leading-relaxed m-0">${escapeHtml(it.desc)}</p>` : ''}
             </div>
           `;
         }).join('');
       }
 
       if (window.lucide) window.lucide.createIcons();
+    }
+
+    function openMilestoneEditorFromTimeline() {
+      if (typeof isAdmin === 'undefined' || !isAdmin) return;
+      if (typeof openMilestoneModal === 'function') {
+        openMilestoneModal();
+      } else if (typeof switchActiveModule === 'function') {
+        switchActiveModule('mob');
+      }
     }
 
     function jumpEditScheduleTl3(idx) {
@@ -19624,7 +21125,7 @@ Trả về JSON array: [{"id":"ID vị trí","jdDuties":"Nhiệm vụ trích xu�
           <canvas id="${mod}PreviewPdfCanvas" class="max-w-full h-auto shadow-md rounded"></canvas>
         </div>`;
         try {
-          const bytes = dataUrlToUint8Array(file.dataUrl);
+          const bytes = await fetchDataUrlAsUint8Array(file.dataUrl);
           rt.pdf = await pdfjsLib.getDocument({ data: bytes }).promise;
           await renderDocModulePdfPage(mod, 1);
         } catch (err) {
@@ -19639,7 +21140,7 @@ Trả về JSON array: [{"id":"ID vị trí","jdDuties":"Nhiệm vụ trích xu�
       if (kind === 'docx' && typeof mammoth !== 'undefined') {
         container.innerHTML = `<div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8 ax-docx-preview">Đang đọc nội dung Word...</div>`;
         try {
-          const bytes = dataUrlToUint8Array(file.dataUrl);
+          const bytes = await fetchDataUrlAsUint8Array(file.dataUrl);
           const result = await mammoth.convertToHtml({ arrayBuffer: bytes.buffer });
           container.innerHTML = `<div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8 ax-docx-preview">${result.value || '<p class="text-slate-500">File trống.</p>'}</div>`;
         } catch (err) {
@@ -19650,7 +21151,7 @@ Trả về JSON array: [{"id":"ID vị trí","jdDuties":"Nhiệm vụ trích xu�
 
       if (kind === 'xlsx' && typeof XLSX !== 'undefined') {
         try {
-          const bytes = dataUrlToUint8Array(file.dataUrl);
+          const bytes = await fetchDataUrlAsUint8Array(file.dataUrl);
           rt.wb = XLSX.read(bytes, { type: 'array' });
           const tabsHtml = rt.wb.SheetNames.map((n, i) =>
             `<button type="button" onclick="renderDocModuleXlsxSheet('${mod}', ${i})" class="${mod}-xlsx-tab px-3 py-1.5 rounded-lg text-xs font-medium">${escapeHtml(n)}</button>`
@@ -19668,7 +21169,7 @@ Trả về JSON array: [{"id":"ID vị trí","jdDuties":"Nhiệm vụ trích xu�
 
       if (kind === 'text') {
         try {
-          const text = new TextDecoder('utf-8').decode(dataUrlToUint8Array(file.dataUrl));
+          const text = new TextDecoder('utf-8').decode(await fetchDataUrlAsUint8Array(file.dataUrl));
           container.innerHTML = `<div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 overflow-auto max-h-[70vh]">
             <pre class="text-xs sm:text-sm font-mono whitespace-pre-wrap text-slate-800 leading-relaxed">${escapeHtml(text)}</pre>
           </div>`;
@@ -20242,6 +21743,10 @@ Trả về JSON array: [{"id":"ID vị trí","jdDuties":"Nhiệm vụ trích xu�
           const tl = gsap.timeline({ defaults: { ease: 'power2.out' } });
           if (tab === 'timeline') {
             const head = container.querySelector('.ax-tl3-head');
+            const gtBars = visibleEls('.ax-gt-bar', container);
+            const gtDrops = visibleEls('.ax-gt-drop-start', container);
+            const gtPills = visibleEls('.ax-gt-pill', container);
+            const gtDiamonds = visibleEls('.ax-gt-diamond', container);
             const segs = visibleEls('.ax-tl3-seg', container);
             const notches = visibleEls('.ax-tl3-notch', container);
             const stems = visibleEls('.ax-tl3-stem', container);
@@ -20250,7 +21755,19 @@ Trả về JSON array: [{"id":"ID vị trí","jdDuties":"Nhiệm vụ trích xu�
             const detailCards = visibleEls('.sched-tl3-detail-card', container);
 
             if (head) {
-              tl.from(head, { y: -12, opacity: 0, duration: 0.34, clearProps: 'transform,opacity' });
+              tl.from(head, { y: -12, opacity: 0, duration: 0.32, clearProps: 'transform,opacity' });
+            }
+            if (gtDrops.length) {
+              tl.from(gtDrops, { scaleY: 0, opacity: 0, duration: 0.36, stagger: 0.05, ease: 'power2.out', clearProps: 'transform,opacity' }, '-=0.12');
+            }
+            if (gtBars.length) {
+              tl.from(gtBars, { scaleX: 0, opacity: 0, duration: 0.45, stagger: 0.07, ease: 'power2.out', clearProps: 'transform,opacity' }, '-=0.25');
+            }
+            if (gtDiamonds.length) {
+              tl.from(gtDiamonds, { scale: 0, opacity: 0, duration: 0.28, stagger: 0.06, ease: 'back.out(1.7)', clearProps: 'opacity' }, '-=0.35');
+            }
+            if (gtPills.length) {
+              tl.from(gtPills, { y: -8, opacity: 0, duration: 0.3, stagger: 0.06, ease: 'power2.out', clearProps: 'opacity' }, '-=0.35');
             }
             if (segs.length) {
               tl.from(segs, {
@@ -20976,7 +22493,7 @@ Trả về JSON array: [{"id":"ID vị trí","jdDuties":"Nhiệm vụ trích xu�
       } else if (kind === 'pdf' && typeof pdfjsLib !== 'undefined') {
         if (typeof showToast === 'function') showToast('Đang chuẩn bị các trang PDF để in...');
         try {
-          const bytes = dataUrlToUint8Array(activeFile.dataUrl);
+          const bytes = await fetchDataUrlAsUint8Array(activeFile.dataUrl);
           const pdfDoc = await pdfjsLib.getDocument({ data: bytes }).promise;
           for (let p = 1; p <= pdfDoc.numPages; p++) {
             const page = await pdfDoc.getPage(p);
