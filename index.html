@@ -10474,8 +10474,8 @@ CREATE POLICY "Admin Write" ON tender_projects FOR ALL TO authenticated USING (t
         }
         if (pillX < leftBound + 2) pillX = leftBound + 2;
 
-        const boxL = pillX;
-        const boxR = pillX + pillW;
+        const boxL = Math.min(xStart - 5, pillX);
+        const boxR = Math.max(xEnd + 2, pillX + pillW);
 
         let chosenLane = -1;
         for (let l = 0; l < lanes.length; l++) {
@@ -10516,7 +10516,7 @@ CREATE POLICY "Admin Write" ON tender_projects FOR ALL TO authenticated USING (t
         const estW = Math.max(520, (chart.width || 1100) - 80);
         const fakeArea = { left: 56, right: 56 + estW };
         const { laneCount } = computeMilestoneLayout(chart.ctx, fakeArea, null, periods, milestones);
-        const neededTop = Math.max(18, Math.min(6, laneCount) * 22 + 12);
+        const neededTop = Math.max(22, Math.min(8, laneCount) * 22 + 14);
         if (!chart.options.layout) chart.options.layout = {};
         if (!chart.options.layout.padding || typeof chart.options.layout.padding !== 'object') {
           chart.options.layout.padding = { top: neededTop };
