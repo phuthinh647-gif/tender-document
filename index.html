@@ -1033,7 +1033,10 @@
       body[data-print-mode="mob"] #module-org-shell,
       body[data-print-mode="mob"] #print-document { display: none !important; }
       body[data-print-mode="mob"] #module-mob-shell { display: block !important; }
+      body[data-print-mode="mob"] #mob-workspace,
+      body[data-print-mode="mob"] #mob-content-col { display: block !important; width: 100% !important; max-width: none !important; overflow: visible !important; }
       body[data-print-mode="mob"] #appMain { max-width: none !important; width: 100% !important; padding: 0 !important; }
+      body[data-print-mode="mob"] .admin-only.no-print { display: none !important; }
       body[data-print-mode="mob"] .print-show { display: block !important; }
       body[data-print-mode="mob"] .print-break-before { page-break-before: auto; break-before: auto; }
       body[data-print-mode="mob"] .holiday-hatch { background-image: none !important; background-color: rgba(254, 226, 226, 0.55) !important; }
@@ -1053,9 +1056,42 @@
         background: #ffffff;
       }
       body[data-print-mode="mob"] .print-avoid-break { break-inside: avoid; page-break-inside: avoid; }
-      body[data-print-mode="mob"] .print-kpi-grid { grid-template-columns: repeat(5, minmax(0, 1fr)) !important; gap: 10px !important; }
-      body[data-print-mode="mob"] .print-kpi-grid > div { grid-column: span 1 / span 1 !important; }
-      body[data-print-mode="mob"] .print-ms-grid { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 10px !important; }
+      body[data-print-mode="mob"] #mobMilestoneSection { padding: 10px 12px !important; }
+      body[data-print-mode="mob"] #milestoneRibbon .min-w-\[820px\] { min-width: 0 !important; width: 100% !important; }
+      body[data-print-mode="mob"] .print-ms-grid { display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 8px !important; }
+      body[data-print-mode="mob"] .print-ms-grid > div { break-inside: avoid !important; page-break-inside: avoid !important; padding: 8px 10px !important; }
+      body[data-print-mode="mob"] #tab-overview {
+        page-break-before: always !important;
+        break-before: page !important;
+      }
+      body[data-print-mode="mob"] #tab-overview > * + * { margin-top: 8px !important; }
+      body[data-print-mode="mob"] #mobManpowerChartCard { padding: 10px 14px !important; }
+      body[data-print-mode="mob"] #mobManpowerChartCard .mb-4 { margin-bottom: 6px !important; }
+      body[data-print-mode="mob"] .print-summary-grid {
+        display: grid !important;
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+        gap: 8px !important;
+      }
+      body[data-print-mode="mob"] .print-summary-grid > div {
+        padding: 8px 12px !important;
+        border-radius: 10px !important;
+      }
+      body[data-print-mode="mob"] .print-kpi-grid {
+        display: grid !important;
+        grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+        gap: 8px !important;
+      }
+      body[data-print-mode="mob"] .print-kpi-grid > div {
+        grid-column: span 1 / span 1 !important;
+        padding: 8px 10px !important;
+        border-radius: 10px !important;
+      }
+      body[data-print-mode="mob"] .print-kpi-grid [id^="kpi"] {
+        margin-top: 3px !important;
+        line-height: 1.15 !important;
+      }
+      body[data-print-mode="mob"] #tab-equipment > * + * { margin-top: 10px !important; }
+      body[data-print-mode="mob"] #tab-equipment > div { padding: 10px 12px !important; }
       body[data-print-mode="mob"] .sticky-col,
       body[data-print-mode="mob"] .sticky-col-header { position: static !important; }
       body[data-print-mode="mob"] #matrixTable { width: 100% !important; max-width: 100% !important; table-layout: fixed !important; }
@@ -2561,61 +2597,8 @@
     </div>
     <div id="projectNotFound" class="no-print hidden rounded-xl border p-5 text-sm leading-relaxed"></div>
 
-    <!-- 5 DYNAMIC KPI CARDS -->
-    <section class="print-avoid-break print-kpi-grid grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4">
-      <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200/80 relative overflow-hidden">
-        <div class="absolute top-0 left-0 w-1 h-full bg-sky-500"></div>
-        <div class="flex items-center justify-between">
-          <span data-i18n="kpiHoursTitle" class="text-xs font-semibold text-slate-500 uppercase tracking-wide">Tổng giờ công / Total Man-Hours</span>
-          <span class="p-1.5 rounded-lg bg-sky-50 text-sky-600"><i data-lucide="clock" class="w-4 h-4"></i></span>
-        </div>
-        <div id="kpiManHours" class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1.5">508,800</div>
-        <div id="kpiManHoursSub" class="text-xs text-slate-500 mt-0.5">Giờ công (15 ngày/kỳ × 8h)</div>
-      </div>
-
-      <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200/80 relative overflow-hidden">
-        <div class="absolute top-0 left-0 w-1 h-full bg-amber-500"></div>
-        <div class="flex items-center justify-between">
-          <span data-i18n="kpiPeakWTitle" class="text-xs font-semibold text-slate-500 uppercase tracking-wide">CN đỉnh điểm / Peak Workers</span>
-          <span class="p-1.5 rounded-lg bg-amber-50 text-amber-600"><i data-lucide="users" class="w-4 h-4"></i></span>
-        </div>
-        <div id="kpiPeakWorkers" class="text-xl sm:text-2xl font-extrabold text-amber-600 mt-1.5">370</div>
-        <div id="kpiPeakWorkersSub" class="text-xs text-slate-500 mt-0.5">Đạt đỉnh tại W21-22</div>
-      </div>
-
-      <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200/80 relative overflow-hidden">
-        <div class="absolute top-0 left-0 w-1 h-full bg-emerald-500"></div>
-        <div class="flex items-center justify-between">
-          <span data-i18n="kpiAvgWTitle" class="text-xs font-semibold text-slate-500 uppercase tracking-wide">CN TB ngày / Avg. Workers</span>
-          <span class="p-1.5 rounded-lg bg-emerald-50 text-emerald-600"><i data-lucide="activity" class="w-4 h-4"></i></span>
-        </div>
-        <div id="kpiAvgWorkers" class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1.5">202</div>
-        <div id="kpiAvgWorkersSub" data-i18n="kpiAvgWSub" class="text-xs text-slate-500 mt-0.5">Kỳ thi công / Active periods</div>
-      </div>
-
-      <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200/80 relative overflow-hidden">
-        <div class="absolute top-0 left-0 w-1 h-full bg-indigo-600"></div>
-        <div class="flex items-center justify-between">
-          <span data-i18n="kpiPeakSTitle" class="text-xs font-semibold text-slate-500 uppercase tracking-wide">Kỹ sư đỉnh điểm / Peak Staff</span>
-          <span class="p-1.5 rounded-lg bg-indigo-50 text-indigo-600"><i data-lucide="briefcase" class="w-4 h-4"></i></span>
-        </div>
-        <div id="kpiPeakStaff" class="text-xl sm:text-2xl font-extrabold text-indigo-700 mt-1.5">40</div>
-        <div id="kpiPeakStaffSub" class="text-xs text-slate-500 mt-0.5">Đạt đỉnh tại W27-28</div>
-      </div>
-
-      <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200/80 relative overflow-hidden col-span-2 md:col-span-1">
-        <div class="absolute top-0 left-0 w-1 h-full bg-rose-500"></div>
-        <div class="flex items-center justify-between">
-          <span data-i18n="kpiEquipTitle" class="text-xs font-semibold text-slate-500 uppercase tracking-wide">Thiết bị / Total Equipment</span>
-          <span class="p-1.5 rounded-lg bg-rose-50 text-rose-600"><i data-lucide="truck" class="w-4 h-4"></i></span>
-        </div>
-        <div id="kpiTotalEquip" class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1.5">103</div>
-        <div id="kpiTotalEquipSub" class="text-xs text-slate-500 mt-0.5">30 chủng loại máy móc</div>
-      </div>
-    </section>
-
     <!-- MILESTONE STRIP (INTERACTIVE TIMELINE RIBBON) -->
-    <section class="print-avoid-break bg-white rounded-xl px-4 py-3 shadow-sm border border-slate-200/80">
+    <section id="mobMilestoneSection" class="bg-white rounded-xl px-4 py-3 shadow-sm border border-slate-200/80">
       <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
         <div class="flex items-center gap-2">
           <i data-lucide="flag" class="w-4 h-4 text-amber-500"></i>
@@ -2634,7 +2617,7 @@
 
     <!-- ==================== TAB 1: MANPOWER ANALYTICS ==================== -->
     <section id="tab-overview" class="tab-panel space-y-5 print-show">
-      <div class="print-break-before print-avoid-break bg-white rounded-xl p-4 sm:p-5 shadow-sm border border-slate-200/80">
+      <div id="mobManpowerChartCard" class="print-avoid-break bg-white rounded-xl p-4 sm:p-5 shadow-sm border border-slate-200/80">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
           <div>
             <h3 data-i18n="manpowerChartTitle" class="text-base font-bold text-slate-900">Biểu Đồ Huy Động Nhân Lực / Manpower Mobilization Chart</h3>
@@ -2661,7 +2644,7 @@
       </div>
 
       <!-- Quick Executive Summary Cards -->
-      <div class="print-avoid-break grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div class="print-avoid-break print-summary-grid grid grid-cols-1 md:grid-cols-3 gap-4">
         <div class="bg-gradient-to-br from-sky-50 to-white rounded-xl p-4 border border-sky-200/70">
           <div data-i18n="insPeakTitle" class="text-xs font-bold text-sky-700 uppercase tracking-wide mb-1">Cao điểm Nhân lực / Peak Manpower</div>
           <div id="insightPeakPeriod" class="text-sm font-semibold text-slate-800"></div>
@@ -2675,6 +2658,59 @@
           <div id="insightEquipPeak" class="text-sm font-semibold text-slate-800"></div>
         </div>
       </div>
+
+  <!-- 5 DYNAMIC KPI CARDS -->
+      <section id="mobKpiSection" class="print-avoid-break print-kpi-grid grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4">
+        <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200/80 relative overflow-hidden">
+          <div class="absolute top-0 left-0 w-1 h-full bg-sky-500"></div>
+          <div class="flex items-center justify-between">
+            <span data-i18n="kpiHoursTitle" class="text-xs font-semibold text-slate-500 uppercase tracking-wide">Tổng giờ công / Total Man-Hours</span>
+            <span class="p-1.5 rounded-lg bg-sky-50 text-sky-600"><i data-lucide="clock" class="w-4 h-4"></i></span>
+          </div>
+          <div id="kpiManHours" class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1.5">508,800</div>
+          <div id="kpiManHoursSub" class="text-xs text-slate-500 mt-0.5">Giờ công (15 ngày/kỳ × 8h)</div>
+        </div>
+
+        <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200/80 relative overflow-hidden">
+          <div class="absolute top-0 left-0 w-1 h-full bg-amber-500"></div>
+          <div class="flex items-center justify-between">
+            <span data-i18n="kpiPeakWTitle" class="text-xs font-semibold text-slate-500 uppercase tracking-wide">CN đỉnh điểm / Peak Workers</span>
+            <span class="p-1.5 rounded-lg bg-amber-50 text-amber-600"><i data-lucide="users" class="w-4 h-4"></i></span>
+          </div>
+          <div id="kpiPeakWorkers" class="text-xl sm:text-2xl font-extrabold text-amber-600 mt-1.5">370</div>
+          <div id="kpiPeakWorkersSub" class="text-xs text-slate-500 mt-0.5">Đạt đỉnh tại W21-22</div>
+        </div>
+
+        <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200/80 relative overflow-hidden">
+          <div class="absolute top-0 left-0 w-1 h-full bg-emerald-500"></div>
+          <div class="flex items-center justify-between">
+            <span data-i18n="kpiAvgWTitle" class="text-xs font-semibold text-slate-500 uppercase tracking-wide">CN TB ngày / Avg. Workers</span>
+            <span class="p-1.5 rounded-lg bg-emerald-50 text-emerald-600"><i data-lucide="activity" class="w-4 h-4"></i></span>
+          </div>
+          <div id="kpiAvgWorkers" class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1.5">202</div>
+          <div id="kpiAvgWorkersSub" data-i18n="kpiAvgWSub" class="text-xs text-slate-500 mt-0.5">Kỳ thi công / Active periods</div>
+        </div>
+
+        <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200/80 relative overflow-hidden">
+          <div class="absolute top-0 left-0 w-1 h-full bg-indigo-600"></div>
+          <div class="flex items-center justify-between">
+            <span data-i18n="kpiPeakSTitle" class="text-xs font-semibold text-slate-500 uppercase tracking-wide">Kỹ sư đỉnh điểm / Peak Staff</span>
+            <span class="p-1.5 rounded-lg bg-indigo-50 text-indigo-600"><i data-lucide="briefcase" class="w-4 h-4"></i></span>
+          </div>
+          <div id="kpiPeakStaff" class="text-xl sm:text-2xl font-extrabold text-indigo-700 mt-1.5">40</div>
+          <div id="kpiPeakStaffSub" class="text-xs text-slate-500 mt-0.5">Đạt đỉnh tại W27-28</div>
+        </div>
+
+        <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200/80 relative overflow-hidden col-span-2 md:col-span-1">
+          <div class="absolute top-0 left-0 w-1 h-full bg-rose-500"></div>
+          <div class="flex items-center justify-between">
+            <span data-i18n="kpiEquipTitle" class="text-xs font-semibold text-slate-500 uppercase tracking-wide">Thiết bị / Total Equipment</span>
+            <span class="p-1.5 rounded-lg bg-rose-50 text-rose-600"><i data-lucide="truck" class="w-4 h-4"></i></span>
+          </div>
+          <div id="kpiTotalEquip" class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1.5">103</div>
+          <div id="kpiTotalEquipSub" class="text-xs text-slate-500 mt-0.5">30 chủng loại máy móc</div>
+        </div>
+      </section>
     </section>
 
     <!-- ==================== TAB 2: INTERACTIVE MATRIX & HEATMAP ==================== -->
@@ -2706,7 +2742,7 @@
     <!-- ==================== TAB 3: EQUIPMENT GANTT CHART ==================== -->
     <section id="tab-equipment" class="tab-panel hidden space-y-5 print-show print-break-before">
       <!-- Equipment Histogram -->
-      <div class="bg-white rounded-xl p-4 sm:p-5 shadow-sm border border-slate-200/80">
+      <div class="print-avoid-break bg-white rounded-xl p-4 sm:p-5 shadow-sm border border-slate-200/80">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
           <div>
             <h3 data-i18n="equipHistTitle" class="text-base font-bold text-slate-900">Mật Độ Thiết Bị Công Trường / Site Equipment Density</h3>
@@ -2722,11 +2758,11 @@
 
       <!-- Vivid Gantt Table -->
       <div class="bg-white rounded-xl p-4 sm:p-5 shadow-sm border border-slate-200/80">
-        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-4 no-print">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-4">
           <div class="flex flex-wrap items-center gap-2">
             <h3 data-i18n="equipGanttTitle" class="text-base font-bold text-slate-900 mr-2">Tiến Độ Huy Động Thiết Bị / Equipment Mobilization Gantt</h3>
             <select id="equipCategoryFilter" aria-label="Lọc nhóm thiết bị"
-              class="text-xs font-medium bg-slate-50 border border-slate-200 rounded-lg px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-sky-500">
+              class="no-print text-xs font-medium bg-slate-50 border border-slate-200 rounded-lg px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-sky-500">
               <option value="all">Tất cả nhóm thiết bị</option>
               <option value="earthwork">Đào đắp &amp; Nền móng</option>
               <option value="infra">Hạ tầng</option>
@@ -2735,13 +2771,13 @@
               <option value="mepf">MEPF</option>
               <option value="survey">Trắc đạc &amp; Phụ trợ</option>
             </select>
-            <div class="relative">
+            <div class="no-print relative">
               <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2"></i>
               <input id="equipSearchInput" type="text" placeholder="Tìm tên máy..."
                 class="text-xs bg-slate-50 border border-slate-200 rounded-lg pl-8 pr-3 py-1.5 w-44 focus:outline-none focus:ring-2 focus:ring-sky-500" />
             </div>
           </div>
-          <div class="admin-only flex flex-wrap items-center gap-2 self-start md:self-auto">
+          <div class="admin-only no-print flex flex-wrap items-center gap-2 self-start md:self-auto">
             <button id="btnUploadEquipGallery" type="button"
               class="inline-flex items-center gap-1.5 bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold px-3 py-2 rounded-lg transition shadow-sm"
               title="Tải ảnh minh họa cơ giới từ máy tính vào thư viện hoặc gán cho thiết bị">
@@ -12631,8 +12667,8 @@ CREATE POLICY "Admin Write" ON tender_projects FOR ALL TO authenticated USING (t
       if (tabOverview) tabOverview.classList.remove('hidden');
       if (tabEquip) tabEquip.classList.remove('hidden');
 
-      captureChartPrintSnapshot(manpowerChartInstance, 'manpowerChartPrintImg', 1480, 395);
-      captureChartPrintSnapshot(equipHistChartInstance, 'equipHistChartPrintImg', 1480, 240);
+      captureChartPrintSnapshot(manpowerChartInstance, 'manpowerChartPrintImg', 1480, 365);
+      captureChartPrintSnapshot(equipHistChartInstance, 'equipHistChartPrintImg', 1480, 230);
     }
     function restoreAfterPrint() {
       if (!_isPreparedForPrint) return;
