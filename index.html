@@ -6302,7 +6302,10 @@ CREATE POLICY "Admin Write" ON tender_projects FOR ALL TO authenticated USING (t
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
           <!-- 1. Thông tin Dự án -->
           <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3 text-xs">
-            <h3 class="text-xs font-extrabold uppercase tracking-wider text-blue-700 border-b border-slate-100 pb-2">1. Thông tin Chung Dự án</h3>
+            <div class="flex items-center justify-between gap-2 border-b border-slate-100 pb-2">
+              <h3 class="text-xs font-extrabold uppercase tracking-wider text-blue-700">1. Thông tin Chung Dự án</h3>
+              <button type="button" onclick="syncSettingsAToB({ includeLogos: true, notify: true })" class="px-2.5 py-1 rounded-lg bg-sky-50 hover:bg-sky-100 border border-sky-200 text-sky-700 text-[11px] font-semibold transition" title="Đồng bộ ngay toàn bộ Tên dự án, Gói thầu, Địa điểm, Chủ đầu tư, Nhà thầu & Logo từ Mục A">Đồng bộ từ Mục A</button>
+            </div>
             <div class="space-y-2.5">
               <div>
                 <label class="block font-semibold text-slate-600 mb-1">Tên Dự án</label>
@@ -10831,9 +10834,10 @@ CREATE POLICY "Admin Write" ON tender_projects FOR ALL TO authenticated USING (t
           const rawUrl = reader.result;
           if (file.type === 'image/svg+xml') {
             state.project[fieldKey] = rawUrl;
+            if (typeof syncLogoAToB === 'function') syncLogoAToB(fieldKey, rawUrl);
             renderLogos();
             renderHeaderFooter();
-            showToast(`Đã cập nhật ${label} (nhớ bấm Lưu lên Web)`);
+            showToast(`Đã cập nhật ${label} và đồng bộ sang Mục B (nhớ bấm Lưu Cloud)`);
             return;
           }
           const img = new Image();
@@ -10850,7 +10854,9 @@ CREATE POLICY "Admin Write" ON tender_projects FOR ALL TO authenticated USING (t
             const ctx = canvas.getContext('2d');
             ctx.drawImage(img, 0, 0, w, h);
             const outType = file.type === 'image/jpeg' ? 'image/jpeg' : 'image/png';
-            state.project[fieldKey] = canvas.toDataURL(outType, 0.88);
+            const outUrl = canvas.toDataURL(outType, 0.88);
+            state.project[fieldKey] = outUrl;
+            if (typeof syncLogoAToB === 'function') syncLogoAToB(fieldKey, outUrl);
             renderLogos();
             renderHeaderFooter();
             showToast(`Đã cập nhật ${label} (nhớ bấm Lưu lên Web)`);
@@ -12284,8 +12290,9 @@ CREATE POLICY "Admin Write" ON tender_projects FOR ALL TO authenticated USING (t
         }
       }
 
+      if (typeof syncSettingsAToB === 'function') syncSettingsAToB({ includeLogos: true, notify: false });
       renderAll();
-      showToast('Đã cập nhật cấu hình & khung thời gian dự án!');
+      showToast('Đã cập nhật cấu hình & đồng bộ sang Mục B!');
     });
 
 
@@ -12753,13 +12760,36 @@ CREATE POLICY "Admin Write" ON tender_projects FOR ALL TO authenticated USING (t
       document.getElementById('btnFooterRightSizeInc').addEventListener('click', () => {
         updateFooterLogoSize('footerRightLogoHeight', (Number(state.project.footerRightLogoHeight) || 32) + 4);
       });
+      [
+        ['cfgProjectName', 'name'],
+        ['cfgPackageName', 'packageName'],
+        ['cfgProjectLocation', 'location'],
+        ['cfgContractor', 'contractor'],
+        ['cfgClient', 'client']
+      ].forEach(([elId, fieldKey]) => {
+        const el = document.getElementById(elId);
+        if (el) {
+          el.addEventListener('input', (e) => {
+            if (typeof state !== 'undefined' && state && state.project) {
+              state.project[fieldKey] = e.target.value;
+            }
+            if (typeof syncSettingsAToB === 'function') {
+              syncSettingsAToB({ includeLogos: false, notify: false });
+            }
+            if (typeof renderHeaderFooter === 'function') renderHeaderFooter();
+            if (typeof syncDossierFramesMeta === 'function') syncDossierFramesMeta();
+          });
+        }
+      });
       document.getElementById('btnClearContractorLogo').addEventListener('click', () => {
         delete state.project.contractorLogo;
+        if (typeof syncLogoAToB === 'function') syncLogoAToB('contractorLogo', '');
         renderLogos();
         showToast('Đã xóa Logo Tổng thầu');
       });
       document.getElementById('btnClearClientLogo').addEventListener('click', () => {
         delete state.project.clientLogo;
+        if (typeof syncLogoAToB === 'function') syncLogoAToB('clientLogo', '');
         renderLogos();
         showToast('Đã xóa Logo Chủ đầu tư');
       });
@@ -17077,11 +17107,88 @@ Trả về JSON object dạng: {"task_id": {"Ten_Cot": "R"|"A"|"C"|"I"}}`;
       if (!silent) showToast(`Đã đồng bộ ${uniqueDepts.length} bộ phận & Danh sách Nhân sự!`);
     }
 
+    function syncLogoAToB(fieldKey, dataUrl) {
+      if (typeof appState === 'undefined' || !appState) return;
+      if (!appState.logos) appState.logos = {};
+      if (fieldKey === 'contractorLogo') appState.logos.contractor = dataUrl || '';
+      else if (fieldKey === 'clientLogo') appState.logos.client = dataUrl || '';
+      else return;
+      if (typeof saveToIndexedDB === 'function') saveToIndexedDB();
+      if (typeof renderProjectInfo === 'function') renderProjectInfo();
+      if (typeof syncDossierFramesMeta === 'function') syncDossierFramesMeta();
+    }
+
+    function syncSettingsAToB(options = {}) {
+      if (typeof state === 'undefined' || !state || !state.project) return;
+      if (typeof appState === 'undefined' || !appState) return;
+      if (!appState.project) appState.project = {};
+      if (!appState.logos) appState.logos = {};
+      if (!appState.hf) appState.hf = {};
+
+      const readVal = (id, fallback) => {
+        const el = document.getElementById(id);
+        return el ? el.value : (fallback || '');
+      };
+
+      const pName = readVal('cfgProjectName', state.project.name);
+      const pPkg = readVal('cfgPackageName', state.project.packageName);
+      const pLoc = readVal('cfgProjectLocation', state.project.location);
+      const pCon = readVal('cfgContractor', state.project.contractor);
+      const pCli = readVal('cfgClient', state.project.client);
+
+      state.project.name = pName;
+      state.project.packageName = pPkg;
+      state.project.location = pLoc;
+      state.project.contractor = pCon;
+      state.project.client = pCli;
+
+      appState.project.name = pName;
+      appState.project.code = pPkg;
+      appState.project.location = pLoc;
+      appState.project.contractor = pCon;
+      appState.project.client = pCli;
+      if (pName) appState.hf.headerCenter = pName;
+
+      if (options.includeLogos) {
+        if (state.project.contractorLogo !== undefined) appState.logos.contractor = state.project.contractorLogo || '';
+        if (state.project.clientLogo !== undefined) appState.logos.client = state.project.clientLogo || '';
+      }
+
+      if (typeof saveToIndexedDB === 'function') saveToIndexedDB();
+      if (typeof renderProjectInfo === 'function') renderProjectInfo();
+      if (typeof applyWebHeaderFooter === 'function') applyWebHeaderFooter();
+      if (typeof renderHeaderFooter === 'function') renderHeaderFooter();
+      if (typeof renderLogos === 'function') renderLogos();
+      if (typeof syncDossierFramesMeta === 'function') syncDossierFramesMeta();
+      if (options.notify && typeof showToast === 'function') {
+        showToast('Đã đồng bộ toàn bộ thông tin Dự án, Chủ đầu tư & Logo từ Mục A sang Mục B!');
+      }
+    }
+
     function updateProjectMeta(field, val) {
       if (!requireAdminAccess()) return;
       appState.project[field] = val;
+      if (field === 'name' && appState.hf) appState.hf.headerCenter = val;
+      // Keep Mục A (state.project & #cfg*) in sync when edited from Mục B
+      if (typeof state !== 'undefined' && state && state.project) {
+        const bToAMap = {
+          name: ['name', 'cfgProjectName'],
+          code: ['packageName', 'cfgPackageName'],
+          location: ['location', 'cfgProjectLocation'],
+          client: ['client', 'cfgClient'],
+          contractor: ['contractor', 'cfgContractor']
+        };
+        const m = bToAMap[field];
+        if (m) {
+          state.project[m[0]] = val;
+          const elA = document.getElementById(m[1]);
+          if (elA && elA.value !== val) elA.value = val;
+          if (typeof renderHeaderFooter === 'function') renderHeaderFooter();
+        }
+      }
       saveToIndexedDB();
       renderProjectInfo();
+      if (typeof syncDossierFramesMeta === 'function') syncDossierFramesMeta();
     }
 
     function handleLogoUpload(key, event) {
@@ -17090,10 +17197,18 @@ Trả về JSON object dạng: {"task_id": {"Ten_Cot": "R"|"A"|"C"|"I"}}`;
       if (!file) return;
       const reader = new FileReader();
       reader.onload = (e) => {
-        appState.logos[key] = e.target.result;
+        const url = e.target.result;
+        appState.logos[key] = url;
+        if (typeof state !== 'undefined' && state && state.project) {
+          if (key === 'contractor') state.project.contractorLogo = url;
+          if (key === 'client') state.project.clientLogo = url;
+          if (typeof renderLogos === 'function') renderLogos();
+          if (typeof renderHeaderFooter === 'function') renderHeaderFooter();
+        }
         saveToIndexedDB();
         renderProjectInfo();
-        showToast('Đã cập nhật logo!');
+        if (typeof syncDossierFramesMeta === 'function') syncDossierFramesMeta();
+        showToast('Đã cập nhật và đồng bộ logo!');
       };
       reader.readAsDataURL(file);
     }
