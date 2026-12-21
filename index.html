@@ -26194,6 +26194,22 @@ body.edit-mode-on .diagram-card figcaption.is-busy > .bi-edit-bar {
   }
 }
 
+
+  /* Admin-only Print / Export PDF Lock */
+  body.cbc-viewer-mode #btnPrint { display: none !important; }
+  @media print {
+    body.cbc-viewer-mode > * { display: none !important; }
+    body.cbc-viewer-mode::after {
+      content: "Chỉ Admin mới có quyền in / xuất PDF hồ sơ này.";
+      display: block !important;
+      padding: 40mm 20mm;
+      text-align: center;
+      font-family: "Segoe UI", Arial, sans-serif;
+      font-size: 14pt;
+      font-weight: 700;
+      color: #0f172a;
+    }
+  }
 </style>
 
 <style id="subcon-extra-css">
@@ -27326,7 +27342,15 @@ body.edit-mode-on .diagram-card figcaption.is-busy > .bi-edit-bar {
   });
 
   // ---- Print ----
-  document.getElementById("btnPrint").addEventListener("click", () => { if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); window.focus(); setTimeout(() => window.print(), 60); });
+  document.getElementById("btnPrint").addEventListener("click", () => {
+    if (typeof window.__cbcCanPrint === "function" && !window.__cbcCanPrint()) {
+      showToast("Chỉ Admin mới có quyền in / xuất PDF hồ sơ này");
+      return;
+    }
+    if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+    window.focus();
+    setTimeout(() => window.print(), 60);
+  });
 
   // ---- Export CSV (Excel UTF-8 BOM) & JSON ----
   document.getElementById("btnExportCsv").addEventListener("click", () => {
@@ -27568,6 +27592,21 @@ body.edit-mode-on .diagram-card figcaption.is-busy > .bi-edit-bar {
 
   // ---- Host Dashboard Bridge (CBC Tender Dashboard Integration) ----
   let _hostProjectSlug = "";
+  let _hostIsAdmin = !(window.parent && window.parent !== window);
+  function _applyAdminPrintState() {
+    document.body.classList.toggle("cbc-viewer-mode", !_hostIsAdmin);
+  }
+  window.__cbcCanPrint = function() { return !!_hostIsAdmin; };
+  _applyAdminPrintState();
+
+  window.addEventListener("keydown", function(e) {
+    if ((e.ctrlKey || e.metaKey) && (e.key === "p" || e.key === "P")) {
+      if (!_hostIsAdmin) {
+        e.preventDefault();
+        showToast("Chỉ Admin mới có quyền in / xuất PDF hồ sơ này");
+      }
+    }
+  });
   function _slugSuffix() {
     return _hostProjectSlug ? ("_" + _hostProjectSlug) : "";
   }
@@ -27595,6 +27634,10 @@ body.edit-mode-on .diagram-card figcaption.is-busy > .bi-edit-bar {
 
   function syncHostMetaFromDashboard(meta) {
     if (!meta || typeof meta !== "object") return;
+    if (typeof meta.isAdmin === "boolean") {
+      _hostIsAdmin = meta.isAdmin;
+      _applyAdminPrintState();
+    }
     const newSlug = meta.projectSlug ? String(meta.projectSlug) : "";
     const slugChanged = newSlug !== _hostProjectSlug;
     _hostProjectSlug = newSlug;
@@ -27645,7 +27688,12 @@ body.edit-mode-on .diagram-card figcaption.is-busy > .bi-edit-bar {
 
   window.cbcHostBridge = {
     syncHostMeta: syncHostMetaFromDashboard,
-    printActive: function() { if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); window.focus(); setTimeout(function() { window.print(); }, 60); },
+    printActive: function() {
+      if (!_hostIsAdmin) { showToast("Chỉ Admin mới có quyền in / xuất PDF hồ sơ này"); return; }
+      if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+      window.focus();
+      setTimeout(function() { window.print(); }, 60);
+    },
     getState: function() { return { meta: projectMeta, data: tableData, lang: getActiveLang() }; }
   };
 
@@ -27655,6 +27703,7 @@ body.edit-mode-on .diagram-card figcaption.is-busy > .bi-edit-bar {
     if (d.type === "cbc-host-sync" && d.meta) {
       syncHostMetaFromDashboard(d.meta);
     } else if (d.type === "cbc-host-print") {
+      if (!_hostIsAdmin) { showToast("Chỉ Admin mới có quyền in / xuất PDF hồ sơ này"); return; }
       window.print();
     }
   });
