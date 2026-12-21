@@ -8467,7 +8467,6 @@ CREATE POLICY "Admin Write" ON tender_projects FOR ALL TO authenticated USING (t
       } catch (e) {}
     }
 
-<<<<<<< HEAD
     // So sánh mốc thời gian theo giá trị thật (Postgres trả "+00:00", JS ghi "Z" nên so chuỗi luôn lệch)
     function cbcSameTimestamp(a, b) {
       if (!a || !b) return false;
@@ -8479,10 +8478,6 @@ CREATE POLICY "Admin Write" ON tender_projects FOR ALL TO authenticated USING (t
     // Kiểm tra có đang chạy trên Vercel (hoặc HTTP server hỗ trợ /api/project) hay không
     function canUseVercelCdnProxy(cfg) {
       if (window._apiProjectDown) return false;   // /api/project không tồn tại -> không thử lại trong phiên này
-=======
-    // Kiểm tra có đang chạy trên Vercel (hoặc HTTP server hỗ trợ /api/project) hay không
-    function canUseVercelCdnProxy(cfg) {
->>>>>>> dd102478afaf57b52c14300be61ea4675b185e46
       try {
         if (!location || !/^https?:$/i.test(location.protocol)) return false;
         if (location.hostname === 'localhost' || location.hostname === '127.0.0.1') return false;
@@ -8679,22 +8674,14 @@ CREATE POLICY "Admin Write" ON tender_projects FOR ALL TO authenticated USING (t
             }
           }
           for (let i = 0; i < cttOut.insertedFigs.length; i++) {
-<<<<<<< HEAD
             let u = cttOut.insertedFigs[i] && cttOut.insertedFigs[i].dataUrl;
-=======
-            let u = cttOut.insertedFigs[i] && cttOut.insertedFigs[i].src;
->>>>>>> dd102478afaf57b52c14300be61ea4675b185e46
             if (typeof u === 'string' && u.startsWith('data:image/')) {
               if (typeof compressImageDataUrlToWebp === 'function') {
                 u = await compressImageDataUrlToWebp(u, 960, 0.74);
               }
               const ext = guessExtFromDataUrl(u);
               zip.file(`${mediaDir}/ctt_ins_${i + 1}.${ext}`, dataUrlToUint8Safe(u));
-<<<<<<< HEAD
               cttOut.insertedFigs[i].dataUrl = `/${mediaDir}/ctt_ins_${i + 1}.${ext}`;
-=======
-              cttOut.insertedFigs[i].src = `/${mediaDir}/ctt_ins_${i + 1}.${ext}`;
->>>>>>> dd102478afaf57b52c14300be61ea4675b185e46
             }
           }
           zip.file(`${baseDir}/ctt.json`, JSON.stringify(cttOut));
@@ -8770,10 +8757,7 @@ CREATE POLICY "Admin Write" ON tender_projects FOR ALL TO authenticated USING (t
             try {
               const pMeta = await fetch(`/api/project?slug=${encodeURIComponent(slug)}&mode=meta`);
               if (pMeta.ok) metaRows = await pMeta.json();
-<<<<<<< HEAD
               else if (pMeta.status === 404 || pMeta.status === 405) window._apiProjectDown = true;
-=======
->>>>>>> dd102478afaf57b52c14300be61ea4675b185e46
             } catch (e) {}
           }
           if (!metaRows) {
@@ -8811,11 +8795,7 @@ CREATE POLICY "Admin Write" ON tender_projects FOR ALL TO authenticated USING (t
 
         // 2) Tải dữ liệu đầy đủ qua Vercel Edge CDN (?v=<updated_at> được cache bất biến trên 100GB CDN Vercel)
         let rows = null;
-<<<<<<< HEAD
         if (useProxy && !window._apiProjectDown) {
-=======
-        if (useProxy) {
->>>>>>> dd102478afaf57b52c14300be61ea4675b185e46
           try {
             const qv = remoteTs ? `&v=${encodeURIComponent(remoteTs)}` : '';
             const pRes = await fetch(`/api/project?slug=${encodeURIComponent(slug)}&mode=data${qv}`);
@@ -8991,20 +8971,12 @@ CREATE POLICY "Admin Write" ON tender_projects FOR ALL TO authenticated USING (t
             }
           }
           for (let i = 0; i < optSnap.insertedFigs.length; i++) {
-<<<<<<< HEAD
             let u = optSnap.insertedFigs[i] && optSnap.insertedFigs[i].dataUrl;
-=======
-            let u = optSnap.insertedFigs[i] && optSnap.insertedFigs[i].src;
->>>>>>> dd102478afaf57b52c14300be61ea4675b185e46
             if (typeof u === 'string' && u.startsWith('data:image/')) {
               if (!u.startsWith('data:image/webp') || u.length > 220000) {
                 u = await compressImageDataUrlToWebp(u, 960, 0.74);
               }
-<<<<<<< HEAD
               optSnap.insertedFigs[i].dataUrl = u;
-=======
-              optSnap.insertedFigs[i].src = u;
->>>>>>> dd102478afaf57b52c14300be61ea4675b185e46
             }
           }
         }
@@ -9145,12 +9117,9 @@ CREATE POLICY "Admin Write" ON tender_projects FOR ALL TO authenticated USING (t
       const loadingTask = pdfjsLib.getDocument({ data: pdfBytes.slice(0) });
       const doc = await loadingTask.promise;
       try {
-<<<<<<< HEAD
         if (doc.numPages > 1 && typeof showToast === 'function') {
           showToast(`Lưu ý: PDF sơ đồ có ${doc.numPages} trang - bản Cloud chỉ giữ trang 1 (dạng ảnh WebP). Giữ lại file PDF gốc ở máy.`, true);
         }
-=======
->>>>>>> dd102478afaf57b52c14300be61ea4675b185e46
         const page = await doc.getPage(1);
         const vp1 = page.getViewport({ scale: 1.0 });
         const maxDim = Math.max(vp1.width, vp1.height) || 1200;
@@ -9330,10 +9299,7 @@ CREATE POLICY "Admin Write" ON tender_projects FOR ALL TO authenticated USING (t
         return { ok: false, saved: [] };
       }
       const savedSummary = [];
-<<<<<<< HEAD
       const failedKeys = [];
-=======
->>>>>>> dd102478afaf57b52c14300be61ea4675b185e46
       for (const spec of SPLIT_MODULE_FILE_SPECS) {
         const refSlug = spec.prefix + target;
         const arr = Array.isArray(state[spec.stateKey]) ? state[spec.stateKey] : [];
@@ -9385,10 +9351,7 @@ CREATE POLICY "Admin Write" ON tender_projects FOR ALL TO authenticated USING (t
                 allOk = false;
               }
             }
-<<<<<<< HEAD
             if (!allOk) failedKeys.push(spec.key);
-=======
->>>>>>> dd102478afaf57b52c14300be61ea4675b185e46
             if (allOk && chunkSlugs.length) {
               const manifestData = { chunked: true, chunks: chunkSlugs };
               const mRes = await fetch(`${cfg.supabaseUrl}/rest/v1/tender_projects?on_conflict=slug`, {
@@ -9400,11 +9363,8 @@ CREATE POLICY "Admin Write" ON tender_projects FOR ALL TO authenticated USING (t
                 putCachedCloudRow(refSlug, ts, manifestData);
                 window._splitFilesLoaded[refSlug] = true;
                 savedSummary.push(`${spec.key}:${chunks.length} mảnh`);
-<<<<<<< HEAD
               } else {
                 failedKeys.push(spec.key);
-=======
->>>>>>> dd102478afaf57b52c14300be61ea4675b185e46
               }
             }
           } else {
@@ -9417,7 +9377,6 @@ CREATE POLICY "Admin Write" ON tender_projects FOR ALL TO authenticated USING (t
               putCachedCloudRow(refSlug, ts, fullRowData);
               window._splitFilesLoaded[refSlug] = true;
               savedSummary.push(`${spec.key}:${Math.round(fullBodyStr.length / 1024)}KB`);
-<<<<<<< HEAD
             } else {
               failedKeys.push(spec.key);
               console.error('[SplitFiles] Save failed for', refSlug, res.status);
@@ -9425,22 +9384,13 @@ CREATE POLICY "Admin Write" ON tender_projects FOR ALL TO authenticated USING (t
           }
         } catch (e) {
           failedKeys.push(spec.key);
-=======
-            }
-          }
-        } catch (e) {
->>>>>>> dd102478afaf57b52c14300be61ea4675b185e46
           console.error('[SplitFiles] Save error for', refSlug, e);
         }
       }
       if (savedSummary.length && typeof saveStateLocal === 'function') {
         try { saveStateLocal(); } catch (e) {}
       }
-<<<<<<< HEAD
       return { ok: failedKeys.length === 0, saved: savedSummary, failed: failedKeys };
-=======
-      return { ok: true, saved: savedSummary };
->>>>>>> dd102478afaf57b52c14300be61ea4675b185e46
     }
 
     async function loadModuleFilesFromCloud(modKey, slug) {
@@ -9571,7 +9521,6 @@ CREATE POLICY "Admin Write" ON tender_projects FOR ALL TO authenticated USING (t
       if (!(await axConfirm(msg, 'Lưu & Xuất bản lên Cloud'))) return;
       // 2) Ghi lên Cloud
       try {
-<<<<<<< HEAD
         // Ghi các dòng phụ (Mục 5, sơ đồ, tài liệu module) TRƯỚC; chỉ khi tất cả thành công mới ghi dòng chính.
         // Nhờ vậy dòng chính không bao giờ trỏ tới dòng phụ chưa lưu được (tránh mất dữ liệu).
         const [cttRes, orgRes, modRes] = await Promise.all([
@@ -9587,8 +9536,6 @@ CREATE POLICY "Admin Write" ON tender_projects FOR ALL TO authenticated USING (t
           showToast('CHƯA lưu dự án vì không ghi được: ' + failedParts.join('; ') + '. Dữ liệu cũ trên Cloud được giữ nguyên - hãy thử lại.', true);
           return;
         }
-=======
->>>>>>> dd102478afaf57b52c14300be61ea4675b185e46
         const savePayload = serializeUnifiedPayload({ forCloud: true, slug });
         const saveTs = new Date().toISOString();
         const res = await fetch(`${cfg.supabaseUrl}/rest/v1/tender_projects?on_conflict=slug`, {
@@ -9602,14 +9549,6 @@ CREATE POLICY "Admin Write" ON tender_projects FOR ALL TO authenticated USING (t
           projectStatus = 'ok';
           explicitSlug = true;
           setUrlSlug(slug);
-<<<<<<< HEAD
-=======
-          const [cttRes, orgRes, modRes] = await Promise.all([
-            saveCttToCloud(slug, null, false),
-            saveOrgFileToCloud(slug),
-            saveModuleFilesToCloud(slug)
-          ]);
->>>>>>> dd102478afaf57b52c14300be61ea4675b185e46
           const extras = [];
           if (orgRes && orgRes.isStaticVercel) extras.push('Sơ đồ tĩnh Vercel (0 KB Supabase)'); else if (orgRes && orgRes.ok && !orgRes.skipped && orgRes.kb) extras.push(`Sơ đồ WebP ${orgRes.kb} KB`);
           if (modRes && modRes.saved && modRes.saved.length) extras.push(`Tài liệu tách (${modRes.saved.join(', ')})`);
