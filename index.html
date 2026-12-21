@@ -4090,6 +4090,10 @@
               <span>Tải file lên</span>
               <input id="scheduleFileUploadInput" type="file" multiple accept=".pdf,image/*,.xlsx,.xls,.csv,.docx,.txt,.md,.json,.mpp,.xer,.zip" class="hidden" onchange="handleScheduleFilesUpload(event)" />
             </label>
+            <button type="button" onclick="openScheduleLinkModal()" class="admin-only inline-flex items-center gap-1.5 bg-sky-500 hover:bg-sky-400 text-white text-xs sm:text-sm font-bold px-3.5 py-2 rounded-lg transition shadow-sm">
+              <i data-lucide="link-2" class="w-4 h-4"></i>
+              <span>Dán đường link</span>
+            </button>
             <button id="btnSchedulePrintActive" type="button" onclick="printActiveScheduleFile()" disabled
               class="inline-flex items-center gap-1.5 bg-sky-500 hover:bg-sky-400 disabled:opacity-45 disabled:cursor-not-allowed text-white text-xs sm:text-sm font-semibold px-3.5 py-2 rounded-lg transition shadow-sm" title="In bản gốc file tiến độ đang xem">
               <i data-lucide="printer" class="w-4 h-4"></i>
@@ -4151,6 +4155,16 @@
           <div id="scheduleSidebarFilesPane" class="flex-1 flex flex-col gap-2 min-h-0">
             <div class="flex items-center justify-between px-1">
               <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Danh mục Tiến độ gốc</span>
+            </div>
+            <div class="admin-only flex items-center gap-1.5">
+              <label for="scheduleFileUploadInput" class="flex-1 inline-flex items-center justify-center gap-1 px-2.5 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-[11px] font-bold transition shadow-sm cursor-pointer" title="Tải file PDF, Excel hoặc hình ảnh tiến độ">
+                <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+                <span>PDF / Excel / Ảnh</span>
+              </label>
+              <button type="button" onclick="openScheduleLinkModal()" class="inline-flex items-center justify-center gap-1 px-2.5 py-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 border border-sky-200 text-sky-700 text-[11px] font-bold transition shrink-0" title="Dán đường link PDF / Google Drive tiến độ">
+                <i data-lucide="link-2" class="w-3.5 h-3.5"></i>
+                <span>Dán link</span>
+              </button>
             </div>
             <div class="relative">
               <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
@@ -4277,6 +4291,10 @@
                 <i data-lucide="folder-up" class="w-4 h-4"></i>
                 <span>Chọn file tiến độ</span>
               </label>
+              <button type="button" onclick="openScheduleLinkModal()" class="admin-only inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-600 text-white text-xs font-bold shadow-sm transition">
+                <i data-lucide="link-2" class="w-4 h-4"></i>
+                <span>Dán đường link</span>
+              </button>
               <button type="button" onclick="switchScheduleSubTab('timeline')" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-sky-50 hover:bg-sky-100 border border-sky-200 text-sky-700 text-xs font-bold transition">
                 <i data-lucide="git-commit-horizontal" class="w-4 h-4"></i>
                 <span>Mở Tổng hợp Timeline</span>
@@ -19653,7 +19671,12 @@ Trả về JSON array: [{"id":"ID vị trí","jdDuties":"Nhiệm vụ trích xu�
     function downloadScheduleFileById(id) {
       const arr = ensureScheduleFilesArray();
       const f = arr.find(x => x.id === id);
-      if (!f || !f.dataUrl) return;
+      if (!f) return;
+      if (f.url && !f.dataUrl) {
+        window.open(f.url, '_blank', 'noopener,noreferrer');
+        return;
+      }
+      if (!f.dataUrl) return;
       const a = document.createElement('a');
       a.href = f.dataUrl;
       a.download = f.name || 'tien-do-thi-cong';
@@ -19680,7 +19703,15 @@ Trả về JSON array: [{"id":"ID vị trí","jdDuties":"Nhiệm vụ trích xu�
     function openActiveScheduleFileNewTab() {
       const arr = ensureScheduleFilesArray();
       const f = arr.find(x => x.id === activeScheduleFileId);
-      if (!f || !f.dataUrl) {
+      if (!f) {
+        showToast('Chưa có file tiến độ gốc để mở', true);
+        return;
+      }
+      if (f.url && !f.dataUrl) {
+        window.open(f.url, '_blank', 'noopener,noreferrer');
+        return;
+      }
+      if (!f.dataUrl) {
         showToast('Chưa có file tiến độ gốc để mở', true);
         return;
       }
@@ -19701,7 +19732,16 @@ Trả về JSON array: [{"id":"ID vị trí","jdDuties":"Nhiệm vụ trích xu�
     async function printActiveScheduleFile() {
       const arr = ensureScheduleFilesArray();
       const f = arr.find(x => x.id === activeScheduleFileId);
-      if (!f || !f.dataUrl) {
+      if (!f) {
+        showToast('Chưa có file tiến độ gốc để in', true);
+        return;
+      }
+      if (f.url && !f.dataUrl) {
+        window.open(f.url, '_blank', 'noopener,noreferrer');
+        showToast('Đang mở link tiến độ ở tab mới — bạn bấm In (Ctrl+P) trực tiếp tại trang đó');
+        return;
+      }
+      if (!f.dataUrl) {
         showToast('Chưa có file tiến độ gốc để in', true);
         return;
       }
@@ -19908,6 +19948,48 @@ Trả về JSON array: [{"id":"ID vị trí","jdDuties":"Nhiệm vụ trích xu�
       const badgeEl = document.getElementById('scheduleActiveBadge');
       if (badgeEl) badgeEl.textContent = kind.toUpperCase();
 
+      if (kind === 'link') {
+        const rawUrl = String(file.url || '').trim();
+        const embedInfo = (typeof getTempLinkEmbedInfo === 'function')
+          ? getTempLinkEmbedInfo(rawUrl)
+          : { type: 'iframe', src: rawUrl, badge: 'WEB LINK' };
+        const noteHtml = file.note ? `<p class="text-xs text-slate-600 mt-1">${escapeHtml(file.note)}</p>` : '';
+        let bodyHtml = '';
+        if (embedInfo.type === 'image') {
+          bodyHtml = `<div class="p-4 flex justify-center bg-slate-50/70"><img src="${escapeHtml(embedInfo.src)}" alt="${escapeHtml(file.name)}" class="max-w-full max-h-[75vh] object-contain rounded-xl shadow-sm" /></div>`;
+        } else if (embedInfo.type === 'pdf-link' && embedInfo.src) {
+          bodyHtml = `<div class="px-4 py-1.5 bg-amber-50/80 border-b border-amber-100 text-[11px] text-amber-800 flex items-center gap-1.5"><i data-lucide="info" class="w-3.5 h-3.5 shrink-0"></i><span>Nếu trình duyệt hoặc máy chủ nguồn chặn hiển thị PDF trực tiếp, hãy bấm <strong>Mở tab mới</strong> ở góc phải để xem &amp; in toàn màn hình.</span></div><div class="w-full h-[75vh] min-h-[480px] bg-slate-100"><iframe src="${escapeHtml(embedInfo.src)}" title="${escapeHtml(file.name)}" class="w-full h-full border-0 bg-white" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe></div>`;
+        } else if (embedInfo.src) {
+          bodyHtml = `<div class="px-4 py-1.5 bg-amber-50/80 border-b border-amber-100 text-[11px] text-amber-800 flex items-center gap-1.5"><i data-lucide="info" class="w-3.5 h-3.5 shrink-0"></i><span>Nếu trang ngoài chặn nhúng trực tiếp (OneDrive / SharePoint / nội bộ), hãy bấm <strong>Mở tab mới</strong> ở góc phải để xem đầy đủ.</span></div><div class="w-full h-[75vh] min-h-[480px] bg-slate-100"><iframe src="${escapeHtml(embedInfo.src)}" title="${escapeHtml(file.name)}" class="w-full h-full border-0 bg-white" referrerpolicy="no-referrer-when-downgrade" sandbox="${getTempLinkSandboxAttr(embedInfo.src)}" allowfullscreen></iframe></div>`;
+        } else {
+          bodyHtml = `<div class="p-8 text-center text-sm text-slate-500">Nhấn nút <strong>Mở tab mới</strong> ở trên để xem nội dung tiến độ.</div>`;
+        }
+        container.innerHTML = `<div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="px-4 py-3 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-2">
+                <span class="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase bg-sky-100 text-sky-700 shrink-0">${escapeHtml(embedInfo.badge)}</span>
+                <a href="${escapeHtml(rawUrl)}" target="_blank" rel="noopener noreferrer" class="text-xs font-semibold text-blue-600 hover:underline truncate">${escapeHtml(rawUrl)}</a>
+              </div>
+              ${noteHtml}
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button type="button" data-copy-url="${escapeHtml(rawUrl)}" onclick="copyTempLinkUrl(this.dataset.copyUrl)" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 text-slate-700 text-xs font-semibold transition">
+                <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                <span>Sao chép</span>
+              </button>
+              <a href="${escapeHtml(rawUrl)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition shadow-sm">
+                <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                <span>Mở tab mới</span>
+              </a>
+            </div>
+          </div>
+          ${bodyHtml}
+        </div>`;
+        if (window.lucide && typeof lucide.createIcons === 'function') lucide.createIcons();
+        return;
+      }
+
       if (kind === 'image') {
         if (zoomCtrl) { zoomCtrl.classList.remove('hidden'); zoomCtrl.classList.add('flex'); }
         const lbl = document.getElementById('scheduleZoomLabel');
@@ -20020,6 +20102,7 @@ Trả về JSON array: [{"id":"ID vị trí","jdDuties":"Nhiệm vụ trích xu�
             docx: ['file-type-2', 'text-indigo-600'],
             xlsx: ['file-spreadsheet', 'text-emerald-600'],
             text: ['file-code', 'text-slate-500'],
+            link: ['link-2', 'text-sky-600'],
             other: ['calendar-range', 'text-amber-600']
           };
           listEl.innerHTML = filtered.map(f => {
@@ -20031,11 +20114,11 @@ Trả về JSON array: [{"id":"ID vị trí","jdDuties":"Nhiệm vụ trích xu�
                 <i data-lucide="${ic}" class="w-4 h-4 shrink-0 ${col}"></i>
                 <div class="min-w-0">
                   <div class="text-xs font-semibold truncate">${escapeHtml(f.name)}</div>
-                  <div class="text-[10px] text-slate-400 tabular-nums">${formatFileSizeShort(f.size)} • ${escapeHtml(f.uploadedAt || '')}</div>
+                  <div class="text-[10px] text-slate-400 tabular-nums">${kind === 'link' ? 'Đường link' : formatFileSizeShort(f.size)} • ${escapeHtml(f.uploadedAt || '')}</div>
                 </div>
               </div>
-              <button type="button" onclick="event.stopPropagation(); downloadScheduleFileById('${f.id}')" title="Tải về" class="p-1.5 rounded-lg text-emerald-600 hover:bg-emerald-50 shrink-0">
-                <i data-lucide="download" class="w-3.5 h-3.5"></i>
+              <button type="button" onclick="event.stopPropagation(); downloadScheduleFileById('${f.id}')" title="${kind === 'link' ? 'Mở đường link' : 'Tải về'}" class="p-1.5 rounded-lg ${kind === 'link' ? 'text-sky-600 hover:bg-sky-50' : 'text-emerald-600 hover:bg-emerald-50'} shrink-0">
+                <i data-lucide="${kind === 'link' ? 'external-link' : 'download'}" class="w-3.5 h-3.5"></i>
               </button>
             </div>`;
           }).join('');
@@ -20044,6 +20127,8 @@ Trả về JSON array: [{"id":"ID vị trí","jdDuties":"Nhiệm vụ trích xu�
 
       const activeFile = arr.find(f => f.id === activeScheduleFileId);
       if (dlHeaderBtn) dlHeaderBtn.disabled = !activeFile;
+      const printHeaderBtn = document.getElementById('btnSchedulePrintActive');
+      if (printHeaderBtn) printHeaderBtn.disabled = !activeFile;
 
       if (!activeFile) {
         if (emptyEl) emptyEl.classList.remove('hidden');
@@ -20055,8 +20140,11 @@ Trả về JSON array: [{"id":"ID vị trí","jdDuties":"Nhiệm vụ trích xu�
         if (toolbarEl) toolbarEl.classList.remove('hidden');
         const nameEl = document.getElementById('scheduleActiveName');
         const metaEl = document.getElementById('scheduleActiveMeta');
+        const activeKind = detectTempFileKind(activeFile);
         if (nameEl) nameEl.textContent = activeFile.name;
-        if (metaEl) metaEl.textContent = `${formatFileSizeShort(activeFile.size)} • Tải lên: ${activeFile.uploadedAt || ''}`;
+        if (metaEl) metaEl.textContent = activeKind === 'link'
+          ? `Đường link • Thêm lúc: ${activeFile.uploadedAt || ''}`
+          : `${formatFileSizeShort(activeFile.size)} • Tải lên: ${activeFile.uploadedAt || ''}`;
         renderScheduleFilePreview(activeFile);
       }
       if (window.lucide) window.lucide.createIcons();
@@ -22241,6 +22329,43 @@ Trả về JSON array: [{"id":"ID vị trí","jdDuties":"Nhiệm vụ trích xu�
     </div>
   </div>
 
+  <!-- Modal Dán Đường Link cho Phân hệ 2: 1. Tiến độ gốc -->
+  <div id="scheduleLinkModal" class="no-print hidden fixed inset-0 z-[120] bg-slate-900/50 backdrop-blur-[2px] flex items-center justify-center p-4" onclick="if(event.target===this) closeScheduleLinkModal()">
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-lg w-full overflow-hidden">
+      <div class="px-5 py-3.5 bg-gradient-to-r from-[#0b1f3a] to-[#173b66] text-white flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <i data-lucide="link-2" class="w-4 h-4 text-amber-300"></i>
+          <h3 class="text-sm font-bold">Dán đường link PDF — 1. Tiến độ gốc</h3>
+        </div>
+        <button type="button" onclick="closeScheduleLinkModal()" class="p-1 rounded-lg hover:bg-white/15 text-white/80 hover:text-white transition">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <form onsubmit="saveScheduleLinkItem(event)" class="p-5 space-y-3.5">
+        <div>
+          <label for="scheduleLinkUrlInput" class="block text-xs font-bold text-slate-700 mb-1">Đường link PDF / Tiến độ (URL) <span class="text-rose-500">*</span></label>
+          <input id="scheduleLinkUrlInput" type="url" required placeholder="https://drive.google.com/file/d/... hoặc link .pdf, Google Sheets, ảnh Gantt..."
+            class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          <p class="text-[11px] text-slate-500 mt-1">Hỗ trợ link Google Drive (chế độ Bất kỳ ai có đường liên kết đều xem được), link <code>.pdf</code> trực tiếp, Google Sheets hoặc ảnh Gantt — hiển thị ngay mà tốn <strong>0 byte Egress Supabase</strong>.</p>
+        </div>
+        <div>
+          <label for="scheduleLinkTitleInput" class="block text-xs font-bold text-slate-700 mb-1">Tên hiển thị (tùy chọn)</label>
+          <input id="scheduleLinkTitleInput" type="text" placeholder="VD: Master Schedule Rev.02 — Tiến độ tổng thể (PDF)"
+            class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        </div>
+        <div>
+          <label for="scheduleLinkNoteInput" class="block text-xs font-bold text-slate-700 mb-1">Ghi chú ngắn (tùy chọn)</label>
+          <textarea id="scheduleLinkNoteInput" rows="2" placeholder="Mô tả phiên bản tiến độ, ngày cập nhật hoặc phạm vi..."
+            class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
+        </div>
+        <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
+          <button type="button" onclick="closeScheduleLinkModal()" class="px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-50 transition">Hủy</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow-sm transition">Lưu đường link</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <script>
     // =========================================================================
     // EMBEDDED CBC HỒ SƠ SỐ CONTROLLER (PHÂN HỆ 5: QA-QC • PHÂN HỆ 6: THUYẾT MINH)
@@ -22715,7 +22840,8 @@ Trả về JSON array: [{"id":"ID vị trí","jdDuties":"Nhiệm vụ trích xu�
       if (/\.(png|jpe?g|webp|gif|svg|bmp)(\?.*)?$/i.test(url)) {
         return { type: 'image', src: url, badge: 'IMAGE LINK' };
       }
-      const gdriveFile = url.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/i);
+      const gdriveFile = url.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/i)
+        || url.match(/drive\.google\.com\/(?:open|uc)\?(?:[^#]*&)?id=([a-zA-Z0-9_-]+)/i);
       if (gdriveFile) {
         return { type: 'iframe', src: `https://drive.google.com/file/d/${gdriveFile[1]}/preview`, badge: 'GOOGLE DRIVE' };
       }
@@ -22726,6 +22852,9 @@ Trả về JSON array: [{"id":"ID vị trí","jdDuties":"Nhiệm vụ trích xu�
       const yt = url.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/)([a-zA-Z0-9_-]{11})/i);
       if (yt) {
         return { type: 'iframe', src: `https://www.youtube.com/embed/${yt[1]}`, badge: 'YOUTUBE' };
+      }
+      if (/\.pdf(\?.*|#.*)?$/i.test(url)) {
+        return { type: 'pdf-link', src: url, badge: 'PDF LINK' };
       }
       return { type: 'iframe', src: url, badge: 'WEB LINK' };
     }
@@ -22778,6 +22907,73 @@ Trả về JSON array: [{"id":"ID vị trí","jdDuties":"Nhiệm vụ trích xu�
       if (typeof renderTempDrawings === 'function') renderTempDrawings();
       closeTempLinkModal();
       if (typeof showToast === 'function') showToast('Đã thêm đường link vào Công tác tạm');
+    }
+
+    function openScheduleLinkModal() {
+      if (typeof isAdmin === 'undefined' || !isAdmin) {
+        if (typeof showToast === 'function') showToast('Chỉ Admin mới có quyền thêm đường link tiến độ', true);
+        return;
+      }
+      const m = document.getElementById('scheduleLinkModal');
+      if (!m) return;
+      const u = document.getElementById('scheduleLinkUrlInput');
+      const t = document.getElementById('scheduleLinkTitleInput');
+      const n = document.getElementById('scheduleLinkNoteInput');
+      if (u) u.value = '';
+      if (t) t.value = '';
+      if (n) n.value = '';
+      m.classList.remove('hidden');
+      if (window.lucide && typeof lucide.createIcons === 'function') lucide.createIcons();
+      setTimeout(() => { if (u) u.focus(); }, 40);
+    }
+
+    function closeScheduleLinkModal() {
+      const m = document.getElementById('scheduleLinkModal');
+      if (m) m.classList.add('hidden');
+    }
+
+    function saveScheduleLinkItem(e) {
+      if (e) e.preventDefault();
+      if (typeof isAdmin === 'undefined' || !isAdmin) {
+        if (typeof showToast === 'function') showToast('Chỉ Admin mới có quyền lưu đường link tiến độ', true);
+        return;
+      }
+      let url = (document.getElementById('scheduleLinkUrlInput')?.value || '').trim();
+      let title = (document.getElementById('scheduleLinkTitleInput')?.value || '').trim();
+      const note = (document.getElementById('scheduleLinkNoteInput')?.value || '').trim();
+      url = sanitizeHttpUrl(url);
+      if (!url) {
+        if (typeof showToast === 'function') showToast('Đường link không hợp lệ — chỉ chấp nhận http:// hoặc https://', true);
+        return;
+      }
+      if (!title) {
+        try {
+          const u = new URL(url);
+          const lastSeg = decodeURIComponent((u.pathname || '').split('/').filter(Boolean).pop() || '');
+          title = (lastSeg && /\.pdf$/i.test(lastSeg))
+            ? lastSeg.slice(0, 72)
+            : (u.hostname.replace(/^www\./, '') + (u.pathname && u.pathname !== '/' ? u.pathname : '')).slice(0, 64);
+        } catch (err) {
+          title = url.slice(0, 64);
+        }
+      }
+      const arr = ensureScheduleFilesArray();
+      const item = {
+        id: 'sl_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+        kind: 'link',
+        name: title,
+        url: url,
+        note: note,
+        mime: 'text/uri-list',
+        size: 0,
+        uploadedAt: new Date().toLocaleString('vi-VN')
+      };
+      arr.unshift(item);
+      activeScheduleFileId = item.id;
+      if (typeof saveStateLocal === 'function') try { saveStateLocal(); } catch (err) {}
+      if (typeof renderScheduleFiles === 'function') renderScheduleFiles();
+      closeScheduleLinkModal();
+      if (typeof showToast === 'function') showToast('Đã gắn đường link tiến độ (0 byte Egress Supabase)');
     }
 
 
