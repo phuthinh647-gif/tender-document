@@ -6849,9 +6849,17 @@ CREATE POLICY "Admin Write" ON tender_projects FOR ALL TO authenticated USING (t
             <input id="roleNameZh" type="text" placeholder="如: 洁净室板材安装班组" class="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-sky-500 focus:outline-none" />
           </div>
         </div>
-        <div>
-          <label for="roleDefaultVal" class="block text-xs font-semibold text-slate-600 mb-1">Số lượng mặc định mỗi kỳ làm việc</label>
-          <input id="roleDefaultVal" type="number" min="0" value="10" class="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm" />
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="roleDefaultVal" class="block text-xs font-semibold text-slate-600 mb-1">Số lượng mặc định / kỳ</label>
+            <input id="roleDefaultVal" type="number" min="0" value="10" class="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm" />
+          </div>
+          <div>
+            <label for="roleInsertOrder" class="block text-xs font-semibold text-slate-600 mb-1">Số thứ tự trong bảng</label>
+            <select id="roleInsertOrder" class="w-full border border-slate-200 rounded-lg px-2.5 py-2 text-sm bg-white focus:ring-2 focus:ring-sky-500 focus:outline-none">
+              <option value="-1">Cuối danh sách</option>
+            </select>
+          </div>
         </div>
       </div>
       <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
@@ -11353,13 +11361,29 @@ CREATE POLICY "Admin Write" ON tender_projects FOR ALL TO authenticated USING (t
           </tr>
       `;
 
+      const staffLen = state.staffRoles.length;
       state.staffRoles.forEach((role, rIdx) => {
         html += `
           <tr class="hover:bg-slate-50">
             <td class="sticky-col px-3 py-1.5 border-r border-slate-200">
-              <div class="font-semibold text-slate-800 leading-snug">${escapeHtml(roleNameParts(role)[0])}</div>
-              ${roleNameParts(role)[1] ? `<div class="text-[11px] font-medium text-sky-700 leading-snug">${escapeHtml(roleNameParts(role)[1])}</div>` : ''}
-              <div class="text-[10px] text-slate-400">${escapeHtml(roleGroupDisplay(role.group))}</div>
+              <div class="flex items-start gap-2">
+                <div class="admin-only no-print ${!isAdmin ? 'hidden' : 'flex'} flex-col items-center gap-0.5 pt-0.5 shrink-0">
+                  <input type="number" min="1" max="${staffLen}" value="${rIdx + 1}" title="Nhập số thứ tự mới (1–${staffLen})"
+                    onchange="moveManpowerRoleTo('staff', ${rIdx}, this.value)" onclick="event.stopPropagation()"
+                    class="w-8 px-1 py-0.5 text-center text-[10px] font-bold text-sky-800 bg-sky-50 border border-sky-200 rounded focus:outline-none focus:ring-1 focus:ring-sky-500 tabular-nums" />
+                  <div class="flex items-center gap-0.5">
+                    <button type="button" onclick="moveManpowerRole('staff', ${rIdx}, -1)" ${rIdx === 0 ? 'disabled' : ''} title="Đưa lên trên"
+                      class="w-4 h-4 flex items-center justify-center rounded bg-slate-100 hover:bg-sky-100 text-slate-600 hover:text-sky-700 disabled:opacity-30 text-[9px] leading-none">▲</button>
+                    <button type="button" onclick="moveManpowerRole('staff', ${rIdx}, 1)" ${rIdx === staffLen - 1 ? 'disabled' : ''} title="Đưa xuống dưới"
+                      class="w-4 h-4 flex items-center justify-center rounded bg-slate-100 hover:bg-sky-100 text-slate-600 hover:text-sky-700 disabled:opacity-30 text-[9px] leading-none">▼</button>
+                  </div>
+                </div>
+                <div class="min-w-0 flex-1">
+                  <div class="font-semibold text-slate-800 leading-snug">${escapeHtml(roleNameParts(role)[0])}</div>
+                  ${roleNameParts(role)[1] ? `<div class="text-[11px] font-medium text-sky-700 leading-snug">${escapeHtml(roleNameParts(role)[1])}</div>` : ''}
+                  <div class="text-[10px] text-slate-400">${escapeHtml(roleGroupDisplay(role.group))}</div>
+                </div>
+              </div>
             </td>
             ${role.values.map((val, pIdx) => `
               <td class="p-0.5 text-center border-r border-slate-100 ${periods[pIdx].isHoliday ? 'holiday-hatch' : (periods[pIdx].isRainy ? 'rainy-hatch' : '')}" style="${periods[pIdx].isHoliday ? '' : getHeatColor(val, maxStaffCell, true)}">
@@ -11388,12 +11412,28 @@ CREATE POLICY "Admin Write" ON tender_projects FOR ALL TO authenticated USING (t
           </tr>
       `;
 
+      const workerLen = state.workerTrades.length;
       state.workerTrades.forEach((trade, wIdx) => {
         html += `
           <tr class="hover:bg-slate-50">
             <td class="sticky-col px-3 py-1.5 border-r border-slate-200">
-              <div class="font-semibold text-slate-800 leading-snug">${escapeHtml(roleNameParts(trade)[0])}</div>
-              ${roleNameParts(trade)[1] ? `<div class="text-[11px] font-medium text-amber-700 leading-snug">${escapeHtml(roleNameParts(trade)[1])}</div>` : ''}
+              <div class="flex items-start gap-2">
+                <div class="admin-only no-print ${!isAdmin ? 'hidden' : 'flex'} flex-col items-center gap-0.5 pt-0.5 shrink-0">
+                  <input type="number" min="1" max="${workerLen}" value="${wIdx + 1}" title="Nhập số thứ tự mới (1–${workerLen})"
+                    onchange="moveManpowerRoleTo('worker', ${wIdx}, this.value)" onclick="event.stopPropagation()"
+                    class="w-8 px-1 py-0.5 text-center text-[10px] font-bold text-amber-800 bg-amber-50 border border-amber-200 rounded focus:outline-none focus:ring-1 focus:ring-amber-500 tabular-nums" />
+                  <div class="flex items-center gap-0.5">
+                    <button type="button" onclick="moveManpowerRole('worker', ${wIdx}, -1)" ${wIdx === 0 ? 'disabled' : ''} title="Đưa lên trên"
+                      class="w-4 h-4 flex items-center justify-center rounded bg-slate-100 hover:bg-amber-100 text-slate-600 hover:text-amber-700 disabled:opacity-30 text-[9px] leading-none">▲</button>
+                    <button type="button" onclick="moveManpowerRole('worker', ${wIdx}, 1)" ${wIdx === workerLen - 1 ? 'disabled' : ''} title="Đưa xuống dưới"
+                      class="w-4 h-4 flex items-center justify-center rounded bg-slate-100 hover:bg-amber-100 text-slate-600 hover:text-amber-700 disabled:opacity-30 text-[9px] leading-none">▼</button>
+                  </div>
+                </div>
+                <div class="min-w-0 flex-1">
+                  <div class="font-semibold text-slate-800 leading-snug">${escapeHtml(roleNameParts(trade)[0])}</div>
+                  ${roleNameParts(trade)[1] ? `<div class="text-[11px] font-medium text-amber-700 leading-snug">${escapeHtml(roleNameParts(trade)[1])}</div>` : ''}
+                </div>
+              </div>
             </td>
             ${trade.values.map((val, pIdx) => `
               <td class="p-0.5 text-center border-r border-slate-100 ${periods[pIdx].isHoliday ? 'holiday-hatch' : (periods[pIdx].isRainy ? 'rainy-hatch' : '')}" style="${periods[pIdx].isHoliday ? '' : getHeatColor(val, maxWorkerCell, false)}">
@@ -12025,12 +12065,53 @@ CREATE POLICY "Admin Write" ON tender_projects FOR ALL TO authenticated USING (t
       }
     });
 
-    // Role Modal
+    // Role Modal & Manpower Row Reordering
+    function populateRoleInsertOrder() {
+      const sel = document.getElementById('roleInsertOrder');
+      const typeEl = document.getElementById('roleType');
+      if (!sel || !typeEl || typeof state === 'undefined' || !state) return;
+      const list = typeEl.value === 'staff' ? (state.staffRoles || []) : (state.workerTrades || []);
+      let opts = `<option value="-1">Cuối danh sách (STT ${list.length + 1})</option>`;
+      list.forEach((item, idx) => {
+        const label = String(item.name || '').slice(0, 36);
+        const prefix = idx === 0 ? `STT 1 — Đầu bảng (trên ${label})` : `STT ${idx + 1} — Trên "${label}"`;
+        opts += `<option value="${idx}">${escapeHtml(prefix)}</option>`;
+      });
+      sel.innerHTML = opts;
+      sel.value = '-1';
+    }
+
+    function moveManpowerRole(kind, fromIdx, delta) {
+      if (typeof isAdmin === 'undefined' || !isAdmin) return;
+      const list = kind === 'staff' ? state.staffRoles : state.workerTrades;
+      if (!Array.isArray(list)) return;
+      const toIdx = fromIdx + delta;
+      if (fromIdx < 0 || fromIdx >= list.length || toIdx < 0 || toIdx >= list.length) return;
+      const [item] = list.splice(fromIdx, 1);
+      list.splice(toIdx, 0, item);
+      renderAll();
+    }
+
+    function moveManpowerRoleTo(kind, fromIdx, targetOneBased) {
+      if (typeof isAdmin === 'undefined' || !isAdmin) return;
+      const list = kind === 'staff' ? state.staffRoles : state.workerTrades;
+      if (!Array.isArray(list) || !list.length) return;
+      const parsed = parseInt(targetOneBased, 10);
+      if (isNaN(parsed)) { renderAll(); return; }
+      const toIdx = Math.max(0, Math.min(list.length - 1, parsed - 1));
+      if (toIdx === fromIdx) { renderAll(); return; }
+      const [item] = list.splice(fromIdx, 1);
+      list.splice(toIdx, 0, item);
+      renderAll();
+      showToast(`Đã chuyển "${item.name}" sang STT ${toIdx + 1}`);
+    }
+
     function closeRoleModal() {
       const m = document.getElementById('roleModal');
       m.classList.add('hidden');
       m.classList.remove('flex');
     }
+    document.getElementById('roleType').addEventListener('change', populateRoleInsertOrder);
     document.getElementById('btnAddRoleModal').addEventListener('click', () => {
       document.getElementById('roleName').value = '';
       document.getElementById('roleNameEn').value = '';
@@ -12038,6 +12119,7 @@ CREATE POLICY "Admin Write" ON tender_projects FOR ALL TO authenticated USING (t
       delete document.getElementById('roleNameEn').dataset.touched;
       delete document.getElementById('roleNameZh').dataset.touched;
       document.getElementById('roleGroup').value = '';
+      populateRoleInsertOrder();
       const m = document.getElementById('roleModal');
       m.classList.remove('hidden');
       m.classList.add('flex');
@@ -12051,6 +12133,7 @@ CREATE POLICY "Admin Write" ON tender_projects FOR ALL TO authenticated USING (t
       let nameZh = document.getElementById('roleNameZh').value.trim();
       const group = document.getElementById('roleGroup').value.trim() || (type === 'staff' ? 'Giám sát xây dựng' : 'Công nhân');
       const defVal = Math.max(0, parseInt(document.getElementById('roleDefaultVal').value, 10) || 0);
+      const orderRaw = parseInt(document.getElementById('roleInsertOrder')?.value ?? '-1', 10);
       if (!name) {
         showToast('Vui lòng nhập tên vị trí / tổ đội');
         return;
@@ -12062,11 +12145,18 @@ CREATE POLICY "Admin Write" ON tender_projects FOR ALL TO authenticated USING (t
       }
       if (name && (document.getElementById('roleNameEn').dataset.touched === '1' || document.getElementById('roleNameZh').dataset.touched === '1')) learnTranslation(name, nameEn, nameZh);
       const vals = Array.from({ length: state.project.numPeriods }, (_, i) => i === state.project.holidayPeriodIndex ? 0 : defVal);
-      if (type === 'staff') state.staffRoles.push({ id: 's_' + Date.now(), group, name, nameEn, nameZh, values: vals });
-      else state.workerTrades.push({ id: 'w_' + Date.now(), group: 'Công nhân', name, nameEn, nameZh, values: vals });
+      const targetList = type === 'staff' ? state.staffRoles : state.workerTrades;
+      const newObj = type === 'staff'
+        ? { id: 's_' + Date.now(), group, name, nameEn, nameZh, values: vals }
+        : { id: 'w_' + Date.now(), group: 'Công nhân', name, nameEn, nameZh, values: vals };
+      if (!isNaN(orderRaw) && orderRaw >= 0 && orderRaw <= targetList.length) {
+        targetList.splice(orderRaw, 0, newObj);
+      } else {
+        targetList.push(newObj);
+      }
       closeRoleModal();
       renderAll();
-      showToast('Đã thêm vị trí nhân sự mới');
+      showToast(`Đã thêm "${name}" vào STT ${targetList.indexOf(newObj) + 1}`);
     });
 
     function updateHolidayPeriodPreviewBadge() {
