@@ -9155,14 +9155,21 @@ CREATE POLICY "Admin Write" ON tender_projects FOR ALL TO authenticated USING (t
       const candidates = [
         { ext: 'webp', type: 'image' },
         { ext: 'pdf',  type: 'pdf'   },
+        { ext: 'PDF',  type: 'pdf'   },
         { ext: 'png',  type: 'image' },
         { ext: 'jpg',  type: 'image' },
-        { ext: 'jpeg', type: 'image' }
+        { ext: 'jpeg', type: 'image' },
+        { ext: 'PNG',  type: 'image' },
+        { ext: 'JPG',  type: 'image' }
       ];
+      const basePrefix = (typeof location !== 'undefined' && /^https?:/i.test(location.protocol)) ? '/assets/org/' : 'assets/org/';
       for (const c of candidates) {
-        const url = `assets/org/${safeSlug}.${c.ext}`;
+        const url = `${basePrefix}${safeSlug}.${c.ext}`;
         try {
-          const headRes = await fetch(url, { method: 'HEAD', cache: 'no-cache' });
+          let headRes = await fetch(url, { method: 'HEAD', cache: 'no-cache' });
+          if (headRes.status === 405) {
+            headRes = await fetch(url, { method: 'GET', headers: { Range: 'bytes=0-0' }, cache: 'no-cache' });
+          }
           const ct = (headRes.headers.get('content-type') || '').toLowerCase();
           if (!headRes.ok || ct.includes('text/html')) continue;
           if (c.type === 'pdf') {
@@ -9422,18 +9429,23 @@ CREATE POLICY "Admin Write" ON tender_projects FOR ALL TO authenticated USING (t
       for (const spec of SPLIT_MODULE_FILE_SPECS) {
         const refSlug = spec.prefix + target;
         const arr = Array.isArray(state[spec.stateKey]) ? state[spec.stateKey] : [];
+        const staticItems = arr.filter(x => x && x.isStaticVercel);
+        const cloudItems = arr.filter(x => x && !x.isStaticVercel);
         const existingRef = state._splitFiles && state._splitFiles[spec.key];
         const wasLoaded = !!window._splitFilesLoaded[refSlug];
-        // If untouched lazy-loaded module (not opened in this session and array empty), skip overwriting existing Cloud row
-        if (arr.length === 0 && existingRef && !wasLoaded) {
+        // If untouched lazy-loaded module (not opened in this session and no cloud items), skip overwriting existing Cloud row
+        if (cloudItems.length === 0 && existingRef && !wasLoaded) {
           continue;
         }
-        if (arr.length === 0 && !existingRef) {
+        if (cloudItems.length === 0 && !existingRef) {
           continue;
         }
         try {
-          const optItems = await optimizeModuleFileItems(arr, target, spec.key);
-          state[spec.stateKey] = optItems;
+          const optItems = await optimizeModuleFileItems(cloudItems, target, spec.key);
+          const restoredMem = (spec.key === 'sched' && typeof sortScheduleFilesByPriority === 'function')
+            ? sortScheduleFilesByPriority([...optItems, ...staticItems])
+            : [...optItems, ...staticItems];
+          state[spec.stateKey] = restoredMem;
           const ts = new Date().toISOString();
           const fullRowData = { items: optItems };
           const fullBodyStr = JSON.stringify({ slug: refSlug, data: fullRowData, updated_at: ts });
@@ -9526,7 +9538,18 @@ CREATE POLICY "Admin Write" ON tender_projects FOR ALL TO authenticated USING (t
           loadedItems = row.data.items;
         }
         if (Array.isArray(loadedItems)) {
-          state[spec.stateKey] = loadedItems;
+          const prevArr = Array.isArray(state[spec.stateKey]) ? state[spec.stateKey] : [];
+          const staticItems = prevArr.filter(x => x && x.isStaticVercel);
+          const mergedItems = [...loadedItems];
+          for (const st of staticItems) {
+            if (st && !mergedItems.some(m => m && m.id === st.id)) mergedItems.push(st);
+          }
+          state[spec.stateKey] = (spec.key === 'sched' && typeof sortScheduleFilesByPriority === 'function')
+            ? sortScheduleFilesByPriority(mergedItems)
+            : mergedItems;
+          if (spec.key === 'sched' && typeof selectBestScheduleFile === 'function') {
+            selectBestScheduleFile();
+          }
           window._splitFilesLoaded[refSlug] = true;
           if (typeof saveStateLocal === 'function') {
             try { saveStateLocal(); } catch (e) {}
@@ -9545,30 +9568,91 @@ CREATE POLICY "Admin Write" ON tender_projects FOR ALL TO authenticated USING (t
     }
 
     window._staticSchedCheckedSlug = null;
+    window._staticSchedFoundCache = {};
+    window._staticSchedMissCache = {};
+
+    function isScheduleLinkItem(f) {
+      return !!(f && (f.kind === 'link' || f.url || f.mime === 'text/uri-list'));
+    }
+
+    function sortScheduleFilesByPriority(arr) {
+      if (!Array.isArray(arr)) return [];
+      const links = [], statics = [], others = [];
+      for (const f of arr) {
+        if (!f || typeof f !== 'object') continue;
+        if (isScheduleLinkItem(f)) links.push(f);
+        else if (f.isStaticVercel) statics.push(f);
+        else others.push(f);
+      }
+      return [...links, ...statics, ...others];
+    }
+
+    function selectBestScheduleFile(preferLink = true) {
+      const arr = ensureScheduleFilesArray();
+      if (!arr.length) { activeScheduleFileId = null; return; }
+      const current = arr.find(x => x && x.id === activeScheduleFileId);
+      const firstLink = arr.find(isScheduleLinkItem);
+      const firstStatic = arr.find(x => x && x.isStaticVercel);
+      // Priority: Link > Static Vercel (assets/schedule) > Uploaded Cloud file
+      if (preferLink && firstLink && (!current || current.isStaticVercel)) {
+        activeScheduleFileId = firstLink.id;
+        return;
+      }
+      if (!current) {
+        activeScheduleFileId = (firstLink || firstStatic || arr[0]).id;
+      }
+    }
+
+    function injectStaticScheduleItem(safeSlug, item) {
+      const arr = ensureScheduleFilesArray();
+      const staticId = 'static_sched_' + safeSlug;
+      // Remove any stale static schedule entries from other projects
+      for (let i = arr.length - 1; i >= 0; i--) {
+        if (arr[i] && arr[i].isStaticVercel && arr[i].id !== staticId) {
+          arr.splice(i, 1);
+        }
+      }
+      const existingIdx = arr.findIndex(x => x && x.id === staticId);
+      if (existingIdx >= 0) arr[existingIdx] = item;
+      else arr.push(item);
+      state.scheduleFiles = sortScheduleFilesByPriority(arr);
+      selectBestScheduleFile(true);
+      if (typeof renderScheduleFiles === 'function') renderScheduleFiles();
+    }
 
     async function tryLoadStaticScheduleFile(slug, force = false) {
       const target = String(slug || (typeof currentSlug !== 'undefined' ? currentSlug : '') || '').trim();
       if (!target) return false;
       const safeSlug = target.replace(/[^a-zA-Z0-9._-]/g, '');
       if (!safeSlug) return false;
-      if (!force && window._staticSchedCheckedSlug === safeSlug) return false;
+      if (!force && window._staticSchedFoundCache[safeSlug]) {
+        injectStaticScheduleItem(safeSlug, window._staticSchedFoundCache[safeSlug]);
+        return true;
+      }
+      if (!force && window._staticSchedMissCache[safeSlug]) return false;
       window._staticSchedCheckedSlug = safeSlug;
       const candidates = [
         { ext: 'pdf',  mime: 'application/pdf' },
+        { ext: 'PDF',  mime: 'application/pdf' },
         { ext: 'webp', mime: 'image/webp' },
         { ext: 'png',  mime: 'image/png' },
-        { ext: 'jpg',  mime: 'image/jpeg' }
+        { ext: 'jpg',  mime: 'image/jpeg' },
+        { ext: 'jpeg', mime: 'image/jpeg' },
+        { ext: 'PNG',  mime: 'image/png' },
+        { ext: 'JPG',  mime: 'image/jpeg' }
       ];
+      const basePrefix = (typeof location !== 'undefined' && /^https?:/i.test(location.protocol)) ? '/assets/schedule/' : 'assets/schedule/';
       for (const c of candidates) {
-        const url = `assets/schedule/${safeSlug}.${c.ext}`;
+        const url = `${basePrefix}${safeSlug}.${c.ext}`;
         try {
-          const headRes = await fetch(url, { method: 'HEAD', cache: 'no-cache' });
+          let headRes = await fetch(url, { method: 'HEAD', cache: 'no-cache' });
+          if (headRes.status === 405) {
+            headRes = await fetch(url, { method: 'GET', headers: { Range: 'bytes=0-0' }, cache: 'no-cache' });
+          }
           const ct = (headRes.headers.get('content-type') || '').toLowerCase();
           if (!headRes.ok || ct.includes('text/html')) continue;
           const sizeBytes = Number(headRes.headers.get('content-length') || 0);
-          const arr = ensureScheduleFilesArray();
           const staticId = 'static_sched_' + safeSlug;
-          const existingIdx = arr.findIndex(x => x && x.id === staticId);
           const item = {
             id: staticId,
             name: `${safeSlug}.${c.ext} (Vercel Static)`,
@@ -9578,23 +9662,23 @@ CREATE POLICY "Admin Write" ON tender_projects FOR ALL TO authenticated USING (t
             dataUrl: url,
             isStaticVercel: true
           };
-          if (existingIdx >= 0) arr[existingIdx] = item;
-          else arr.unshift(item);
-          if (!activeScheduleFileId) activeScheduleFileId = staticId;
-          if (typeof renderScheduleFiles === 'function') renderScheduleFiles();
+          window._staticSchedFoundCache[safeSlug] = item;
+          delete window._staticSchedMissCache[safeSlug];
+          injectStaticScheduleItem(safeSlug, item);
           return true;
         } catch (e) {}
       }
+      window._staticSchedMissCache[safeSlug] = true;
       return false;
     }
 
     async function loadScheduleFilesIfNeeded(slug) {
       const sl = slug || (typeof currentSlug !== 'undefined' ? currentSlug : '');
-      if (typeof tryLoadStaticScheduleFile === 'function') {
-        await tryLoadStaticScheduleFile(sl);
-      }
       if (typeof loadModuleFilesFromCloud === 'function') {
         await loadModuleFilesFromCloud('sched', sl);
+      }
+      if (typeof tryLoadStaticScheduleFile === 'function') {
+        await tryLoadStaticScheduleFile(sl);
       }
     }
 
@@ -18101,7 +18185,8 @@ Trả về JSON array: [{"id":"ID vị trí","jdDuties":"Nhiệm vụ trích xu�
         const splitMap = { ...(stateCopy._splitFiles || {}) };
         for (const spec of SPLIT_MODULE_FILE_SPECS) {
           const arr = Array.isArray(stateCopy[spec.stateKey]) ? stateCopy[spec.stateKey] : [];
-          if (arr.length > 0 || splitMap[spec.key]) {
+          const hasCloudItems = arr.some(x => x && !x.isStaticVercel);
+          if (hasCloudItems || splitMap[spec.key]) {
             splitMap[spec.key] = spec.prefix + targetSlug;
           }
           delete stateCopy[spec.stateKey];
@@ -18145,6 +18230,7 @@ Trả về JSON array: [{"id":"ID vị trí","jdDuties":"Nhiệm vụ trích xu�
       const { orgDossier, ...mobData } = cloudData;
       window._splitFilesLoaded = {};
       window._staticSchedCheckedSlug = null;
+      if (typeof activeScheduleFileId !== 'undefined') activeScheduleFileId = null;
       if (mobData && mobData.project) {
         state = mobData;
         if (typeof activeModule !== 'undefined') {
@@ -18153,6 +18239,10 @@ Trả về JSON array: [{"id":"ID vị trí","jdDuties":"Nhiệm vụ trích xu�
           } else if (state._splitFiles && typeof loadModuleFilesFromCloud === 'function') {
             const modMap = { temp: 'temp', qaqc: 'qaqc', narrative: 'narr', me: 'me' };
             if (modMap[activeModule]) loadModuleFilesFromCloud(modMap[activeModule], slug);
+          }
+          if (activeModule === 'narrative' && typeof cbcEmbeddedState !== 'undefined' && cbcEmbeddedState?.narrative?.dossierId === 'ctt' && typeof loadCttFromCloud === 'function' && slug) {
+            window._cttCloudLoadedSlug = slug;
+            loadCttFromCloud(slug);
           }
         }
       }
@@ -18848,6 +18938,8 @@ Trả về JSON array: [{"id":"ID vị trí","jdDuties":"Nhiệm vụ trích xu�
         let bodyHtml = '';
         if (embedInfo.type === 'image') {
           bodyHtml = `<div class="p-4 flex justify-center bg-slate-50/70"><img src="${escapeHtml(embedInfo.src)}" alt="${escapeHtml(file.name)}" class="max-w-full max-h-[72vh] object-contain rounded-xl shadow-sm" /></div>`;
+        } else if (embedInfo.type === 'pdf-link' && embedInfo.src) {
+          bodyHtml = `<div class="px-4 py-1.5 bg-amber-50/80 border-b border-amber-100 text-[11px] text-amber-800 flex items-center gap-1.5"><i data-lucide="info" class="w-3.5 h-3.5 shrink-0"></i><span>Nếu trình duyệt hoặc máy chủ nguồn chặn hiển thị PDF trực tiếp, hãy bấm <strong>Mở tab mới</strong> ở góc phải để xem đầy đủ.</span></div><div class="w-full h-[72vh] min-h-[440px] bg-slate-100"><iframe src="${escapeHtml(embedInfo.src)}" title="${escapeHtml(file.name)}" class="w-full h-full border-0 bg-white" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe></div>`;
         } else if (embedInfo.src) {
           bodyHtml = `<div class="px-4 py-1.5 bg-amber-50/80 border-b border-amber-100 text-[11px] text-amber-800 flex items-center gap-1.5"><i data-lucide="info" class="w-3.5 h-3.5 shrink-0"></i><span>Nếu trang ngoài chặn nhúng trực tiếp (OneDrive / SharePoint / nội bộ), hãy bấm <strong>Mở tab mới</strong> ở góc phải để xem đầy đủ.</span></div><div class="w-full h-[72vh] min-h-[440px] bg-slate-100"><iframe src="${escapeHtml(embedInfo.src)}" title="${escapeHtml(file.name)}" class="w-full h-full border-0 bg-white" referrerpolicy="no-referrer-when-downgrade" sandbox="${getTempLinkSandboxAttr(embedInfo.src)}" allowfullscreen></iframe></div>`;
         } else {
@@ -19016,8 +19108,6 @@ Trả về JSON array: [{"id":"ID vị trí","jdDuties":"Nhiệm vụ trích xu�
 
       const activeFile = arr.find(f => f.id === activeTempFileId);
       if (dlHeaderBtn) dlHeaderBtn.disabled = !activeFile;
-      const printHeaderBtn = document.getElementById('btnSchedulePrintActive');
-      if (printHeaderBtn) printHeaderBtn.disabled = !activeFile;
 
       if (!activeFile) {
         if (emptyEl) emptyEl.classList.remove('hidden');
@@ -19871,12 +19961,18 @@ Trả về JSON array: [{"id":"ID vị trí","jdDuties":"Nhiệm vụ trích xu�
       const arr = ensureScheduleFilesArray();
       const f = arr.find(x => x.id === activeScheduleFileId);
       if (!f) return;
-      if (!(await axConfirm(`Xóa file tiến độ "${f.name}"?`, 'Xác nhận xóa file'))) return;
-      state.scheduleFiles = arr.filter(x => x.id !== f.id);
+      if (f.isStaticVercel) {
+        showToast(`"${f.name}" là file tĩnh trong thư mục assets/schedule/ trên GitHub — hãy xóa file trực tiếp trong thư mục dự án rồi Push.`, true);
+        return;
+      }
+      if (!(await axConfirm(`Xóa "${f.name}" khỏi danh mục tiến độ?`, 'Xác nhận xóa'))) return;
+      state.scheduleFiles = (typeof sortScheduleFilesByPriority === 'function')
+        ? sortScheduleFilesByPriority(arr.filter(x => x.id !== f.id))
+        : arr.filter(x => x.id !== f.id);
       activeScheduleFileId = state.scheduleFiles[0]?.id || null;
       if (typeof saveStateLocal === 'function') try { saveStateLocal(); } catch (e) {}
       renderScheduleFiles();
-      showToast('Đã xóa file: ' + f.name);
+      showToast('Đã xóa: ' + f.name);
     }
 
     function adjustScheduleZoom(delta) {
@@ -22969,6 +23065,9 @@ Trả về JSON array: [{"id":"ID vị trí","jdDuties":"Nhiệm vụ trích xu�
         uploadedAt: new Date().toLocaleString('vi-VN')
       };
       arr.unshift(item);
+      if (typeof sortScheduleFilesByPriority === 'function') {
+        state.scheduleFiles = sortScheduleFilesByPriority(arr);
+      }
       activeScheduleFileId = item.id;
       if (typeof saveStateLocal === 'function') try { saveStateLocal(); } catch (err) {}
       if (typeof renderScheduleFiles === 'function') renderScheduleFiles();
@@ -23068,7 +23167,7 @@ Trả về JSON array: [{"id":"ID vị trí","jdDuties":"Nhiệm vụ trích xu�
           qaqcFiles: Array.isArray(state.qaqcFiles) ? state.qaqcFiles : [],
           narrativeFiles: Array.isArray(state.narrativeFiles) ? state.narrativeFiles : [],
           meFiles: Array.isArray(state.meFiles) ? state.meFiles : [],
-          scheduleFiles: Array.isArray(state.scheduleFiles) ? state.scheduleFiles : [],
+          scheduleFiles: Array.isArray(state.scheduleFiles) ? state.scheduleFiles.filter(x => x && !x.isStaticVercel) : [],
           cttDossierData: (state.cttDossierData && typeof state.cttDossierData === 'object') ? state.cttDossierData : null
         };
         const db = await openCbcFilesDb();
