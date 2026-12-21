@@ -786,7 +786,7 @@
     #module-schedule-shell,
     #module-qaqc-shell,
     #module-narrative-shell,
-    #module-me-shell, #module-notes-shell, #module-settings-shell {
+    #module-me-shell, #module-notes-shell {
       height: calc(100vh - var(--ax-topbar-h, 58px));
     }
     .ax-docx-preview {
@@ -825,7 +825,7 @@
       color: #0f172a;
     }
     @media print {
-      #module-temp-shell, #module-schedule-shell, #module-qaqc-shell, #module-narrative-shell, #module-me-shell, #module-notes-shell, #module-settings-shell { display: none !important; }
+      #module-temp-shell, #module-schedule-shell, #module-qaqc-shell, #module-narrative-shell, #module-me-shell, #module-notes-shell { display: none !important; }
     }
 
 
@@ -1200,7 +1200,6 @@
       body[data-print-mode="timeline"] #module-narrative-shell,
       body[data-print-mode="timeline"] #module-me-shell,
       body[data-print-mode="timeline"] #module-notes-shell,
-      body[data-print-mode="timeline"] #module-settings-shell,
       body[data-print-mode="timeline"] #print-document { display: none !important; }
       body[data-print-mode="timeline"] #module-schedule-shell {
         display: flex !important;
@@ -1382,7 +1381,6 @@
       body[data-print-mode="schedule-pdf"] #module-narrative-shell,
       body[data-print-mode="schedule-pdf"] #module-me-shell,
       body[data-print-mode="schedule-pdf"] #module-notes-shell,
-      body[data-print-mode="schedule-pdf"] #module-settings-shell,
       body[data-print-mode="schedule-pdf"] #print-document {
         display: none !important;
       }
@@ -1446,7 +1444,6 @@
       body[data-print-mode="iso"] #module-narrative-shell,
       body[data-print-mode="iso"] #module-me-shell,
       body[data-print-mode="iso"] #module-notes-shell,
-      body[data-print-mode="iso"] #module-settings-shell,
       body[data-print-mode="iso"] #print-document,
       body[data-print-mode="iso"] #scheduleOriginalPrintContainer {
         display: none !important;
@@ -1493,7 +1490,6 @@
       body[data-print-mode="none"] #module-narrative-shell,
       body[data-print-mode="none"] #module-me-shell,
       body[data-print-mode="none"] #module-notes-shell,
-      body[data-print-mode="none"] #module-settings-shell,
       body[data-print-mode="none"] #print-document,
       body[data-print-mode="none"] #scheduleOriginalPrintContainer,
       body[data-print-mode="none"] #qaqcIsoPrintContainer {
@@ -2134,7 +2130,7 @@
           </div>
         </div>
 
-        <!-- Unified 9-Module Switcher -->
+        <!-- Unified 7-Module Switcher -->
         <div class="ax-pill-group flex-wrap" role="tablist" aria-label="Chuyển đổi phân hệ">
           <button id="btnSwitchModOrg" type="button" onclick="switchActiveModule('org')" class="ax-pill-btn ax-active whitespace-nowrap">
             <i data-lucide="network" class="w-3.5 h-3.5 shrink-0"></i>
@@ -2167,10 +2163,6 @@
           <button id="btnSwitchModNotes" type="button" onclick="switchActiveModule('notes')" class="ax-pill-btn whitespace-nowrap">
             <i data-lucide="sticky-note" class="w-3.5 h-3.5 shrink-0"></i>
             <span>8. Ghi chú</span>
-          </button>
-          <button id="btnSwitchModSettings" type="button" onclick="openSettingsModule()" class="admin-only ax-pill-btn whitespace-nowrap">
-            <i data-lucide="settings" class="w-3.5 h-3.5 shrink-0"></i>
-            <span>9. Cài đặt</span>
           </button>
         </div>
       </div>
@@ -2413,6 +2405,13 @@
           <span id="mob-badge-equip" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-600 shrink-0 tabular-nums">0</span>
         </button>
 
+        <button type="button" data-tab="config" class="admin-only tab-btn w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-xs font-medium text-slate-600 hover:bg-slate-50 transition text-left">
+          <span class="flex items-center gap-2.5 min-w-0">
+            <i data-lucide="settings" class="w-4 h-4 shrink-0 text-indigo-600"></i>
+            <span class="truncate">4. <span data-i18n="tabConfig">Cấu hình / Project Setup</span></span>
+          </span>
+          <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-50 text-indigo-700 shrink-0">Admin</span>
+        </button>
       </div>
 
       <div class="p-3 border-t border-slate-200/80 text-[11px] text-slate-500 space-y-1.5">
@@ -2765,6 +2764,535 @@
       </div>
     </section>
 
+    <!-- ==================== TAB 4: PROJECT & MILESTONE CONFIG ==================== -->
+    <section id="tab-config" class="tab-panel hidden space-y-5">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <!-- Project Parameters -->
+        <div class="bg-white rounded-xl p-5 shadow-sm border border-slate-200/80 space-y-4">
+          <div class="flex items-center gap-2 border-b border-slate-100 pb-3">
+            <i data-lucide="building-2" class="w-5 h-5 text-sky-600"></i>
+            <h3 class="text-base font-bold text-slate-900">Thông Tin Dự Án &amp; Khung Thời Gian</h3>
+          </div>
+
+          <div class="space-y-3 text-sm">
+            <div>
+              <label for="cfgProjectName" class="block text-xs font-semibold text-slate-600 mb-1">Tên dự án</label>
+              <input id="cfgProjectName" type="text" class="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-sky-500 focus:outline-none" />
+            </div>
+            <div>
+              <label for="cfgPackageName" class="block text-xs font-semibold text-slate-600 mb-1">Tên gói thầu</label>
+              <input id="cfgPackageName" type="text" class="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-sky-500 focus:outline-none" />
+            </div>
+            <div>
+              <label for="cfgProjectLocation" class="block text-xs font-semibold text-slate-600 mb-1">Địa điểm dự án</label>
+              <input id="cfgProjectLocation" type="text" placeholder="VD: Tỉnh Hưng Yên" class="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-sky-500 focus:outline-none" />
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label for="cfgContractor" class="block text-xs font-semibold text-slate-600 mb-1">Nhà thầu thi công</label>
+                <input id="cfgContractor" type="text" class="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-sky-500 focus:outline-none" />
+              </div>
+              <div>
+                <label for="cfgClient" class="block text-xs font-semibold text-slate-600 mb-1">Chủ đầu tư</label>
+                <input id="cfgClient" type="text" class="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-sky-500 focus:outline-none" />
+              </div>
+            </div>
+
+            <!-- Logo Upload Section -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-slate-100">
+              <div class="flex items-center justify-between gap-2 bg-slate-50 p-2.5 rounded-lg border border-slate-200/80">
+                <div class="flex items-center gap-2.5 min-w-0">
+                  <div class="w-11 h-11 rounded-lg bg-white border border-slate-200 flex items-center justify-center overflow-hidden shrink-0">
+                    <img id="cfgContractorLogoPreview" src="" alt="Preview Logo Tổng thầu" class="hidden w-full h-full object-contain p-0.5" />
+                    <i id="cfgContractorLogoIcon" data-lucide="hard-hat" class="w-5 h-5 text-slate-400"></i>
+                  </div>
+                  <div class="min-w-0">
+                    <div class="text-xs font-bold text-slate-700">Logo Tổng thầu</div>
+                    <label for="inputContractorLogo" class="text-[11px] font-semibold text-sky-600 hover:text-sky-700 cursor-pointer">Chọn ảnh...</label>
+                  </div>
+                </div>
+                <button id="btnClearContractorLogo" type="button" class="text-slate-400 hover:text-rose-600 p-1 hidden" title="Xóa logo Tổng thầu">
+                  <i data-lucide="trash-2" class="w-4 h-4"></i>
+                </button>
+              </div>
+
+              <div class="flex items-center justify-between gap-2 bg-slate-50 p-2.5 rounded-lg border border-slate-200/80">
+                <div class="flex items-center gap-2.5 min-w-0">
+                  <div class="w-11 h-11 rounded-lg bg-white border border-slate-200 flex items-center justify-center overflow-hidden shrink-0">
+                    <img id="cfgClientLogoPreview" src="" alt="Preview Logo Chủ đầu tư" class="hidden w-full h-full object-contain p-0.5" />
+                    <i id="cfgClientLogoIcon" data-lucide="building" class="w-5 h-5 text-slate-400"></i>
+                  </div>
+                  <div class="min-w-0">
+                    <div class="text-xs font-bold text-slate-700">Logo Chủ đầu tư</div>
+                    <label for="inputClientLogo" class="text-[11px] font-semibold text-sky-600 hover:text-sky-700 cursor-pointer">Chọn ảnh...</label>
+                  </div>
+                </div>
+                <button id="btnClearClientLogo" type="button" class="text-slate-400 hover:text-rose-600 p-1 hidden" title="Xóa logo Chủ đầu tư">
+                  <i data-lucide="trash-2" class="w-4 h-4"></i>
+                </button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-slate-100">
+              <div>
+                <label for="cfgStartDate" class="block text-xs font-semibold text-slate-600 mb-1">Ngày khởi công dự án</label>
+                <input id="cfgStartDate" type="date" class="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-sky-500 focus:outline-none" />
+              </div>
+              <div>
+                <label for="cfgNumPeriods" class="block text-xs font-semibold text-slate-600 mb-1">Tổng số kỳ (1 kỳ = nửa tháng): <strong id="cfgNumPeriodsVal" class="text-sky-600">22</strong></label>
+                <input id="cfgNumPeriods" type="range" min="8" max="36" step="2" class="w-full accent-sky-600 mt-2" />
+              </div>
+            </div>
+
+            <label class="flex items-center gap-2 text-xs text-slate-700 bg-sky-50 px-3 py-2 rounded-lg border border-sky-100 cursor-pointer">
+              <input id="cfgShiftEquip" type="checkbox" checked class="rounded text-sky-600 focus:ring-sky-500" />
+              <span>Tự động tịnh tiến ngày huy động thiết bị khi đổi Ngày khởi công</span>
+            </label>
+
+            <div class="bg-rose-50/60 p-3 rounded-xl border border-rose-200/80 space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-bold text-rose-800 flex items-center gap-1.5">
+                  <i data-lucide="calendar-off" class="w-3.5 h-3.5 text-rose-600"></i>
+                  <span>Lịch Nghỉ Lễ / Tết (Chọn trên lịch — tự động khớp vào tuần/kỳ)</span>
+                </span>
+                <div class="flex items-center gap-2">
+                  <span id="cfgHolidayAutoPeriodBadge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-700">W25-26</span>
+                  <button id="btnClearHoliday" type="button" class="text-[11px] font-semibold text-slate-500 hover:text-rose-700 underline">Bỏ kỳ nghỉ</button>
+                </div>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+                <div>
+                  <label for="cfgHolidayStart" class="block text-[11px] font-semibold text-slate-600 mb-1">Từ ngày / Start Date</label>
+                  <input id="cfgHolidayStart" type="date" class="w-full bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs focus:ring-2 focus:ring-rose-500 focus:outline-none" />
+                </div>
+                <div>
+                  <label for="cfgHolidayEnd" class="block text-[11px] font-semibold text-slate-600 mb-1">Đến ngày / End Date</label>
+                  <input id="cfgHolidayEnd" type="date" class="w-full bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs focus:ring-2 focus:ring-rose-500 focus:outline-none" />
+                </div>
+                <div>
+                  <label for="cfgHolidayLabel" class="block text-[11px] font-semibold text-slate-600 mb-1">Nhãn kỳ nghỉ</label>
+                  <input id="cfgHolidayLabel" type="text" class="w-full bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs focus:ring-2 focus:ring-rose-500 focus:outline-none" />
+                </div>
+                <div>
+                  <label for="cfgWorkDays" class="block text-[11px] font-semibold text-slate-600 mb-1">Ngày công / kỳ (8h)</label>
+                  <input id="cfgWorkDays" type="number" min="10" max="16" class="w-full bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs focus:ring-2 focus:ring-sky-500 focus:outline-none" />
+                </div>
+              </div>
+            </div>
+
+            <!-- Rainy Season Calendar Setup -->
+            <div class="bg-sky-50/50 p-3 rounded-xl border border-sky-200/70 space-y-2.5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <label class="text-xs font-bold text-sky-900 flex items-center gap-1.5 cursor-pointer">
+                  <input id="cfgShowRainy" type="checkbox" checked class="rounded text-sky-600 focus:ring-sky-500" />
+                  <i data-lucide="cloud-rain" class="w-3.5 h-3.5 text-sky-600"></i>
+                  <span>Hiển thị Mùa Mưa / Rainy Season (Chọn trên lịch — tự động khớp tuần)</span>
+                </label>
+                <div class="flex items-center gap-2">
+                  <span id="cfgRainyAutoPeriodBadge" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-sky-100 text-sky-700">Chưa chọn</span>
+                  <button id="btnClearRainy" type="button" class="text-[11px] font-semibold text-slate-500 hover:text-sky-700 underline">Bỏ mùa mưa</button>
+                </div>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                <div>
+                  <label for="cfgRainyStart" class="block text-[11px] font-semibold text-slate-600 mb-1">Từ ngày / Start Date</label>
+                  <input id="cfgRainyStart" type="date" class="w-full bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs focus:ring-2 focus:ring-sky-500 focus:outline-none" />
+                </div>
+                <div>
+                  <label for="cfgRainyEnd" class="block text-[11px] font-semibold text-slate-600 mb-1">Đến ngày / End Date</label>
+                  <input id="cfgRainyEnd" type="date" class="w-full bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs focus:ring-2 focus:ring-sky-500 focus:outline-none" />
+                </div>
+                <div>
+                  <label for="cfgRainyLabel" class="block text-[11px] font-semibold text-slate-600 mb-1">Nhãn mùa mưa (tùy chọn)</label>
+                  <input id="cfgRainyLabel" type="text" placeholder="Tự động song ngữ: MÙA MƯA / RAINY SEASON" class="w-full bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs focus:ring-2 focus:ring-sky-500 focus:outline-none" />
+                </div>
+              </div>
+            </div>
+
+            <div class="pt-2 flex justify-end">
+              <button id="btnApplyConfig" type="button"
+                class="inline-flex items-center gap-2 bg-[#0b1f3a] hover:bg-[#173b66] text-white text-sm font-semibold px-5 py-2.5 rounded-lg transition shadow-sm">
+                <i data-lucide="check-circle-2" class="w-4 h-4 text-amber-400"></i>
+                <span>Áp dụng thay đổi</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Milestones Manager -->
+        <div class="bg-white rounded-xl p-5 shadow-sm border border-slate-200/80 flex flex-col justify-between space-y-4">
+          <div class="space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+              <div class="flex items-center gap-2">
+                <i data-lucide="milestone" class="w-5 h-5 text-amber-500"></i>
+                <h3 class="text-base font-bold text-slate-900">Quản Lý Các Mốc Dự Án (Milestones)</h3>
+              </div>
+              <span class="text-xs text-slate-400">Hiển thị trực tiếp trên biểu đồ</span>
+            </div>
+
+            <!-- Add Milestone Form (Date Range) -->
+            <div class="space-y-2 bg-slate-50 p-3 rounded-lg border border-slate-200/80">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <div>
+                  <label for="newMsStart" class="block text-[11px] font-semibold text-slate-500 mb-0.5">Từ ngày / Start Date</label>
+                  <input id="newMsStart" type="date" class="w-full bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs focus:ring-2 focus:ring-sky-500 focus:outline-none" />
+                </div>
+                <div>
+                  <label for="newMsEnd" class="block text-[11px] font-semibold text-slate-500 mb-0.5">Đến ngày / End Date</label>
+                  <input id="newMsEnd" type="date" class="w-full bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs focus:ring-2 focus:ring-sky-500 focus:outline-none" />
+                </div>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <input id="newMsLabelEn" type="text" placeholder="English name (VD: Steel Erection)..." class="bg-white border border-slate-200 rounded-lg px-2.5 py-2 text-xs focus:ring-2 focus:ring-sky-500 focus:outline-none" />
+                <input id="newMsLabelZh" type="text" placeholder="中文名称 (如: 钢结构安装)..." class="bg-white border border-slate-200 rounded-lg px-2.5 py-2 text-xs focus:ring-2 focus:ring-sky-500 focus:outline-none" />
+              </div>
+              <div class="flex flex-col sm:flex-row gap-2">
+                <input id="newMsLabel" type="text" placeholder="Tên giai đoạn / mốc tiến độ (VD: Lắp dựng KCT)..." class="flex-1 bg-white border border-slate-200 rounded-lg px-2.5 py-2 text-xs focus:ring-2 focus:ring-sky-500 focus:outline-none" />
+                <div class="flex gap-1.5 shrink-0">
+                  <select id="newMsColor" aria-label="Màu mốc" class="bg-white border border-slate-200 rounded-lg px-2 py-2 text-xs">
+                    <option value="#0ea5e9">Xanh dương</option>
+                    <option value="#10b981">Xanh lá</option>
+                    <option value="#f59e0b">Cam</option>
+                    <option value="#8b5cf6">Tím</option>
+                    <option value="#ef4444">Đỏ</option>
+                  </select>
+                  <button id="btnAddMilestone" type="button" class="bg-amber-400 hover:bg-amber-500 text-slate-950 font-bold text-xs px-3.5 py-2 rounded-lg transition">Thêm</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Milestone List -->
+            <div id="milestoneConfigList" class="space-y-2 max-h-72 overflow-y-auto custom-scroll pr-1"></div>
+          </div>
+
+          <div class="text-xs text-slate-500 bg-slate-50 rounded-lg p-3 border border-slate-200/60">
+            <strong>Mẹo đấu thầu:</strong> Bạn có thể lưu cấu hình từng gói thầu bằng nút <strong>Lưu JSON</strong> trên thanh tiêu đề, sau đó mở lại và đổi Ngày khởi công để áp dụng ngay cho dự án mới.
+          </div>
+        </div>
+      </div>
+
+      <!-- Equipment Categories Manager -->
+      <div class="bg-white rounded-xl p-5 shadow-sm border border-slate-200/80 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-3">
+          <div class="flex items-center gap-2">
+            <i data-lucide="tags" class="w-5 h-5 text-sky-600"></i>
+            <h3 class="text-base font-bold text-slate-900">Quản Lý Danh Mục Nhóm Thiết Bị / Equipment Categories</h3>
+          </div>
+          <span class="text-xs text-slate-400">Chỉnh tên, màu sắc hiển thị trên Gantt hoặc thêm nhóm mới</span>
+        </div>
+
+        <!-- Add New Category Form -->
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 bg-slate-50 p-3 rounded-lg border border-slate-200/80">
+          <div class="sm:col-span-4">
+            <input id="newCatVi" type="text" placeholder="Tên nhóm (Tiếng Việt)..." class="w-full bg-white border border-slate-200 rounded-lg px-2.5 py-2 text-xs focus:ring-2 focus:ring-sky-500 focus:outline-none" />
+          </div>
+          <div class="sm:col-span-4">
+            <input id="newCatEn" type="text" placeholder="Category Name (English)..." class="w-full bg-white border border-slate-200 rounded-lg px-2.5 py-2 text-xs focus:ring-2 focus:ring-sky-500 focus:outline-none" />
+          </div>
+          <div class="sm:col-span-2 flex items-center gap-2 bg-white border border-slate-200 rounded-lg px-2.5 py-1">
+            <span class="text-[11px] text-slate-500">Màu:</span>
+            <input id="newCatColor" type="color" value="#0ea5e9" class="w-7 h-6 border-0 bg-transparent cursor-pointer p-0" aria-label="Màu nhóm thiết bị mới" />
+          </div>
+          <div class="sm:col-span-2">
+            <button id="btnAddCategory" type="button" class="w-full h-full bg-[#0b1f3a] hover:bg-[#173b66] text-white font-bold text-xs px-3 py-2 rounded-lg transition">Thêm nhóm</button>
+          </div>
+        </div>
+
+        <!-- Category List -->
+        <div id="equipCategoryConfigList" class="grid grid-cols-1 md:grid-cols-2 gap-2.5"></div>
+      </div>
+
+      <!-- Cloud / Supabase Publishing Setup Card -->
+      <div class="bg-white rounded-xl p-5 shadow-sm border border-indigo-200/80 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-3">
+          <div class="flex items-center gap-2">
+            <i data-lucide="shield-check" class="w-5 h-5 text-emerald-600"></i>
+            <h3 class="text-base font-bold text-slate-900">Kết Nối Cloud (Supabase) &amp; Phân Quyền Chỉ Xem / Cloud Publishing</h3>
+          </div>
+          <span id="cloudStatusBadge" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">Chưa kết nối Supabase (Đang chạy cục bộ)</span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+          <div>
+            <label for="cfgSupaUrl" class="block font-semibold text-slate-600 mb-1">Supabase Project URL</label>
+            <input id="cfgSupaUrl" type="text" placeholder="https://xxxxx.supabase.co" class="w-full border border-slate-200 rounded-lg px-2.5 py-2 focus:ring-2 focus:ring-sky-500 focus:outline-none font-mono" />
+          </div>
+          <div>
+            <label for="cfgSupaKey" class="block font-semibold text-slate-600 mb-1">Supabase Anon Public Key</label>
+            <input id="cfgSupaKey" type="text" placeholder="eyJhbGciOiJIUzI1NiIs..." class="w-full border border-slate-200 rounded-lg px-2.5 py-2 focus:ring-2 focus:ring-sky-500 focus:outline-none font-mono" />
+          </div>
+          <div>
+            <label for="cfgProjectSlug" class="block font-semibold text-slate-600 mb-1">Mã dự án đang mở (Slug)</label>
+            <div class="flex gap-1.5">
+              <input id="cfgProjectSlug" type="text" value="th-hung-yen" class="flex-1 min-w-0 border border-slate-200 rounded-lg px-2.5 py-2 focus:ring-2 focus:ring-sky-500 focus:outline-none font-mono" />
+              <button id="btnSaveCloudConfig" type="button" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-2.5 py-2 rounded-lg transition shrink-0" title="Tải dự án theo Slug">Tải</button>
+              <button id="btnCopyProjectLink" type="button" class="bg-sky-600 hover:bg-sky-700 text-white font-bold px-2.5 py-2 rounded-lg transition shrink-0 inline-flex items-center gap-1" title="Sao chép link gửi Chủ đầu tư">
+                <i data-lucide="link" class="w-3.5 h-3.5"></i>
+                <span>Link</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Multi-Project Cloud Manager -->
+        <div class="bg-slate-50 rounded-xl border border-slate-200/80 p-3.5 space-y-3 text-xs">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div class="font-bold text-slate-800 flex items-center gap-1.5">
+              <i data-lucide="layers" class="w-4 h-4 text-indigo-600"></i>
+              <span>Danh Sách Dự Án Đã Xuất Bản Trên Web (<span id="cloudProjectCount">0</span> dự án)</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button id="btnRefreshCloudProjects" type="button" class="bg-white hover:bg-slate-100 text-slate-700 font-semibold px-2.5 py-1.5 rounded-lg border border-slate-200 inline-flex items-center gap-1 transition">
+                <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+                <span>Làm mới</span>
+              </button>
+              <button id="btnNewProject" type="button" class="bg-sky-600 hover:bg-sky-700 text-white font-bold px-3 py-1.5 rounded-lg inline-flex items-center gap-1 transition">
+                <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                <span>Dự án mới</span>
+              </button>
+              <button id="btnCloneCurrentProject" type="button" class="bg-amber-400 hover:bg-amber-500 text-slate-950 font-bold px-3 py-1.5 rounded-lg inline-flex items-center gap-1 transition">
+                <i data-lucide="copy-plus" class="w-3.5 h-3.5"></i>
+                <span>Nhân bản thành dự án mới</span>
+              </button>
+            </div>
+          </div>
+          <div id="mgrCurrentLine" class="text-[11px] text-slate-600 leading-relaxed"></div>
+          <div id="cloudProjectsList" class="grid grid-cols-1 md:grid-cols-2 gap-2">
+            <div class="text-slate-400 italic py-2">Đang tải danh sách dự án từ Supabase...</div>
+          </div>
+        </div>
+
+        <details class="bg-slate-50 rounded-lg border border-slate-200 p-3 text-xs text-slate-600">
+          <summary class="font-bold text-slate-800 cursor-pointer">Hướng dẫn 3 bước đưa lên Web miễn phí (Cloudflare Pages / Netlify + Supabase)</summary>
+          <ol class="list-decimal pl-5 mt-2 space-y-1.5">
+            <li>Tạo dự án miễn phí tại <strong>supabase.com</strong> → vào <strong>SQL Editor</strong> chạy lệnh tạo bảng &amp; phân quyền bên dưới (chỉ Admin đăng nhập mới sửa được, người ngoài chỉ xem được).</li>
+            <li>Vào <strong>Authentication → Users → Add user</strong> để tạo Email &amp; Mật khẩu cho Admin.</li>
+            <li>Dán <code>Project URL</code> và <code>anon key</code> vào mục <code>CLOUD_CONFIG</code> ở đầu phần &lt;script&gt; trong file HTML này (rồi đổi tên thành <code>index.html</code>) và kéo thả lên <strong>Cloudflare Pages</strong> hoặc <strong>Netlify Drop</strong>.</li>
+          </ol>
+          <pre class="mt-2 bg-slate-900 text-sky-200 p-2.5 rounded-lg overflow-x-auto text-[11px]">CREATE TABLE IF NOT EXISTS tender_projects (
+  slug TEXT PRIMARY KEY,
+  data JSONB NOT NULL,
+  updated_at TIMESTAMPTZ DEFAULT NOW()
+);
+ALTER TABLE tender_projects ENABLE ROW LEVEL SECURITY;
+CREATE POLICY "Public Read" ON tender_projects FOR SELECT USING (true);
+CREATE POLICY "Admin Write" ON tender_projects FOR ALL TO authenticated USING (true) WITH CHECK (true);</pre>
+        </details>
+      </div>
+
+      <!-- Header & Footer Setup Card -->
+      <div class="bg-white rounded-xl p-5 shadow-sm border border-slate-200/80 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-3">
+          <div class="flex items-center gap-2">
+            <i data-lucide="layout-template" class="w-5 h-5 text-indigo-600"></i>
+            <h3 class="text-base font-bold text-slate-900">Tùy Chỉnh Header &amp; Footer (Chèn Hình Ảnh) / Header &amp; Footer Setup</h3>
+          </div>
+          <span class="text-xs text-slate-400">Tùy biến ảnh nền Header, ảnh chứng chỉ ISO / QR / địa chỉ Footer khi xem &amp; in PDF</span>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 text-xs">
+          <!-- Header Setup -->
+          <div class="bg-slate-50 p-4 rounded-xl border border-slate-200/80 space-y-3">
+            <div class="font-bold text-sm text-slate-800 flex items-center gap-1.5">
+              <i data-lucide="panel-top" class="w-4 h-4 text-sky-600"></i>
+              <span>Cấu hình Header (Đầu trang)</span>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label for="cfgHeaderBgColor" class="block font-semibold text-slate-600 mb-1">Màu nền Header</label>
+                <div class="flex items-center gap-2 bg-white border border-slate-200 rounded-lg px-2.5 py-1.5">
+                  <input id="cfgHeaderBgColor" type="color" value="#0b1f3a" class="w-7 h-6 border-0 bg-transparent cursor-pointer p-0" />
+                  <span id="cfgHeaderBgColorHex" class="font-mono text-slate-600">#0b1f3a</span>
+                </div>
+              </div>
+              <div class="flex items-end">
+                <label class="flex items-center gap-2 bg-white border border-slate-200 rounded-lg px-3 py-2 w-full cursor-pointer">
+                  <input id="cfgHeaderOverlay" type="checkbox" checked class="rounded text-sky-600" />
+                  <span class="font-medium text-slate-700">Lớp phủ tối ảnh nền</span>
+                </label>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between gap-3 bg-white p-2.5 rounded-lg border border-slate-200">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <div class="w-16 h-10 rounded bg-slate-100 border border-slate-200 flex items-center justify-center overflow-hidden shrink-0">
+                  <img id="cfgHeaderBgPreview" src="" alt="Header Banner" class="hidden w-full h-full object-cover" />
+                  <i id="cfgHeaderBgIcon" data-lucide="image" class="w-4 h-4 text-slate-400"></i>
+                </div>
+                <div class="min-w-0">
+                  <div class="font-bold text-slate-700">Ảnh nền / Banner Header</div>
+                  <label for="inputHeaderBgImage" class="font-semibold text-sky-600 hover:text-sky-700 cursor-pointer">Chọn hình ảnh...</label>
+                  <input id="inputHeaderBgImage" type="file" accept="image/*" class="hidden" />
+                </div>
+              </div>
+              <button id="btnClearHeaderBg" type="button" class="text-slate-400 hover:text-rose-600 p-1 hidden" title="Xóa ảnh nền Header">
+                <i data-lucide="trash-2" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- Footer Setup -->
+          <div class="bg-slate-50 p-4 rounded-xl border border-slate-200/80 space-y-3">
+            <div class="flex items-center justify-between">
+              <div class="font-bold text-sm text-slate-800 flex items-center gap-1.5">
+                <i data-lucide="panel-bottom" class="w-4 h-4 text-emerald-600"></i>
+                <span>Cấu hình Footer (Chân trang)</span>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <span class="text-slate-500">Màu nền:</span>
+                <input id="cfgFooterBgColor" type="color" value="#ffffff" class="w-6 h-5 border border-slate-300 rounded cursor-pointer p-0" aria-label="Màu nền Footer" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div>
+                <label for="cfgFooterLeftText" class="block font-semibold text-slate-600 mb-1">Chữ bên trái Footer</label>
+                <input id="cfgFooterLeftText" type="text" placeholder="VD: ISO 9001:2015 / Hồ sơ dự thầu..." class="w-full bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 focus:ring-2 focus:ring-sky-500 focus:outline-none" />
+              </div>
+              <div>
+                <label for="cfgFooterRightText" class="block font-semibold text-slate-600 mb-1">Chữ bên phải Footer (Địa chỉ / Web)</label>
+                <input id="cfgFooterRightText" type="text" placeholder="VD: 176A Trần Kế Xương, TP.HCM | www.cbcons.com.vn" class="w-full bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 focus:ring-2 focus:ring-sky-500 focus:outline-none" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <!-- Footer Left Image -->
+              <div class="bg-white p-2.5 rounded-lg border border-slate-200 space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                  <div class="flex items-center gap-2 min-w-0">
+                    <div class="w-11 h-9 rounded bg-slate-100 border border-slate-200 flex items-center justify-center overflow-hidden shrink-0">
+                      <img id="cfgFooterLeftPreview" src="" alt="Footer Left" class="hidden w-full h-full object-contain p-0.5" />
+                      <i id="cfgFooterLeftIcon" data-lucide="qr-code" class="w-4 h-4 text-slate-400"></i>
+                    </div>
+                    <div class="min-w-0">
+                      <div class="font-bold text-slate-700 truncate">Ảnh trái (ISO / QR)</div>
+                      <label for="inputFooterLeftImage" class="font-semibold text-sky-600 hover:text-sky-700 cursor-pointer">Chèn ảnh...</label>
+                      <input id="inputFooterLeftImage" type="file" accept="image/*" class="hidden" />
+                    </div>
+                  </div>
+                  <button id="btnClearFooterLeftImg" type="button" class="text-slate-400 hover:text-rose-600 p-1 hidden" title="Xóa ảnh trái Footer">
+                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                  </button>
+                </div>
+                <div class="flex items-center gap-1.5 pt-1 border-t border-slate-100 text-[11px]">
+                  <span class="text-slate-500 shrink-0">Cỡ logo:</span>
+                  <button id="btnFooterLeftSizeDec" type="button" class="w-6 h-6 rounded bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold flex items-center justify-center shrink-0" title="Giảm kích thước">−</button>
+                  <input id="cfgFooterLeftSize" type="range" min="16" max="96" step="2" value="32" class="flex-1 min-w-0 accent-sky-600 cursor-pointer" aria-label="Kích thước logo trái Footer" />
+                  <button id="btnFooterLeftSizeInc" type="button" class="w-6 h-6 rounded bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold flex items-center justify-center shrink-0" title="Tăng kích thước">+</button>
+                  <span id="cfgFooterLeftSizeVal" class="w-9 text-right font-bold text-sky-700 shrink-0">32px</span>
+                </div>
+              </div>
+
+              <!-- Footer Right Image -->
+              <div class="bg-white p-2.5 rounded-lg border border-slate-200 space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                  <div class="flex items-center gap-2 min-w-0">
+                    <div class="w-11 h-9 rounded bg-slate-100 border border-slate-200 flex items-center justify-center overflow-hidden shrink-0">
+                      <img id="cfgFooterRightPreview" src="" alt="Footer Right" class="hidden w-full h-full object-contain p-0.5" />
+                      <i id="cfgFooterRightIcon" data-lucide="image" class="w-4 h-4 text-slate-400"></i>
+                    </div>
+                    <div class="min-w-0">
+                      <div class="font-bold text-slate-700 truncate">Ảnh phải Footer</div>
+                      <label for="inputFooterRightImage" class="font-semibold text-sky-600 hover:text-sky-700 cursor-pointer">Chèn ảnh...</label>
+                      <input id="inputFooterRightImage" type="file" accept="image/*" class="hidden" />
+                    </div>
+                  </div>
+                  <button id="btnClearFooterRightImg" type="button" class="text-slate-400 hover:text-rose-600 p-1 hidden" title="Xóa ảnh phải Footer">
+                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                  </button>
+                </div>
+                <div class="flex items-center gap-1.5 pt-1 border-t border-slate-100 text-[11px]">
+                  <span class="text-slate-500 shrink-0">Cỡ logo:</span>
+                  <button id="btnFooterRightSizeDec" type="button" class="w-6 h-6 rounded bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold flex items-center justify-center shrink-0" title="Giảm kích thước">−</button>
+                  <input id="cfgFooterRightSize" type="range" min="16" max="96" step="2" value="32" class="flex-1 min-w-0 accent-sky-600 cursor-pointer" aria-label="Kích thước logo phải Footer" />
+                  <button id="btnFooterRightSizeInc" type="button" class="w-6 h-6 rounded bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold flex items-center justify-center shrink-0" title="Tăng kích thước">+</button>
+                  <span id="cfgFooterRightSizeVal" class="w-9 text-right font-bold text-sky-700 shrink-0">32px</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Cover Page (Tờ Bìa PDF) Setup Card -->
+      <div class="bg-white rounded-xl p-5 shadow-sm border border-slate-200/80 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-3">
+          <div class="flex items-center gap-2">
+            <i data-lucide="book-open" class="w-5 h-5 text-amber-500"></i>
+            <h3 class="text-base font-bold text-slate-900">Tùy Chỉnh Tờ Bìa Khi In PDF / Cover Page Setup</h3>
+          </div>
+          <label class="inline-flex items-center gap-2 text-xs font-bold text-slate-700 bg-amber-50 px-3 py-1.5 rounded-lg border border-amber-200 cursor-pointer">
+            <input id="cfgShowCoverPage" type="checkbox" checked class="rounded text-amber-600 focus:ring-amber-500" />
+            <span>In kèm Tờ bìa ở Trang 1 (Có đầy đủ Header &amp; Footer)</span>
+          </label>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+          <div>
+            <label for="cfgCoverTitleVi" class="block font-semibold text-slate-600 mb-1">Tiêu đề chính (Tiếng Việt)</label>
+            <input id="cfgCoverTitleVi" type="text" placeholder="HUY ĐỘNG NHÂN LỰC VÀ THIẾT BỊ" class="w-full border border-slate-200 rounded-lg px-3 py-2 font-bold text-slate-900 focus:ring-2 focus:ring-sky-500 focus:outline-none" />
+          </div>
+          <div>
+            <label for="cfgCoverTitleEn" class="block font-semibold text-slate-600 mb-1">Tiêu đề Tiếng Anh (English Title)</label>
+            <input id="cfgCoverTitleEn" type="text" placeholder="MANPOWER AND EQUIPMENT MOBILIZATION" class="w-full border border-slate-200 rounded-lg px-3 py-2 font-semibold text-sky-800 focus:ring-2 focus:ring-sky-500 focus:outline-none" />
+          </div>
+          <div>
+            <label for="cfgCoverTitleZh" class="block font-semibold text-slate-600 mb-1">Tiêu đề Tiếng Trung (中文标题)</label>
+            <input id="cfgCoverTitleZh" type="text" placeholder="人力资源与施工设备进场计划" class="w-full border border-slate-200 rounded-lg px-3 py-2 font-semibold text-rose-800 focus:ring-2 focus:ring-sky-500 focus:outline-none" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-3 text-xs">
+          <div>
+            <label for="cfgCoverDocTag" class="block font-semibold text-slate-600 mb-1">[1] Nhãn hồ sơ góc trái (VI)</label>
+            <input id="cfgCoverDocTag" type="text" placeholder="HỒ SƠ BIỆN PHÁP TỔ CHỨC THI CÔNG" class="w-full border border-slate-200 rounded-lg px-2.5 py-2 focus:ring-2 focus:ring-sky-500 focus:outline-none" />
+          </div>
+          <div>
+            <label for="cfgCoverDocTagEn" class="block font-semibold text-slate-600 mb-1">[1] Nhãn hồ sơ (EN)</label>
+            <input id="cfgCoverDocTagEn" type="text" placeholder="CONSTRUCTION METHOD STATEMENT" class="w-full border border-slate-200 rounded-lg px-2.5 py-2 focus:ring-2 focus:ring-sky-500 focus:outline-none" />
+          </div>
+          <div>
+            <label for="cfgCoverDocTagZh" class="block font-semibold text-slate-600 mb-1">[1] Nhãn hồ sơ (中文)</label>
+            <input id="cfgCoverDocTagZh" type="text" placeholder="施工组织设计文件" class="w-full border border-slate-200 rounded-lg px-2.5 py-2 focus:ring-2 focus:ring-sky-500 focus:outline-none" />
+          </div>
+          <div>
+            <label for="cfgCoverDocCode" class="block font-semibold text-slate-600 mb-1">Mã hiệu tài liệu &amp; Revision</label>
+            <input id="cfgCoverDocCode" type="text" placeholder="DOC: MOB-01 • REV 00" class="w-full border border-slate-200 rounded-lg px-2.5 py-2 font-mono focus:ring-2 focus:ring-sky-500 focus:outline-none" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-3 text-xs pt-2 border-t border-slate-100">
+          <div>
+            <label for="cfgCoverClient" class="block font-semibold text-slate-600 mb-1">[2] Chủ đầu tư trên bìa</label>
+            <input id="cfgCoverClient" type="text" placeholder="Tự lấy theo Thông tin dự án..." class="w-full border border-slate-200 rounded-lg px-2.5 py-2 font-semibold focus:ring-2 focus:ring-sky-500 focus:outline-none" />
+          </div>
+          <div>
+            <label for="cfgCoverContractor" class="block font-semibold text-slate-600 mb-1">[2] Nhà thầu trên bìa</label>
+            <input id="cfgCoverContractor" type="text" placeholder="Tự lấy theo Thông tin dự án..." class="w-full border border-slate-200 rounded-lg px-2.5 py-2 font-semibold focus:ring-2 focus:ring-sky-500 focus:outline-none" />
+          </div>
+          <div>
+            <label for="cfgCoverPackage" class="block font-semibold text-slate-600 mb-1">[2] Gói thầu trên bìa</label>
+            <input id="cfgCoverPackage" type="text" placeholder="Tự lấy theo Thông tin dự án..." class="w-full border border-slate-200 rounded-lg px-2.5 py-2 focus:ring-2 focus:ring-sky-500 focus:outline-none" />
+          </div>
+          <div>
+            <label for="cfgCoverLocation" class="block font-semibold text-slate-600 mb-1">[2] Địa điểm trên bìa</label>
+            <input id="cfgCoverLocation" type="text" placeholder="Tự lấy theo Thông tin dự án..." class="w-full border border-slate-200 rounded-lg px-2.5 py-2 focus:ring-2 focus:ring-sky-500 focus:outline-none" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+          <div>
+            <label for="cfgCoverIssueDate" class="block font-semibold text-slate-600 mb-1">Ngày phát hành / Issue Date</label>
+            <input id="cfgCoverIssueDate" type="text" placeholder="12/2026" class="w-full border border-slate-200 rounded-lg px-2.5 py-2 focus:ring-2 focus:ring-sky-500 focus:outline-none" />
+          </div>
+          <div>
+            <label for="cfgCoverSubtitle" class="block font-semibold text-slate-600 mb-1">Mô tả tóm tắt trên tờ bìa</label>
+            <input id="cfgCoverSubtitle" type="text" placeholder="Kế hoạch bố trí nhân sự và thiết bị thi công theo tiến độ dự án" class="w-full border border-slate-200 rounded-lg px-2.5 py-2 focus:ring-2 focus:ring-sky-500 focus:outline-none" />
+          </div>
+        </div>
+      </div>
+    </section>
 
   </main>
         </td>
@@ -2973,6 +3501,12 @@
           <span id="badge-roles-count" class="px-2 py-0.5 rounded-full text-[10px] bg-slate-100 text-slate-600">65</span>
         </button>
 
+        <div class="admin-only pt-2 mt-2 border-t border-slate-100">
+          <button onclick="switchFolder('setup')" id="nav-setup" class="nav-btn w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-medium text-slate-600 hover:bg-slate-50 transition">
+            <span class="flex items-center gap-2.5"><i data-lucide="settings" class="w-4 h-4 shrink-0 text-slate-600"></i> <span data-i18n="navSetup">8. Cài đặt / Setup</span></span>
+            <span data-i18n="badgeProject" class="px-2 py-0.5 rounded-full text-[10px] bg-slate-100 text-slate-600">Admin</span>
+          </button>
+        </div>
       </div>
 
       <!-- Project Quick Info Card -->
@@ -3585,6 +4119,333 @@
         <div id="roles-library-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4"></div>
       </section>
 
+      <!-- ===================================================================== -->
+      <!-- FOLDER 8: CÀI ĐẶT / SETUP DỰ ÁN (CHỈ ADMIN)                           -->
+      <!-- ===================================================================== -->
+      <section id="folder-setup" class="hidden flex-1 overflow-y-auto p-4 sm:p-6 space-y-5 custom-scrollbar">
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
+              <i data-lucide="settings" class="w-5 h-5 text-slate-700"></i>
+              Cài đặt Dự án, Bộ phận Công trường, Phân quyền Admin & Cấu hình Header / Footer
+            </h2>
+            <p class="text-xs text-slate-500 mt-0.5">Thiết lập thông tin hồ sơ, logo các bên, mật khẩu Admin, danh sách bộ phận và banner quảng cáo Footer.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="lockAdminMode()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-bold transition">
+              <i data-lucide="lock" class="w-4 h-4"></i>
+              <span>Khóa về Chế độ Xem</span>
+            </button>
+            <button onclick="saveSetupAndNotify()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold shadow-sm transition">
+              <i data-lucide="save" class="w-4 h-4"></i>
+              <span>Lưu cấu hình Setup</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          <!-- 1. Thông tin Dự án -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3 text-xs">
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-blue-700 border-b border-slate-100 pb-2">1. Thông tin Chung Dự án</h3>
+            <div class="space-y-2.5">
+              <div>
+                <label class="block font-semibold text-slate-600 mb-1">Tên Dự án</label>
+                <input type="text" id="setup-project-name" oninput="updateProjectMeta('name', this.value)" class="w-full px-3 py-2 rounded-xl border border-slate-200 font-bold text-slate-900" />
+              </div>
+              <div class="grid grid-cols-2 gap-2.5">
+                <div>
+                  <label class="block font-semibold text-slate-600 mb-1">Gói thầu / Hạng mục</label>
+                  <input type="text" id="setup-project-code" oninput="updateProjectMeta('code', this.value)" class="w-full px-3 py-2 rounded-xl border border-slate-200" />
+                </div>
+                <div>
+                  <label class="block font-semibold text-slate-600 mb-1">Địa điểm xây dựng</label>
+                  <input type="text" id="setup-project-location" oninput="updateProjectMeta('location', this.value)" class="w-full px-3 py-2 rounded-xl border border-slate-200" />
+                </div>
+              </div>
+              <div>
+                <label class="block font-semibold text-slate-600 mb-1">Chủ đầu tư (Client)</label>
+                <input type="text" id="setup-client" oninput="updateProjectMeta('client', this.value)" class="w-full px-3 py-2 rounded-xl border border-slate-200" />
+              </div>
+              <div class="grid grid-cols-2 gap-2.5">
+                <div>
+                  <label class="block font-semibold text-slate-600 mb-1">Tư vấn Giám sát (TVGS)</label>
+                  <input type="text" id="setup-tvgs" oninput="updateProjectMeta('tvgs', this.value)" class="w-full px-3 py-2 rounded-xl border border-slate-200" />
+                </div>
+                <div>
+                  <label class="block font-semibold text-slate-600 mb-1">Tổng thầu / Nhà thầu</label>
+                  <input type="text" id="setup-contractor" oninput="updateProjectMeta('contractor', this.value)" class="w-full px-3 py-2 rounded-xl border border-slate-200" />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 2. Logo Các bên -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3 text-xs">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+              <h3 class="text-xs font-extrabold uppercase tracking-wider text-blue-700">2. Logo Chủ đầu tư, TVGS & Nhà thầu</h3>
+              <button onclick="generateSampleLogos()" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold">Tạo 3 Logo mẫu</button>
+            </div>
+            <div class="grid grid-cols-3 gap-3">
+              <div class="p-3 rounded-xl border border-dashed border-slate-300 text-center space-y-2">
+                <div class="font-bold text-slate-700">Logo Chủ đầu tư</div>
+                <img id="preview-logo-client" class="hidden h-10 mx-auto object-contain" alt="Client Logo" />
+                <label class="inline-block px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 font-semibold cursor-pointer hover:bg-blue-100">
+                  Tải ảnh
+                  <input type="file" accept="image/*" class="hidden" onchange="handleLogoUpload('client', event)" />
+                </label>
+              </div>
+              <div class="p-3 rounded-xl border border-dashed border-slate-300 text-center space-y-2">
+                <div class="font-bold text-slate-700">Logo TVGS</div>
+                <img id="preview-logo-tvgs" class="hidden h-10 mx-auto object-contain" alt="TVGS Logo" />
+                <label class="inline-block px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 font-semibold cursor-pointer hover:bg-blue-100">
+                  Tải ảnh
+                  <input type="file" accept="image/*" class="hidden" onchange="handleLogoUpload('tvgs', event)" />
+                </label>
+              </div>
+              <div class="p-3 rounded-xl border border-dashed border-slate-300 text-center space-y-2">
+                <div class="font-bold text-slate-700">Logo Nhà thầu</div>
+                <img id="preview-logo-contractor" class="hidden h-10 mx-auto object-contain" alt="Contractor Logo" />
+                <label class="inline-block px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 font-semibold cursor-pointer hover:bg-blue-100">
+                  Tải ảnh
+                  <input type="file" accept="image/*" class="hidden" onchange="handleLogoUpload('contractor', event)" />
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <!-- 3. Danh sách Các Bộ phận Công trường -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3 text-xs">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2">
+              <h3 class="text-xs font-extrabold uppercase tracking-wider text-blue-700">3. Danh sách Các Bộ phận Công trường</h3>
+              <div class="flex items-center gap-1.5">
+                <button onclick="resetStandardBchDepartments()" class="px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-semibold">Nạp 7 BP chuẩn</button>
+                <button onclick="syncDepartmentsFromPersonnel()" class="px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 font-semibold">Lấy từ Sơ đồ</button>
+              </div>
+            </div>
+            <div class="flex items-center gap-2">
+              <input type="text" id="setup-new-dept-input" placeholder="Nhập tên bộ phận mới (tự động thêm sang Danh sách Nhân sự)..." class="flex-1 px-3 py-1.5 rounded-xl border border-slate-200" />
+              <button onclick="addSetupDepartment()" class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold shrink-0">+ Thêm BP</button>
+            </div>
+            <div id="setup-departments-list" class="space-y-2 max-h-64 overflow-y-auto pr-1 custom-scrollbar"></div>
+          </div>
+
+          <!-- 4. Danh sách Nhân sự Key -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3 text-xs">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+              <h3 class="text-xs font-extrabold uppercase tracking-wider text-amber-700">4. Nhân sự Chủ chốt (Key Personnel)</h3>
+              <button onclick="switchFolder('directory')" class="text-blue-600 hover:underline font-semibold">Quản lý ở Mục 3 →</button>
+            </div>
+            <div id="setup-key-personnel-list" class="space-y-2 max-h-72 overflow-y-auto pr-1 custom-scrollbar"></div>
+          </div>
+
+          <!-- 5. Thuyết minh Tổ chức Công trường -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3 text-xs">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2">
+              <h3 class="text-xs font-extrabold uppercase tracking-wider text-blue-700">5. Thuyết minh Tổ chức Công trường</h3>
+              <label class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold cursor-pointer">
+                <i data-lucide="file-up" class="w-3.5 h-3.5"></i> Tải Word / PDF / Text
+                <input type="file" accept=".docx,.pdf,.txt" class="hidden" onchange="handleNarrativeFileUpload(event)" />
+              </label>
+            </div>
+            <textarea id="setup-narrative-text" rows="5" oninput="appState.narrativeText = this.value; saveToIndexedDB();" placeholder="Dán nội dung thuyết minh tổ chức công trường tại đây để bóc tách nhiệm vụ cho từng chức danh..." class="w-full p-2.5 rounded-xl border border-slate-200"></textarea>
+            <div class="flex flex-wrap items-center justify-end gap-2">
+              <button onclick="extractTasksFromNarrativeOffline()" class="px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-800 font-semibold">Tách nhiệm vụ (Offline)</button>
+              <button onclick="aiExtractTasksFromNarrative()" class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold">AI Tách nhiệm vụ vào JD</button>
+            </div>
+          </div>
+
+          <!-- 6. Cấu hình Header & Footer (Chèn hình ảnh & quảng cáo công ty) -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3 text-xs">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+              <h3 class="text-xs font-extrabold uppercase tracking-wider text-blue-700">6. Cấu hình Header & Footer (Chèn Ảnh Quảng Cáo Công Ty)</h3>
+              <label class="inline-flex items-center gap-1.5 font-semibold text-slate-700 cursor-pointer">
+                <input type="checkbox" id="setup-show-web-hf" onchange="toggleWebHeaderFooter(this.checked)" class="rounded text-blue-600" />
+                <span>Hiển thị trên Web</span>
+              </label>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2">
+              <input type="text" id="hf-header-left" oninput="updateHF('headerLeft', this.value)" placeholder="Header trái" class="px-2.5 py-1.5 rounded-xl border border-slate-200" />
+              <input type="text" id="hf-header-center" oninput="updateHF('headerCenter', this.value)" placeholder="Header giữa" class="px-2.5 py-1.5 rounded-xl border border-slate-200" />
+              <input type="text" id="hf-header-right" oninput="updateHF('headerRight', this.value)" placeholder="Header phải" class="px-2.5 py-1.5 rounded-xl border border-slate-200" />
+            </div>
+
+            <div class="grid grid-cols-3 gap-2">
+              <input type="text" id="hf-footer-left" oninput="updateHF('footerLeft', this.value)" placeholder="Tên công ty (Footer trái)" class="px-2.5 py-1.5 rounded-xl border border-slate-200 font-semibold" />
+              <input type="text" id="hf-footer-center" oninput="updateHF('footerCenter', this.value)" placeholder="Slogan / Quảng cáo dịch vụ" class="px-2.5 py-1.5 rounded-xl border border-slate-200" />
+              <input type="text" id="hf-footer-right" oninput="updateHF('footerRight', this.value)" placeholder="Website / Hotline" class="px-2.5 py-1.5 rounded-xl border border-slate-200" />
+            </div>
+
+            <!-- Chèn hình ảnh bên trái & bên phải Footer (Đồng bộ như Phân hệ 1) -->
+            <div class="p-3 rounded-xl bg-blue-50/60 border border-blue-200/80 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="font-bold text-blue-900">Hình ảnh Footer (Chèn bên trái &amp; bên phải tương tự Phân hệ 1):</span>
+                <div class="flex items-center gap-1.5">
+                  <button type="button" onclick="generateSampleFooterBanner()" class="px-2.5 py-1 rounded-lg bg-amber-500 hover:bg-amber-600 text-white font-semibold">Tạo Banner mẫu (Phải)</button>
+                </div>
+              </div>
+
+              <!-- 2 Cột Ảnh Trái & Ảnh Phải giống Phân hệ 1 -->
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <!-- Footer Left Image -->
+                <div class="bg-white p-2.5 rounded-xl border border-slate-200 space-y-2">
+                  <div class="flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2 min-w-0">
+                      <div class="w-11 h-9 rounded bg-slate-100 border border-slate-200 flex items-center justify-center overflow-hidden shrink-0">
+                        <img id="hfFooterLeftPreview" src="" alt="Footer Left" class="hidden w-full h-full object-contain p-0.5" />
+                        <i id="hfFooterLeftIcon" data-lucide="qr-code" class="w-4 h-4 text-slate-400"></i>
+                      </div>
+                      <div class="min-w-0">
+                        <div class="font-bold text-slate-700 truncate">Ảnh trái Footer (ISO / QR)</div>
+                        <label class="font-semibold text-sky-600 hover:text-sky-700 cursor-pointer">
+                          Chèn ảnh...
+                          <input type="file" accept="image/*" class="hidden" onchange="handleFooterSideImageUpload('left', event)" />
+                        </label>
+                      </div>
+                    </div>
+                    <button id="btn-remove-footer-left-img" type="button" onclick="removeFooterSideImage('left')" class="hidden text-slate-400 hover:text-rose-600 p-1" title="Xóa ảnh trái Footer">
+                      <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                    </button>
+                  </div>
+                  <div class="flex items-center gap-1.5 pt-1 border-t border-slate-100 text-[11px]">
+                    <span class="text-slate-500 shrink-0">Cỡ ảnh:</span>
+                    <button type="button" onclick="stepOrgFooterImgSize('left', -2)" class="w-6 h-6 rounded bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold flex items-center justify-center shrink-0">−</button>
+                    <input type="range" id="hf-footer-left-img-height" min="16" max="96" step="2" value="32" oninput="updateHF('footerLeftImgHeight', Number(this.value))" class="flex-1 min-w-0 accent-sky-600 cursor-pointer" />
+                    <button type="button" onclick="stepOrgFooterImgSize('left', 2)" class="w-6 h-6 rounded bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold flex items-center justify-center shrink-0">+</button>
+                    <span id="hf-footer-left-img-height-lbl" class="w-9 text-right font-bold text-sky-700 shrink-0">32px</span>
+                  </div>
+                </div>
+
+                <!-- Footer Right Image -->
+                <div class="bg-white p-2.5 rounded-xl border border-slate-200 space-y-2">
+                  <div class="flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2 min-w-0">
+                      <div class="w-11 h-9 rounded bg-slate-100 border border-slate-200 flex items-center justify-center overflow-hidden shrink-0">
+                        <img id="hfFooterRightPreview" src="" alt="Footer Right" class="hidden w-full h-full object-contain p-0.5" />
+                        <i id="hfFooterRightIcon" data-lucide="image" class="w-4 h-4 text-slate-400"></i>
+                      </div>
+                      <div class="min-w-0">
+                        <div class="font-bold text-slate-700 truncate">Ảnh phải Footer (Banner / Logo)</div>
+                        <label class="font-semibold text-sky-600 hover:text-sky-700 cursor-pointer">
+                          Chèn ảnh...
+                          <input type="file" accept="image/*" class="hidden" onchange="handleFooterSideImageUpload('right', event)" />
+                        </label>
+                      </div>
+                    </div>
+                    <button id="btn-remove-footer-right-img" type="button" onclick="removeFooterSideImage('right')" class="hidden text-slate-400 hover:text-rose-600 p-1" title="Xóa ảnh phải Footer">
+                      <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                    </button>
+                  </div>
+                  <div class="flex items-center gap-1.5 pt-1 border-t border-slate-100 text-[11px]">
+                    <span class="text-slate-500 shrink-0">Cỡ ảnh:</span>
+                    <button type="button" onclick="stepOrgFooterImgSize('right', -2)" class="w-6 h-6 rounded bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold flex items-center justify-center shrink-0">−</button>
+                    <input type="range" id="hf-footer-right-img-height" min="16" max="96" step="2" value="32" oninput="updateHF('footerRightImgHeight', Number(this.value))" class="flex-1 min-w-0 accent-sky-600 cursor-pointer" />
+                    <button type="button" onclick="stepOrgFooterImgSize('right', 2)" class="w-6 h-6 rounded bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold flex items-center justify-center shrink-0">+</button>
+                    <span id="hf-footer-right-img-height-lbl" class="w-9 text-right font-bold text-sky-700 shrink-0">32px</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Optional Link + Hidden legacy hooks -->
+              <div class="flex items-center gap-2">
+                <label class="text-[11px] font-semibold text-slate-600 shrink-0">Liên kết ảnh phải (tùy chọn):</label>
+                <input type="text" id="hf-footer-link" oninput="updateHF('footerLink', this.value)" placeholder="https://..." class="flex-1 px-2.5 py-1 rounded-lg border border-slate-200 bg-white text-xs" />
+                <select id="hf-footer-img-pos" class="hidden"><option value="right">right</option></select>
+                <input type="range" id="hf-footer-img-height" class="hidden" value="32" />
+                <span id="hf-footer-img-height-lbl" class="hidden">32px</span>
+                <button id="btn-remove-footer-img" type="button" class="hidden"></button>
+                <img id="preview-footer-img" class="hidden" alt="" />
+              </div>
+
+              <!-- Live Footer Preview (Matching Module 1 Clean White Footer) -->
+              <div id="setup-footer-live-preview" class="bg-white text-slate-600 rounded-xl border border-slate-200 px-3 py-2 flex items-center justify-between gap-3">
+                <div class="flex items-center gap-2.5 min-w-0">
+                  <img id="preview-footer-left-img" class="hidden rounded object-contain bg-white border border-slate-100 p-0.5 shrink-0" style="height:32px; max-width:140px;" alt="Ảnh trái Preview" />
+                  <div class="flex flex-col min-w-0 text-[11px]">
+                    <div class="flex items-center gap-1.5 min-w-0">
+                      <span id="prv-footer-left" class="font-medium text-slate-700 truncate"></span>
+                      <span id="prv-footer-center" class="text-slate-400 truncate"></span>
+                    </div>
+                    <span id="prv-footer-timestamp" class="text-[10px] text-slate-400"></span>
+                  </div>
+                </div>
+                <div class="flex items-center gap-2.5 shrink-0 justify-end">
+                  <span id="prv-footer-right" class="text-[11px] font-medium text-slate-600 truncate"></span>
+                  <img id="preview-footer-right-img" class="hidden rounded object-contain bg-white border border-slate-100 p-0.5 shrink-0" style="height:32px; max-width:140px;" alt="Ảnh phải Preview" />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 7. Quản lý Bảo mật & Mật khẩu Chế độ Admin -->
+          <div class="bg-white rounded-2xl border border-amber-300 p-4 shadow-sm space-y-3 text-xs">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+              <h3 class="text-xs font-extrabold uppercase tracking-wider text-amber-700 flex items-center gap-1.5">
+                <i data-lucide="shield-check" class="w-4 h-4"></i>
+                7. Quản lý Bảo mật & Mật khẩu Chế độ Admin
+              </h3>
+              <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold text-[10px]">Đang mở khóa Admin</span>
+            </div>
+            <p class="text-[11px] text-slate-600 leading-relaxed">
+              Khi người dùng khác truy cập đường link web của bạn, hệ thống mặc định ở <strong>Chế độ Xem (Chỉ đọc)</strong>. Chỉ người có mật khẩu Admin mới có quyền chỉnh sửa, xóa, quét AI và bấm <strong>Lưu Cloud</strong>.
+            </p>
+            <div class="flex flex-wrap items-center gap-2">
+              <input type="text" id="setup-admin-password" placeholder="Nhập mật khẩu Admin mới..." class="flex-1 min-w-[180px] px-3 py-1.5 rounded-xl border border-slate-200 font-bold text-slate-900" />
+              <button onclick="updateAdminPassword()" class="px-3.5 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-semibold shadow-sm">Đổi mật khẩu Admin</button>
+              <button onclick="lockAdminMode()" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold">Khóa ngay</button>
+            </div>
+          </div>
+
+          <!-- 8. Cấu hình Kết nối Đám mây Supabase (Đồng bộ nhiều người dùng) -->
+          <div class="bg-white rounded-2xl border border-emerald-200 p-4 shadow-sm space-y-3 text-xs">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2">
+              <h3 class="text-xs font-extrabold uppercase tracking-wider text-emerald-700 flex items-center gap-1.5">
+                <i data-lucide="database" class="w-4 h-4"></i>
+                8. Kết nối Cơ sở dữ liệu Supabase Cloud
+              </h3>
+              <span id="supabase-sync-status" class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold text-[11px]">Sẵn sàng đồng bộ</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+              <div>
+                <label class="block font-semibold text-slate-600 mb-1">Mã Hồ sơ Dự án (Project ID)</label>
+                <input type="text" id="sb-cloud-project-id" value="th-hung-yen" class="w-full px-3 py-1.5 rounded-xl border border-slate-200 font-bold text-slate-800" />
+              </div>
+              <div>
+                <label class="block font-semibold text-slate-600 mb-1">Supabase Project URL</label>
+                <input type="text" id="sb-cloud-url" value="https://qqnnbinmuptmwrhijcwl.supabase.co" class="w-full px-3 py-1.5 rounded-xl border border-slate-200 font-mono text-[11px]" />
+              </div>
+              <div>
+                <label class="block font-semibold text-slate-600 mb-1">Supabase Anon Public Key</label>
+                <input type="password" id="sb-cloud-key" value="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFxbm5iaW5tdXB0bXdyaGlqY3dsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcwMjk1MjMsImV4cCI6MjExMjYwNTUyM30.ESSrs17xqcIjW_oZTx0wbvLruYdyvKL7dobED3_6Eu8" class="w-full px-3 py-1.5 rounded-xl border border-slate-200 font-mono text-[11px]" />
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+              <label class="inline-flex items-center gap-2 font-semibold text-slate-700 cursor-pointer">
+                <input type="checkbox" id="sb-cloud-autosync" checked class="rounded text-emerald-600" />
+                <span>Tự động tải dữ liệu mới nhất khi mở trang</span>
+              </label>
+              <div class="flex flex-wrap items-center gap-2">
+                <button onclick="copyClientShareLink()" class="px-3 py-1.5 rounded-xl bg-blue-50 hover:bg-blue-100 border border-blue-300 text-blue-900 font-semibold" title="Sao chép đường link trỏ thẳng tới dự án này để gửi khách hàng">Copy Link gửi Khách</button>
+                <button onclick="createNewProjectFromTemplate()" class="px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 border border-indigo-300 text-indigo-900 font-semibold" title="Tạo mã Project ID mới dựa trên cấu trúc/nhân sự hiện tại">Tạo Dự án mới</button>
+                <button onclick="copySupabaseGrantSql()" class="px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-900 font-semibold" title="Copy lệnh SQL để chạy trong Supabase SQL Editor">Copy SQL cấp quyền</button>
+                <button onclick="loadProjectFromSupabase(false)" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold">Tải từ Cloud</button>
+                <button onclick="saveProjectToSupabase(false)" class="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold shadow-sm">Lưu lên Supabase Cloud</button>
+              </div>
+            </div>
+
+            <!-- Danh sách nhiều dự án trên Cloud -->
+            <div class="pt-2 border-t border-slate-100 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="font-bold text-slate-800">Danh sách Dự án trên Cloud (<span id="cloud-projects-total-count">0</span> dự án)</span>
+                <button onclick="fetchCloudProjectList()" class="text-[11px] font-semibold text-emerald-700 hover:underline">Làm mới danh sách</button>
+              </div>
+              <div id="cloud-projects-list-box" class="grid grid-cols-1 md:grid-cols-2 gap-2">
+                <div class="text-slate-400 italic text-[11px]">Nhấn "Làm mới danh sách" hoặc mở tab Setup để tải danh sách dự án.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
 
     </main>
   </div>
@@ -5522,897 +6383,6 @@
     </div>
   </div>
 
-
-<!-- ==================================================================================== -->
-<!-- PHÂN HỆ 9: CÀI ĐẶT (gom từ "8. Cài đặt / Setup" của Phân hệ 1 và "4. Cấu hình" của Phân hệ 3) -->
-<!-- ==================================================================================== -->
-<div id="module-settings-shell" class="no-print hidden flex-col flex-1 min-h-0 overflow-hidden">
-  <header class="relative bg-gradient-to-r from-[#0b1f3a] via-[#102a4c] to-[#173b66] text-white shadow-lg border-b-4 border-amber-400 shrink-0 z-30">
-    <div class="max-w-[1440px] mx-auto px-4 sm:px-6 py-3">
-      <div class="flex flex-wrap items-center justify-between gap-3">
-        <div class="min-w-0">
-          <div class="text-xs font-medium text-sky-200 uppercase tracking-wider">Phân hệ 9 • Chỉ Admin</div>
-          <h1 class="text-base sm:text-lg font-bold tracking-tight leading-snug mt-0.5">Cài đặt dự án &amp; hồ sơ</h1>
-          <p id="settingsHdrProjectName" class="text-xs sm:text-sm text-slate-300 truncate"></p>
-        </div>
-        <div role="tablist" aria-label="Nhóm cài đặt" class="flex flex-wrap items-center gap-1.5 bg-white/10 p-1 rounded-xl">
-          <button id="settingsTabBtnOrg" type="button" role="tab" onclick="openSettingsModule('org')" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition inline-flex items-center gap-1.5">
-            <i data-lucide="building-2" class="w-3.5 h-3.5 shrink-0"></i><span>1. Hồ sơ, Bộ phận &amp; Header/Footer</span>
-          </button>
-          <button id="settingsTabBtnMob" type="button" role="tab" onclick="openSettingsModule('mob')" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition inline-flex items-center gap-1.5">
-            <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5 shrink-0"></i><span>2. Thông số dự án &amp; Mốc tiến độ</span>
-          </button>
-        </div>
-      </div>
-    </div>
-  </header>
-
-  <div class="flex-1 min-h-0 flex flex-col bg-slate-50">
-    <div id="settings-panel-org" class="flex-1 min-h-0 flex flex-col">
-
-      <!-- ===================================================================== -->
-      <!-- FOLDER 8: CÀI ĐẶT / SETUP DỰ ÁN (CHỈ ADMIN)                           -->
-      <!-- ===================================================================== -->
-      <section id="folder-setup" class="flex-1 overflow-y-auto p-4 sm:p-6 space-y-5 custom-scrollbar">
-        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
-              <i data-lucide="settings" class="w-5 h-5 text-slate-700"></i>
-              Cài đặt Dự án, Bộ phận Công trường, Phân quyền Admin & Cấu hình Header / Footer
-            </h2>
-            <p class="text-xs text-slate-500 mt-0.5">Thiết lập thông tin hồ sơ, logo các bên, mật khẩu Admin, danh sách bộ phận và banner quảng cáo Footer.</p>
-          </div>
-          <div class="flex items-center gap-2">
-            <button onclick="lockAdminMode()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-bold transition">
-              <i data-lucide="lock" class="w-4 h-4"></i>
-              <span>Khóa về Chế độ Xem</span>
-            </button>
-            <button onclick="saveSetupAndNotify()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold shadow-sm transition">
-              <i data-lucide="save" class="w-4 h-4"></i>
-              <span>Lưu cấu hình Setup</span>
-            </button>
-          </div>
-        </div>
-
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
-          <!-- 1. Thông tin Dự án -->
-          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3 text-xs">
-            <h3 class="text-xs font-extrabold uppercase tracking-wider text-blue-700 border-b border-slate-100 pb-2">1. Thông tin Chung Dự án</h3>
-            <div class="space-y-2.5">
-              <div>
-                <label class="block font-semibold text-slate-600 mb-1">Tên Dự án</label>
-                <input type="text" id="setup-project-name" oninput="updateProjectMeta('name', this.value)" class="w-full px-3 py-2 rounded-xl border border-slate-200 font-bold text-slate-900" />
-              </div>
-              <div class="grid grid-cols-2 gap-2.5">
-                <div>
-                  <label class="block font-semibold text-slate-600 mb-1">Gói thầu / Hạng mục</label>
-                  <input type="text" id="setup-project-code" oninput="updateProjectMeta('code', this.value)" class="w-full px-3 py-2 rounded-xl border border-slate-200" />
-                </div>
-                <div>
-                  <label class="block font-semibold text-slate-600 mb-1">Địa điểm xây dựng</label>
-                  <input type="text" id="setup-project-location" oninput="updateProjectMeta('location', this.value)" class="w-full px-3 py-2 rounded-xl border border-slate-200" />
-                </div>
-              </div>
-              <div>
-                <label class="block font-semibold text-slate-600 mb-1">Chủ đầu tư (Client)</label>
-                <input type="text" id="setup-client" oninput="updateProjectMeta('client', this.value)" class="w-full px-3 py-2 rounded-xl border border-slate-200" />
-              </div>
-              <div class="grid grid-cols-2 gap-2.5">
-                <div>
-                  <label class="block font-semibold text-slate-600 mb-1">Tư vấn Giám sát (TVGS)</label>
-                  <input type="text" id="setup-tvgs" oninput="updateProjectMeta('tvgs', this.value)" class="w-full px-3 py-2 rounded-xl border border-slate-200" />
-                </div>
-                <div>
-                  <label class="block font-semibold text-slate-600 mb-1">Tổng thầu / Nhà thầu</label>
-                  <input type="text" id="setup-contractor" oninput="updateProjectMeta('contractor', this.value)" class="w-full px-3 py-2 rounded-xl border border-slate-200" />
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- 2. Logo Các bên -->
-          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3 text-xs">
-            <div class="flex items-center justify-between border-b border-slate-100 pb-2">
-              <h3 class="text-xs font-extrabold uppercase tracking-wider text-blue-700">2. Logo Chủ đầu tư, TVGS & Nhà thầu</h3>
-              <button onclick="generateSampleLogos()" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold">Tạo 3 Logo mẫu</button>
-            </div>
-            <div class="grid grid-cols-3 gap-3">
-              <div class="p-3 rounded-xl border border-dashed border-slate-300 text-center space-y-2">
-                <div class="font-bold text-slate-700">Logo Chủ đầu tư</div>
-                <img id="preview-logo-client" class="hidden h-10 mx-auto object-contain" alt="Client Logo" />
-                <label class="inline-block px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 font-semibold cursor-pointer hover:bg-blue-100">
-                  Tải ảnh
-                  <input type="file" accept="image/*" class="hidden" onchange="handleLogoUpload('client', event)" />
-                </label>
-              </div>
-              <div class="p-3 rounded-xl border border-dashed border-slate-300 text-center space-y-2">
-                <div class="font-bold text-slate-700">Logo TVGS</div>
-                <img id="preview-logo-tvgs" class="hidden h-10 mx-auto object-contain" alt="TVGS Logo" />
-                <label class="inline-block px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 font-semibold cursor-pointer hover:bg-blue-100">
-                  Tải ảnh
-                  <input type="file" accept="image/*" class="hidden" onchange="handleLogoUpload('tvgs', event)" />
-                </label>
-              </div>
-              <div class="p-3 rounded-xl border border-dashed border-slate-300 text-center space-y-2">
-                <div class="font-bold text-slate-700">Logo Nhà thầu</div>
-                <img id="preview-logo-contractor" class="hidden h-10 mx-auto object-contain" alt="Contractor Logo" />
-                <label class="inline-block px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 font-semibold cursor-pointer hover:bg-blue-100">
-                  Tải ảnh
-                  <input type="file" accept="image/*" class="hidden" onchange="handleLogoUpload('contractor', event)" />
-                </label>
-              </div>
-            </div>
-          </div>
-
-          <!-- 3. Danh sách Các Bộ phận Công trường -->
-          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3 text-xs">
-            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2">
-              <h3 class="text-xs font-extrabold uppercase tracking-wider text-blue-700">3. Danh sách Các Bộ phận Công trường</h3>
-              <div class="flex items-center gap-1.5">
-                <button onclick="resetStandardBchDepartments()" class="px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-semibold">Nạp 7 BP chuẩn</button>
-                <button onclick="syncDepartmentsFromPersonnel()" class="px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 font-semibold">Lấy từ Sơ đồ</button>
-              </div>
-            </div>
-            <div class="flex items-center gap-2">
-              <input type="text" id="setup-new-dept-input" placeholder="Nhập tên bộ phận mới (tự động thêm sang Danh sách Nhân sự)..." class="flex-1 px-3 py-1.5 rounded-xl border border-slate-200" />
-              <button onclick="addSetupDepartment()" class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold shrink-0">+ Thêm BP</button>
-            </div>
-            <div id="setup-departments-list" class="space-y-2 max-h-64 overflow-y-auto pr-1 custom-scrollbar"></div>
-          </div>
-
-          <!-- 4. Danh sách Nhân sự Key -->
-          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3 text-xs">
-            <div class="flex items-center justify-between border-b border-slate-100 pb-2">
-              <h3 class="text-xs font-extrabold uppercase tracking-wider text-amber-700">4. Nhân sự Chủ chốt (Key Personnel)</h3>
-              <button onclick="switchFolder('directory')" class="text-blue-600 hover:underline font-semibold">Quản lý ở Mục 3 →</button>
-            </div>
-            <div id="setup-key-personnel-list" class="space-y-2 max-h-72 overflow-y-auto pr-1 custom-scrollbar"></div>
-          </div>
-
-          <!-- 5. Thuyết minh Tổ chức Công trường -->
-          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3 text-xs">
-            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2">
-              <h3 class="text-xs font-extrabold uppercase tracking-wider text-blue-700">5. Thuyết minh Tổ chức Công trường</h3>
-              <label class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold cursor-pointer">
-                <i data-lucide="file-up" class="w-3.5 h-3.5"></i> Tải Word / PDF / Text
-                <input type="file" accept=".docx,.pdf,.txt" class="hidden" onchange="handleNarrativeFileUpload(event)" />
-              </label>
-            </div>
-            <textarea id="setup-narrative-text" rows="5" oninput="appState.narrativeText = this.value; saveToIndexedDB();" placeholder="Dán nội dung thuyết minh tổ chức công trường tại đây để bóc tách nhiệm vụ cho từng chức danh..." class="w-full p-2.5 rounded-xl border border-slate-200"></textarea>
-            <div class="flex flex-wrap items-center justify-end gap-2">
-              <button onclick="extractTasksFromNarrativeOffline()" class="px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-800 font-semibold">Tách nhiệm vụ (Offline)</button>
-              <button onclick="aiExtractTasksFromNarrative()" class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold">AI Tách nhiệm vụ vào JD</button>
-            </div>
-          </div>
-
-          <!-- 6. Cấu hình Header & Footer (Chèn hình ảnh & quảng cáo công ty) -->
-          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3 text-xs">
-            <div class="flex items-center justify-between border-b border-slate-100 pb-2">
-              <h3 class="text-xs font-extrabold uppercase tracking-wider text-blue-700">6. Cấu hình Header & Footer (Chèn Ảnh Quảng Cáo Công Ty)</h3>
-              <label class="inline-flex items-center gap-1.5 font-semibold text-slate-700 cursor-pointer">
-                <input type="checkbox" id="setup-show-web-hf" onchange="toggleWebHeaderFooter(this.checked)" class="rounded text-blue-600" />
-                <span>Hiển thị trên Web</span>
-              </label>
-            </div>
-
-            <div class="grid grid-cols-3 gap-2">
-              <input type="text" id="hf-header-left" oninput="updateHF('headerLeft', this.value)" placeholder="Header trái" class="px-2.5 py-1.5 rounded-xl border border-slate-200" />
-              <input type="text" id="hf-header-center" oninput="updateHF('headerCenter', this.value)" placeholder="Header giữa" class="px-2.5 py-1.5 rounded-xl border border-slate-200" />
-              <input type="text" id="hf-header-right" oninput="updateHF('headerRight', this.value)" placeholder="Header phải" class="px-2.5 py-1.5 rounded-xl border border-slate-200" />
-            </div>
-
-            <div class="grid grid-cols-3 gap-2">
-              <input type="text" id="hf-footer-left" oninput="updateHF('footerLeft', this.value)" placeholder="Tên công ty (Footer trái)" class="px-2.5 py-1.5 rounded-xl border border-slate-200 font-semibold" />
-              <input type="text" id="hf-footer-center" oninput="updateHF('footerCenter', this.value)" placeholder="Slogan / Quảng cáo dịch vụ" class="px-2.5 py-1.5 rounded-xl border border-slate-200" />
-              <input type="text" id="hf-footer-right" oninput="updateHF('footerRight', this.value)" placeholder="Website / Hotline" class="px-2.5 py-1.5 rounded-xl border border-slate-200" />
-            </div>
-
-            <!-- Chèn hình ảnh bên trái & bên phải Footer (Đồng bộ như Phân hệ 1) -->
-            <div class="p-3 rounded-xl bg-blue-50/60 border border-blue-200/80 space-y-3">
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                <span class="font-bold text-blue-900">Hình ảnh Footer (Chèn bên trái &amp; bên phải tương tự Phân hệ 1):</span>
-                <div class="flex items-center gap-1.5">
-                  <button type="button" onclick="generateSampleFooterBanner()" class="px-2.5 py-1 rounded-lg bg-amber-500 hover:bg-amber-600 text-white font-semibold">Tạo Banner mẫu (Phải)</button>
-                </div>
-              </div>
-
-              <!-- 2 Cột Ảnh Trái & Ảnh Phải giống Phân hệ 1 -->
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                <!-- Footer Left Image -->
-                <div class="bg-white p-2.5 rounded-xl border border-slate-200 space-y-2">
-                  <div class="flex items-center justify-between gap-2">
-                    <div class="flex items-center gap-2 min-w-0">
-                      <div class="w-11 h-9 rounded bg-slate-100 border border-slate-200 flex items-center justify-center overflow-hidden shrink-0">
-                        <img id="hfFooterLeftPreview" src="" alt="Footer Left" class="hidden w-full h-full object-contain p-0.5" />
-                        <i id="hfFooterLeftIcon" data-lucide="qr-code" class="w-4 h-4 text-slate-400"></i>
-                      </div>
-                      <div class="min-w-0">
-                        <div class="font-bold text-slate-700 truncate">Ảnh trái Footer (ISO / QR)</div>
-                        <label class="font-semibold text-sky-600 hover:text-sky-700 cursor-pointer">
-                          Chèn ảnh...
-                          <input type="file" accept="image/*" class="hidden" onchange="handleFooterSideImageUpload('left', event)" />
-                        </label>
-                      </div>
-                    </div>
-                    <button id="btn-remove-footer-left-img" type="button" onclick="removeFooterSideImage('left')" class="hidden text-slate-400 hover:text-rose-600 p-1" title="Xóa ảnh trái Footer">
-                      <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-                    </button>
-                  </div>
-                  <div class="flex items-center gap-1.5 pt-1 border-t border-slate-100 text-[11px]">
-                    <span class="text-slate-500 shrink-0">Cỡ ảnh:</span>
-                    <button type="button" onclick="stepOrgFooterImgSize('left', -2)" class="w-6 h-6 rounded bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold flex items-center justify-center shrink-0">−</button>
-                    <input type="range" id="hf-footer-left-img-height" min="16" max="96" step="2" value="32" oninput="updateHF('footerLeftImgHeight', Number(this.value))" class="flex-1 min-w-0 accent-sky-600 cursor-pointer" />
-                    <button type="button" onclick="stepOrgFooterImgSize('left', 2)" class="w-6 h-6 rounded bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold flex items-center justify-center shrink-0">+</button>
-                    <span id="hf-footer-left-img-height-lbl" class="w-9 text-right font-bold text-sky-700 shrink-0">32px</span>
-                  </div>
-                </div>
-
-                <!-- Footer Right Image -->
-                <div class="bg-white p-2.5 rounded-xl border border-slate-200 space-y-2">
-                  <div class="flex items-center justify-between gap-2">
-                    <div class="flex items-center gap-2 min-w-0">
-                      <div class="w-11 h-9 rounded bg-slate-100 border border-slate-200 flex items-center justify-center overflow-hidden shrink-0">
-                        <img id="hfFooterRightPreview" src="" alt="Footer Right" class="hidden w-full h-full object-contain p-0.5" />
-                        <i id="hfFooterRightIcon" data-lucide="image" class="w-4 h-4 text-slate-400"></i>
-                      </div>
-                      <div class="min-w-0">
-                        <div class="font-bold text-slate-700 truncate">Ảnh phải Footer (Banner / Logo)</div>
-                        <label class="font-semibold text-sky-600 hover:text-sky-700 cursor-pointer">
-                          Chèn ảnh...
-                          <input type="file" accept="image/*" class="hidden" onchange="handleFooterSideImageUpload('right', event)" />
-                        </label>
-                      </div>
-                    </div>
-                    <button id="btn-remove-footer-right-img" type="button" onclick="removeFooterSideImage('right')" class="hidden text-slate-400 hover:text-rose-600 p-1" title="Xóa ảnh phải Footer">
-                      <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-                    </button>
-                  </div>
-                  <div class="flex items-center gap-1.5 pt-1 border-t border-slate-100 text-[11px]">
-                    <span class="text-slate-500 shrink-0">Cỡ ảnh:</span>
-                    <button type="button" onclick="stepOrgFooterImgSize('right', -2)" class="w-6 h-6 rounded bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold flex items-center justify-center shrink-0">−</button>
-                    <input type="range" id="hf-footer-right-img-height" min="16" max="96" step="2" value="32" oninput="updateHF('footerRightImgHeight', Number(this.value))" class="flex-1 min-w-0 accent-sky-600 cursor-pointer" />
-                    <button type="button" onclick="stepOrgFooterImgSize('right', 2)" class="w-6 h-6 rounded bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold flex items-center justify-center shrink-0">+</button>
-                    <span id="hf-footer-right-img-height-lbl" class="w-9 text-right font-bold text-sky-700 shrink-0">32px</span>
-                  </div>
-                </div>
-              </div>
-
-              <!-- Optional Link + Hidden legacy hooks -->
-              <div class="flex items-center gap-2">
-                <label class="text-[11px] font-semibold text-slate-600 shrink-0">Liên kết ảnh phải (tùy chọn):</label>
-                <input type="text" id="hf-footer-link" oninput="updateHF('footerLink', this.value)" placeholder="https://..." class="flex-1 px-2.5 py-1 rounded-lg border border-slate-200 bg-white text-xs" />
-                <select id="hf-footer-img-pos" class="hidden"><option value="right">right</option></select>
-                <input type="range" id="hf-footer-img-height" class="hidden" value="32" />
-                <span id="hf-footer-img-height-lbl" class="hidden">32px</span>
-                <button id="btn-remove-footer-img" type="button" class="hidden"></button>
-                <img id="preview-footer-img" class="hidden" alt="" />
-              </div>
-
-              <!-- Live Footer Preview (Matching Module 1 Clean White Footer) -->
-              <div id="setup-footer-live-preview" class="bg-white text-slate-600 rounded-xl border border-slate-200 px-3 py-2 flex items-center justify-between gap-3">
-                <div class="flex items-center gap-2.5 min-w-0">
-                  <img id="preview-footer-left-img" class="hidden rounded object-contain bg-white border border-slate-100 p-0.5 shrink-0" style="height:32px; max-width:140px;" alt="Ảnh trái Preview" />
-                  <div class="flex flex-col min-w-0 text-[11px]">
-                    <div class="flex items-center gap-1.5 min-w-0">
-                      <span id="prv-footer-left" class="font-medium text-slate-700 truncate"></span>
-                      <span id="prv-footer-center" class="text-slate-400 truncate"></span>
-                    </div>
-                    <span id="prv-footer-timestamp" class="text-[10px] text-slate-400"></span>
-                  </div>
-                </div>
-                <div class="flex items-center gap-2.5 shrink-0 justify-end">
-                  <span id="prv-footer-right" class="text-[11px] font-medium text-slate-600 truncate"></span>
-                  <img id="preview-footer-right-img" class="hidden rounded object-contain bg-white border border-slate-100 p-0.5 shrink-0" style="height:32px; max-width:140px;" alt="Ảnh phải Preview" />
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- 7. Quản lý Bảo mật & Mật khẩu Chế độ Admin -->
-          <div class="bg-white rounded-2xl border border-amber-300 p-4 shadow-sm space-y-3 text-xs">
-            <div class="flex items-center justify-between border-b border-slate-100 pb-2">
-              <h3 class="text-xs font-extrabold uppercase tracking-wider text-amber-700 flex items-center gap-1.5">
-                <i data-lucide="shield-check" class="w-4 h-4"></i>
-                7. Quản lý Bảo mật & Mật khẩu Chế độ Admin
-              </h3>
-              <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold text-[10px]">Đang mở khóa Admin</span>
-            </div>
-            <p class="text-[11px] text-slate-600 leading-relaxed">
-              Khi người dùng khác truy cập đường link web của bạn, hệ thống mặc định ở <strong>Chế độ Xem (Chỉ đọc)</strong>. Chỉ người có mật khẩu Admin mới có quyền chỉnh sửa, xóa, quét AI và bấm <strong>Lưu Cloud</strong>.
-            </p>
-            <div class="flex flex-wrap items-center gap-2">
-              <input type="text" id="setup-admin-password" placeholder="Nhập mật khẩu Admin mới..." class="flex-1 min-w-[180px] px-3 py-1.5 rounded-xl border border-slate-200 font-bold text-slate-900" />
-              <button onclick="updateAdminPassword()" class="px-3.5 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-semibold shadow-sm">Đổi mật khẩu Admin</button>
-              <button onclick="lockAdminMode()" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold">Khóa ngay</button>
-            </div>
-          </div>
-
-          <!-- 8. Cấu hình Kết nối Đám mây Supabase (Đồng bộ nhiều người dùng) -->
-          <div class="bg-white rounded-2xl border border-emerald-200 p-4 shadow-sm space-y-3 text-xs">
-            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2">
-              <h3 class="text-xs font-extrabold uppercase tracking-wider text-emerald-700 flex items-center gap-1.5">
-                <i data-lucide="database" class="w-4 h-4"></i>
-                8. Kết nối Cơ sở dữ liệu Supabase Cloud
-              </h3>
-              <span id="supabase-sync-status" class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold text-[11px]">Sẵn sàng đồng bộ</span>
-            </div>
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-              <div>
-                <label class="block font-semibold text-slate-600 mb-1">Mã Hồ sơ Dự án (Project ID)</label>
-                <input type="text" id="sb-cloud-project-id" value="th-hung-yen" class="w-full px-3 py-1.5 rounded-xl border border-slate-200 font-bold text-slate-800" />
-              </div>
-              <div>
-                <label class="block font-semibold text-slate-600 mb-1">Supabase Project URL</label>
-                <input type="text" id="sb-cloud-url" value="https://qqnnbinmuptmwrhijcwl.supabase.co" class="w-full px-3 py-1.5 rounded-xl border border-slate-200 font-mono text-[11px]" />
-              </div>
-              <div>
-                <label class="block font-semibold text-slate-600 mb-1">Supabase Anon Public Key</label>
-                <input type="password" id="sb-cloud-key" value="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFxbm5iaW5tdXB0bXdyaGlqY3dsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcwMjk1MjMsImV4cCI6MjExMjYwNTUyM30.ESSrs17xqcIjW_oZTx0wbvLruYdyvKL7dobED3_6Eu8" class="w-full px-3 py-1.5 rounded-xl border border-slate-200 font-mono text-[11px]" />
-              </div>
-            </div>
-            <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
-              <label class="inline-flex items-center gap-2 font-semibold text-slate-700 cursor-pointer">
-                <input type="checkbox" id="sb-cloud-autosync" checked class="rounded text-emerald-600" />
-                <span>Tự động tải dữ liệu mới nhất khi mở trang</span>
-              </label>
-              <div class="flex flex-wrap items-center gap-2">
-                <button onclick="copyClientShareLink()" class="px-3 py-1.5 rounded-xl bg-blue-50 hover:bg-blue-100 border border-blue-300 text-blue-900 font-semibold" title="Sao chép đường link trỏ thẳng tới dự án này để gửi khách hàng">Copy Link gửi Khách</button>
-                <button onclick="createNewProjectFromTemplate()" class="px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 border border-indigo-300 text-indigo-900 font-semibold" title="Tạo mã Project ID mới dựa trên cấu trúc/nhân sự hiện tại">Tạo Dự án mới</button>
-                <button onclick="copySupabaseGrantSql()" class="px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-900 font-semibold" title="Copy lệnh SQL để chạy trong Supabase SQL Editor">Copy SQL cấp quyền</button>
-                <button onclick="loadProjectFromSupabase(false)" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold">Tải từ Cloud</button>
-                <button onclick="saveProjectToSupabase(false)" class="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold shadow-sm">Lưu lên Supabase Cloud</button>
-              </div>
-            </div>
-
-            <!-- Danh sách nhiều dự án trên Cloud -->
-            <div class="pt-2 border-t border-slate-100 space-y-2">
-              <div class="flex items-center justify-between">
-                <span class="font-bold text-slate-800">Danh sách Dự án trên Cloud (<span id="cloud-projects-total-count">0</span> dự án)</span>
-                <button onclick="fetchCloudProjectList()" class="text-[11px] font-semibold text-emerald-700 hover:underline">Làm mới danh sách</button>
-              </div>
-              <div id="cloud-projects-list-box" class="grid grid-cols-1 md:grid-cols-2 gap-2">
-                <div class="text-slate-400 italic text-[11px]">Nhấn "Làm mới danh sách" hoặc mở tab Setup để tải danh sách dự án.</div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-    </div>
-    <div id="settings-panel-mob" class="hidden flex-1 min-h-0 overflow-y-auto custom-scrollbar p-4 sm:p-6">
-    <!-- ==================== TAB 4: PROJECT & MILESTONE CONFIG ==================== -->
-    <section id="tab-config" class="space-y-5">
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
-        <!-- Project Parameters -->
-        <div class="bg-white rounded-xl p-5 shadow-sm border border-slate-200/80 space-y-4">
-          <div class="flex items-center gap-2 border-b border-slate-100 pb-3">
-            <i data-lucide="building-2" class="w-5 h-5 text-sky-600"></i>
-            <h3 class="text-base font-bold text-slate-900">Thông Tin Dự Án &amp; Khung Thời Gian</h3>
-          </div>
-
-          <div class="space-y-3 text-sm">
-            <div>
-              <label for="cfgProjectName" class="block text-xs font-semibold text-slate-600 mb-1">Tên dự án</label>
-              <input id="cfgProjectName" type="text" class="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-sky-500 focus:outline-none" />
-            </div>
-            <div>
-              <label for="cfgPackageName" class="block text-xs font-semibold text-slate-600 mb-1">Tên gói thầu</label>
-              <input id="cfgPackageName" type="text" class="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-sky-500 focus:outline-none" />
-            </div>
-            <div>
-              <label for="cfgProjectLocation" class="block text-xs font-semibold text-slate-600 mb-1">Địa điểm dự án</label>
-              <input id="cfgProjectLocation" type="text" placeholder="VD: Tỉnh Hưng Yên" class="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-sky-500 focus:outline-none" />
-            </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div>
-                <label for="cfgContractor" class="block text-xs font-semibold text-slate-600 mb-1">Nhà thầu thi công</label>
-                <input id="cfgContractor" type="text" class="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-sky-500 focus:outline-none" />
-              </div>
-              <div>
-                <label for="cfgClient" class="block text-xs font-semibold text-slate-600 mb-1">Chủ đầu tư</label>
-                <input id="cfgClient" type="text" class="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-sky-500 focus:outline-none" />
-              </div>
-            </div>
-
-            <!-- Logo Upload Section -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-slate-100">
-              <div class="flex items-center justify-between gap-2 bg-slate-50 p-2.5 rounded-lg border border-slate-200/80">
-                <div class="flex items-center gap-2.5 min-w-0">
-                  <div class="w-11 h-11 rounded-lg bg-white border border-slate-200 flex items-center justify-center overflow-hidden shrink-0">
-                    <img id="cfgContractorLogoPreview" src="" alt="Preview Logo Tổng thầu" class="hidden w-full h-full object-contain p-0.5" />
-                    <i id="cfgContractorLogoIcon" data-lucide="hard-hat" class="w-5 h-5 text-slate-400"></i>
-                  </div>
-                  <div class="min-w-0">
-                    <div class="text-xs font-bold text-slate-700">Logo Tổng thầu</div>
-                    <label for="inputContractorLogo" class="text-[11px] font-semibold text-sky-600 hover:text-sky-700 cursor-pointer">Chọn ảnh...</label>
-                  </div>
-                </div>
-                <button id="btnClearContractorLogo" type="button" class="text-slate-400 hover:text-rose-600 p-1 hidden" title="Xóa logo Tổng thầu">
-                  <i data-lucide="trash-2" class="w-4 h-4"></i>
-                </button>
-              </div>
-
-              <div class="flex items-center justify-between gap-2 bg-slate-50 p-2.5 rounded-lg border border-slate-200/80">
-                <div class="flex items-center gap-2.5 min-w-0">
-                  <div class="w-11 h-11 rounded-lg bg-white border border-slate-200 flex items-center justify-center overflow-hidden shrink-0">
-                    <img id="cfgClientLogoPreview" src="" alt="Preview Logo Chủ đầu tư" class="hidden w-full h-full object-contain p-0.5" />
-                    <i id="cfgClientLogoIcon" data-lucide="building" class="w-5 h-5 text-slate-400"></i>
-                  </div>
-                  <div class="min-w-0">
-                    <div class="text-xs font-bold text-slate-700">Logo Chủ đầu tư</div>
-                    <label for="inputClientLogo" class="text-[11px] font-semibold text-sky-600 hover:text-sky-700 cursor-pointer">Chọn ảnh...</label>
-                  </div>
-                </div>
-                <button id="btnClearClientLogo" type="button" class="text-slate-400 hover:text-rose-600 p-1 hidden" title="Xóa logo Chủ đầu tư">
-                  <i data-lucide="trash-2" class="w-4 h-4"></i>
-                </button>
-              </div>
-            </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-slate-100">
-              <div>
-                <label for="cfgStartDate" class="block text-xs font-semibold text-slate-600 mb-1">Ngày khởi công dự án</label>
-                <input id="cfgStartDate" type="date" class="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-sky-500 focus:outline-none" />
-              </div>
-              <div>
-                <label for="cfgNumPeriods" class="block text-xs font-semibold text-slate-600 mb-1">Tổng số kỳ (1 kỳ = nửa tháng): <strong id="cfgNumPeriodsVal" class="text-sky-600">22</strong></label>
-                <input id="cfgNumPeriods" type="range" min="8" max="36" step="2" class="w-full accent-sky-600 mt-2" />
-              </div>
-            </div>
-
-            <label class="flex items-center gap-2 text-xs text-slate-700 bg-sky-50 px-3 py-2 rounded-lg border border-sky-100 cursor-pointer">
-              <input id="cfgShiftEquip" type="checkbox" checked class="rounded text-sky-600 focus:ring-sky-500" />
-              <span>Tự động tịnh tiến ngày huy động thiết bị khi đổi Ngày khởi công</span>
-            </label>
-
-            <div class="bg-rose-50/60 p-3 rounded-xl border border-rose-200/80 space-y-2.5">
-              <div class="flex items-center justify-between gap-2">
-                <span class="text-xs font-bold text-rose-800 flex items-center gap-1.5">
-                  <i data-lucide="calendar-off" class="w-3.5 h-3.5 text-rose-600"></i>
-                  <span>Lịch Nghỉ Lễ / Tết (Chọn trên lịch — tự động khớp vào tuần/kỳ)</span>
-                </span>
-                <div class="flex items-center gap-2">
-                  <span id="cfgHolidayAutoPeriodBadge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-700">W25-26</span>
-                  <button id="btnClearHoliday" type="button" class="text-[11px] font-semibold text-slate-500 hover:text-rose-700 underline">Bỏ kỳ nghỉ</button>
-                </div>
-              </div>
-              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
-                <div>
-                  <label for="cfgHolidayStart" class="block text-[11px] font-semibold text-slate-600 mb-1">Từ ngày / Start Date</label>
-                  <input id="cfgHolidayStart" type="date" class="w-full bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs focus:ring-2 focus:ring-rose-500 focus:outline-none" />
-                </div>
-                <div>
-                  <label for="cfgHolidayEnd" class="block text-[11px] font-semibold text-slate-600 mb-1">Đến ngày / End Date</label>
-                  <input id="cfgHolidayEnd" type="date" class="w-full bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs focus:ring-2 focus:ring-rose-500 focus:outline-none" />
-                </div>
-                <div>
-                  <label for="cfgHolidayLabel" class="block text-[11px] font-semibold text-slate-600 mb-1">Nhãn kỳ nghỉ</label>
-                  <input id="cfgHolidayLabel" type="text" class="w-full bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs focus:ring-2 focus:ring-rose-500 focus:outline-none" />
-                </div>
-                <div>
-                  <label for="cfgWorkDays" class="block text-[11px] font-semibold text-slate-600 mb-1">Ngày công / kỳ (8h)</label>
-                  <input id="cfgWorkDays" type="number" min="10" max="16" class="w-full bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs focus:ring-2 focus:ring-sky-500 focus:outline-none" />
-                </div>
-              </div>
-            </div>
-
-            <!-- Rainy Season Calendar Setup -->
-            <div class="bg-sky-50/50 p-3 rounded-xl border border-sky-200/70 space-y-2.5">
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                <label class="text-xs font-bold text-sky-900 flex items-center gap-1.5 cursor-pointer">
-                  <input id="cfgShowRainy" type="checkbox" checked class="rounded text-sky-600 focus:ring-sky-500" />
-                  <i data-lucide="cloud-rain" class="w-3.5 h-3.5 text-sky-600"></i>
-                  <span>Hiển thị Mùa Mưa / Rainy Season (Chọn trên lịch — tự động khớp tuần)</span>
-                </label>
-                <div class="flex items-center gap-2">
-                  <span id="cfgRainyAutoPeriodBadge" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-sky-100 text-sky-700">Chưa chọn</span>
-                  <button id="btnClearRainy" type="button" class="text-[11px] font-semibold text-slate-500 hover:text-sky-700 underline">Bỏ mùa mưa</button>
-                </div>
-              </div>
-              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-                <div>
-                  <label for="cfgRainyStart" class="block text-[11px] font-semibold text-slate-600 mb-1">Từ ngày / Start Date</label>
-                  <input id="cfgRainyStart" type="date" class="w-full bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs focus:ring-2 focus:ring-sky-500 focus:outline-none" />
-                </div>
-                <div>
-                  <label for="cfgRainyEnd" class="block text-[11px] font-semibold text-slate-600 mb-1">Đến ngày / End Date</label>
-                  <input id="cfgRainyEnd" type="date" class="w-full bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs focus:ring-2 focus:ring-sky-500 focus:outline-none" />
-                </div>
-                <div>
-                  <label for="cfgRainyLabel" class="block text-[11px] font-semibold text-slate-600 mb-1">Nhãn mùa mưa (tùy chọn)</label>
-                  <input id="cfgRainyLabel" type="text" placeholder="Tự động song ngữ: MÙA MƯA / RAINY SEASON" class="w-full bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs focus:ring-2 focus:ring-sky-500 focus:outline-none" />
-                </div>
-              </div>
-            </div>
-
-            <div class="pt-2 flex justify-end">
-              <button id="btnApplyConfig" type="button"
-                class="inline-flex items-center gap-2 bg-[#0b1f3a] hover:bg-[#173b66] text-white text-sm font-semibold px-5 py-2.5 rounded-lg transition shadow-sm">
-                <i data-lucide="check-circle-2" class="w-4 h-4 text-amber-400"></i>
-                <span>Áp dụng thay đổi</span>
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <!-- Milestones Manager -->
-        <div class="bg-white rounded-xl p-5 shadow-sm border border-slate-200/80 flex flex-col justify-between space-y-4">
-          <div class="space-y-4">
-            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-              <div class="flex items-center gap-2">
-                <i data-lucide="milestone" class="w-5 h-5 text-amber-500"></i>
-                <h3 class="text-base font-bold text-slate-900">Quản Lý Các Mốc Dự Án (Milestones)</h3>
-              </div>
-              <span class="text-xs text-slate-400">Hiển thị trực tiếp trên biểu đồ</span>
-            </div>
-
-            <!-- Add Milestone Form (Date Range) -->
-            <div class="space-y-2 bg-slate-50 p-3 rounded-lg border border-slate-200/80">
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                <div>
-                  <label for="newMsStart" class="block text-[11px] font-semibold text-slate-500 mb-0.5">Từ ngày / Start Date</label>
-                  <input id="newMsStart" type="date" class="w-full bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs focus:ring-2 focus:ring-sky-500 focus:outline-none" />
-                </div>
-                <div>
-                  <label for="newMsEnd" class="block text-[11px] font-semibold text-slate-500 mb-0.5">Đến ngày / End Date</label>
-                  <input id="newMsEnd" type="date" class="w-full bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs focus:ring-2 focus:ring-sky-500 focus:outline-none" />
-                </div>
-              </div>
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                <input id="newMsLabelEn" type="text" placeholder="English name (VD: Steel Erection)..." class="bg-white border border-slate-200 rounded-lg px-2.5 py-2 text-xs focus:ring-2 focus:ring-sky-500 focus:outline-none" />
-                <input id="newMsLabelZh" type="text" placeholder="中文名称 (如: 钢结构安装)..." class="bg-white border border-slate-200 rounded-lg px-2.5 py-2 text-xs focus:ring-2 focus:ring-sky-500 focus:outline-none" />
-              </div>
-              <div class="flex flex-col sm:flex-row gap-2">
-                <input id="newMsLabel" type="text" placeholder="Tên giai đoạn / mốc tiến độ (VD: Lắp dựng KCT)..." class="flex-1 bg-white border border-slate-200 rounded-lg px-2.5 py-2 text-xs focus:ring-2 focus:ring-sky-500 focus:outline-none" />
-                <div class="flex gap-1.5 shrink-0">
-                  <select id="newMsColor" aria-label="Màu mốc" class="bg-white border border-slate-200 rounded-lg px-2 py-2 text-xs">
-                    <option value="#0ea5e9">Xanh dương</option>
-                    <option value="#10b981">Xanh lá</option>
-                    <option value="#f59e0b">Cam</option>
-                    <option value="#8b5cf6">Tím</option>
-                    <option value="#ef4444">Đỏ</option>
-                  </select>
-                  <button id="btnAddMilestone" type="button" class="bg-amber-400 hover:bg-amber-500 text-slate-950 font-bold text-xs px-3.5 py-2 rounded-lg transition">Thêm</button>
-                </div>
-              </div>
-            </div>
-
-            <!-- Milestone List -->
-            <div id="milestoneConfigList" class="space-y-2 max-h-72 overflow-y-auto custom-scroll pr-1"></div>
-          </div>
-
-          <div class="text-xs text-slate-500 bg-slate-50 rounded-lg p-3 border border-slate-200/60">
-            <strong>Mẹo đấu thầu:</strong> Bạn có thể lưu cấu hình từng gói thầu bằng nút <strong>Lưu JSON</strong> trên thanh tiêu đề, sau đó mở lại và đổi Ngày khởi công để áp dụng ngay cho dự án mới.
-          </div>
-        </div>
-      </div>
-
-      <!-- Equipment Categories Manager -->
-      <div class="bg-white rounded-xl p-5 shadow-sm border border-slate-200/80 space-y-4">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-3">
-          <div class="flex items-center gap-2">
-            <i data-lucide="tags" class="w-5 h-5 text-sky-600"></i>
-            <h3 class="text-base font-bold text-slate-900">Quản Lý Danh Mục Nhóm Thiết Bị / Equipment Categories</h3>
-          </div>
-          <span class="text-xs text-slate-400">Chỉnh tên, màu sắc hiển thị trên Gantt hoặc thêm nhóm mới</span>
-        </div>
-
-        <!-- Add New Category Form -->
-        <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 bg-slate-50 p-3 rounded-lg border border-slate-200/80">
-          <div class="sm:col-span-4">
-            <input id="newCatVi" type="text" placeholder="Tên nhóm (Tiếng Việt)..." class="w-full bg-white border border-slate-200 rounded-lg px-2.5 py-2 text-xs focus:ring-2 focus:ring-sky-500 focus:outline-none" />
-          </div>
-          <div class="sm:col-span-4">
-            <input id="newCatEn" type="text" placeholder="Category Name (English)..." class="w-full bg-white border border-slate-200 rounded-lg px-2.5 py-2 text-xs focus:ring-2 focus:ring-sky-500 focus:outline-none" />
-          </div>
-          <div class="sm:col-span-2 flex items-center gap-2 bg-white border border-slate-200 rounded-lg px-2.5 py-1">
-            <span class="text-[11px] text-slate-500">Màu:</span>
-            <input id="newCatColor" type="color" value="#0ea5e9" class="w-7 h-6 border-0 bg-transparent cursor-pointer p-0" aria-label="Màu nhóm thiết bị mới" />
-          </div>
-          <div class="sm:col-span-2">
-            <button id="btnAddCategory" type="button" class="w-full h-full bg-[#0b1f3a] hover:bg-[#173b66] text-white font-bold text-xs px-3 py-2 rounded-lg transition">Thêm nhóm</button>
-          </div>
-        </div>
-
-        <!-- Category List -->
-        <div id="equipCategoryConfigList" class="grid grid-cols-1 md:grid-cols-2 gap-2.5"></div>
-      </div>
-
-      <!-- Cloud / Supabase Publishing Setup Card -->
-      <div class="bg-white rounded-xl p-5 shadow-sm border border-indigo-200/80 space-y-4">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-3">
-          <div class="flex items-center gap-2">
-            <i data-lucide="shield-check" class="w-5 h-5 text-emerald-600"></i>
-            <h3 class="text-base font-bold text-slate-900">Kết Nối Cloud (Supabase) &amp; Phân Quyền Chỉ Xem / Cloud Publishing</h3>
-          </div>
-          <span id="cloudStatusBadge" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">Chưa kết nối Supabase (Đang chạy cục bộ)</span>
-        </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
-          <div>
-            <label for="cfgSupaUrl" class="block font-semibold text-slate-600 mb-1">Supabase Project URL</label>
-            <input id="cfgSupaUrl" type="text" placeholder="https://xxxxx.supabase.co" class="w-full border border-slate-200 rounded-lg px-2.5 py-2 focus:ring-2 focus:ring-sky-500 focus:outline-none font-mono" />
-          </div>
-          <div>
-            <label for="cfgSupaKey" class="block font-semibold text-slate-600 mb-1">Supabase Anon Public Key</label>
-            <input id="cfgSupaKey" type="text" placeholder="eyJhbGciOiJIUzI1NiIs..." class="w-full border border-slate-200 rounded-lg px-2.5 py-2 focus:ring-2 focus:ring-sky-500 focus:outline-none font-mono" />
-          </div>
-          <div>
-            <label for="cfgProjectSlug" class="block font-semibold text-slate-600 mb-1">Mã dự án đang mở (Slug)</label>
-            <div class="flex gap-1.5">
-              <input id="cfgProjectSlug" type="text" value="th-hung-yen" class="flex-1 min-w-0 border border-slate-200 rounded-lg px-2.5 py-2 focus:ring-2 focus:ring-sky-500 focus:outline-none font-mono" />
-              <button id="btnSaveCloudConfig" type="button" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-2.5 py-2 rounded-lg transition shrink-0" title="Tải dự án theo Slug">Tải</button>
-              <button id="btnCopyProjectLink" type="button" class="bg-sky-600 hover:bg-sky-700 text-white font-bold px-2.5 py-2 rounded-lg transition shrink-0 inline-flex items-center gap-1" title="Sao chép link gửi Chủ đầu tư">
-                <i data-lucide="link" class="w-3.5 h-3.5"></i>
-                <span>Link</span>
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <!-- Multi-Project Cloud Manager -->
-        <div class="bg-slate-50 rounded-xl border border-slate-200/80 p-3.5 space-y-3 text-xs">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-            <div class="font-bold text-slate-800 flex items-center gap-1.5">
-              <i data-lucide="layers" class="w-4 h-4 text-indigo-600"></i>
-              <span>Danh Sách Dự Án Đã Xuất Bản Trên Web (<span id="cloudProjectCount">0</span> dự án)</span>
-            </div>
-            <div class="flex flex-wrap items-center gap-1.5">
-              <button id="btnRefreshCloudProjects" type="button" class="bg-white hover:bg-slate-100 text-slate-700 font-semibold px-2.5 py-1.5 rounded-lg border border-slate-200 inline-flex items-center gap-1 transition">
-                <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
-                <span>Làm mới</span>
-              </button>
-              <button id="btnNewProject" type="button" class="bg-sky-600 hover:bg-sky-700 text-white font-bold px-3 py-1.5 rounded-lg inline-flex items-center gap-1 transition">
-                <i data-lucide="plus" class="w-3.5 h-3.5"></i>
-                <span>Dự án mới</span>
-              </button>
-              <button id="btnCloneCurrentProject" type="button" class="bg-amber-400 hover:bg-amber-500 text-slate-950 font-bold px-3 py-1.5 rounded-lg inline-flex items-center gap-1 transition">
-                <i data-lucide="copy-plus" class="w-3.5 h-3.5"></i>
-                <span>Nhân bản thành dự án mới</span>
-              </button>
-            </div>
-          </div>
-          <div id="mgrCurrentLine" class="text-[11px] text-slate-600 leading-relaxed"></div>
-          <div id="cloudProjectsList" class="grid grid-cols-1 md:grid-cols-2 gap-2">
-            <div class="text-slate-400 italic py-2">Đang tải danh sách dự án từ Supabase...</div>
-          </div>
-        </div>
-
-        <details class="bg-slate-50 rounded-lg border border-slate-200 p-3 text-xs text-slate-600">
-          <summary class="font-bold text-slate-800 cursor-pointer">Hướng dẫn 3 bước đưa lên Web miễn phí (Cloudflare Pages / Netlify + Supabase)</summary>
-          <ol class="list-decimal pl-5 mt-2 space-y-1.5">
-            <li>Tạo dự án miễn phí tại <strong>supabase.com</strong> → vào <strong>SQL Editor</strong> chạy lệnh tạo bảng &amp; phân quyền bên dưới (chỉ Admin đăng nhập mới sửa được, người ngoài chỉ xem được).</li>
-            <li>Vào <strong>Authentication → Users → Add user</strong> để tạo Email &amp; Mật khẩu cho Admin.</li>
-            <li>Dán <code>Project URL</code> và <code>anon key</code> vào mục <code>CLOUD_CONFIG</code> ở đầu phần &lt;script&gt; trong file HTML này (rồi đổi tên thành <code>index.html</code>) và kéo thả lên <strong>Cloudflare Pages</strong> hoặc <strong>Netlify Drop</strong>.</li>
-          </ol>
-          <pre class="mt-2 bg-slate-900 text-sky-200 p-2.5 rounded-lg overflow-x-auto text-[11px]">CREATE TABLE IF NOT EXISTS tender_projects (
-  slug TEXT PRIMARY KEY,
-  data JSONB NOT NULL,
-  updated_at TIMESTAMPTZ DEFAULT NOW()
-);
-ALTER TABLE tender_projects ENABLE ROW LEVEL SECURITY;
-CREATE POLICY "Public Read" ON tender_projects FOR SELECT USING (true);
-CREATE POLICY "Admin Write" ON tender_projects FOR ALL TO authenticated USING (true) WITH CHECK (true);</pre>
-        </details>
-      </div>
-
-      <!-- Header & Footer Setup Card -->
-      <div class="bg-white rounded-xl p-5 shadow-sm border border-slate-200/80 space-y-4">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-3">
-          <div class="flex items-center gap-2">
-            <i data-lucide="layout-template" class="w-5 h-5 text-indigo-600"></i>
-            <h3 class="text-base font-bold text-slate-900">Tùy Chỉnh Header &amp; Footer (Chèn Hình Ảnh) / Header &amp; Footer Setup</h3>
-          </div>
-          <span class="text-xs text-slate-400">Tùy biến ảnh nền Header, ảnh chứng chỉ ISO / QR / địa chỉ Footer khi xem &amp; in PDF</span>
-        </div>
-
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 text-xs">
-          <!-- Header Setup -->
-          <div class="bg-slate-50 p-4 rounded-xl border border-slate-200/80 space-y-3">
-            <div class="font-bold text-sm text-slate-800 flex items-center gap-1.5">
-              <i data-lucide="panel-top" class="w-4 h-4 text-sky-600"></i>
-              <span>Cấu hình Header (Đầu trang)</span>
-            </div>
-
-            <div class="grid grid-cols-2 gap-3">
-              <div>
-                <label for="cfgHeaderBgColor" class="block font-semibold text-slate-600 mb-1">Màu nền Header</label>
-                <div class="flex items-center gap-2 bg-white border border-slate-200 rounded-lg px-2.5 py-1.5">
-                  <input id="cfgHeaderBgColor" type="color" value="#0b1f3a" class="w-7 h-6 border-0 bg-transparent cursor-pointer p-0" />
-                  <span id="cfgHeaderBgColorHex" class="font-mono text-slate-600">#0b1f3a</span>
-                </div>
-              </div>
-              <div class="flex items-end">
-                <label class="flex items-center gap-2 bg-white border border-slate-200 rounded-lg px-3 py-2 w-full cursor-pointer">
-                  <input id="cfgHeaderOverlay" type="checkbox" checked class="rounded text-sky-600" />
-                  <span class="font-medium text-slate-700">Lớp phủ tối ảnh nền</span>
-                </label>
-              </div>
-            </div>
-
-            <div class="flex items-center justify-between gap-3 bg-white p-2.5 rounded-lg border border-slate-200">
-              <div class="flex items-center gap-2.5 min-w-0">
-                <div class="w-16 h-10 rounded bg-slate-100 border border-slate-200 flex items-center justify-center overflow-hidden shrink-0">
-                  <img id="cfgHeaderBgPreview" src="" alt="Header Banner" class="hidden w-full h-full object-cover" />
-                  <i id="cfgHeaderBgIcon" data-lucide="image" class="w-4 h-4 text-slate-400"></i>
-                </div>
-                <div class="min-w-0">
-                  <div class="font-bold text-slate-700">Ảnh nền / Banner Header</div>
-                  <label for="inputHeaderBgImage" class="font-semibold text-sky-600 hover:text-sky-700 cursor-pointer">Chọn hình ảnh...</label>
-                  <input id="inputHeaderBgImage" type="file" accept="image/*" class="hidden" />
-                </div>
-              </div>
-              <button id="btnClearHeaderBg" type="button" class="text-slate-400 hover:text-rose-600 p-1 hidden" title="Xóa ảnh nền Header">
-                <i data-lucide="trash-2" class="w-4 h-4"></i>
-              </button>
-            </div>
-          </div>
-
-          <!-- Footer Setup -->
-          <div class="bg-slate-50 p-4 rounded-xl border border-slate-200/80 space-y-3">
-            <div class="flex items-center justify-between">
-              <div class="font-bold text-sm text-slate-800 flex items-center gap-1.5">
-                <i data-lucide="panel-bottom" class="w-4 h-4 text-emerald-600"></i>
-                <span>Cấu hình Footer (Chân trang)</span>
-              </div>
-              <div class="flex items-center gap-1.5">
-                <span class="text-slate-500">Màu nền:</span>
-                <input id="cfgFooterBgColor" type="color" value="#ffffff" class="w-6 h-5 border border-slate-300 rounded cursor-pointer p-0" aria-label="Màu nền Footer" />
-              </div>
-            </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-              <div>
-                <label for="cfgFooterLeftText" class="block font-semibold text-slate-600 mb-1">Chữ bên trái Footer</label>
-                <input id="cfgFooterLeftText" type="text" placeholder="VD: ISO 9001:2015 / Hồ sơ dự thầu..." class="w-full bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 focus:ring-2 focus:ring-sky-500 focus:outline-none" />
-              </div>
-              <div>
-                <label for="cfgFooterRightText" class="block font-semibold text-slate-600 mb-1">Chữ bên phải Footer (Địa chỉ / Web)</label>
-                <input id="cfgFooterRightText" type="text" placeholder="VD: 176A Trần Kế Xương, TP.HCM | www.cbcons.com.vn" class="w-full bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 focus:ring-2 focus:ring-sky-500 focus:outline-none" />
-              </div>
-            </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-              <!-- Footer Left Image -->
-              <div class="bg-white p-2.5 rounded-lg border border-slate-200 space-y-2">
-                <div class="flex items-center justify-between gap-2">
-                  <div class="flex items-center gap-2 min-w-0">
-                    <div class="w-11 h-9 rounded bg-slate-100 border border-slate-200 flex items-center justify-center overflow-hidden shrink-0">
-                      <img id="cfgFooterLeftPreview" src="" alt="Footer Left" class="hidden w-full h-full object-contain p-0.5" />
-                      <i id="cfgFooterLeftIcon" data-lucide="qr-code" class="w-4 h-4 text-slate-400"></i>
-                    </div>
-                    <div class="min-w-0">
-                      <div class="font-bold text-slate-700 truncate">Ảnh trái (ISO / QR)</div>
-                      <label for="inputFooterLeftImage" class="font-semibold text-sky-600 hover:text-sky-700 cursor-pointer">Chèn ảnh...</label>
-                      <input id="inputFooterLeftImage" type="file" accept="image/*" class="hidden" />
-                    </div>
-                  </div>
-                  <button id="btnClearFooterLeftImg" type="button" class="text-slate-400 hover:text-rose-600 p-1 hidden" title="Xóa ảnh trái Footer">
-                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-                  </button>
-                </div>
-                <div class="flex items-center gap-1.5 pt-1 border-t border-slate-100 text-[11px]">
-                  <span class="text-slate-500 shrink-0">Cỡ logo:</span>
-                  <button id="btnFooterLeftSizeDec" type="button" class="w-6 h-6 rounded bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold flex items-center justify-center shrink-0" title="Giảm kích thước">−</button>
-                  <input id="cfgFooterLeftSize" type="range" min="16" max="96" step="2" value="32" class="flex-1 min-w-0 accent-sky-600 cursor-pointer" aria-label="Kích thước logo trái Footer" />
-                  <button id="btnFooterLeftSizeInc" type="button" class="w-6 h-6 rounded bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold flex items-center justify-center shrink-0" title="Tăng kích thước">+</button>
-                  <span id="cfgFooterLeftSizeVal" class="w-9 text-right font-bold text-sky-700 shrink-0">32px</span>
-                </div>
-              </div>
-
-              <!-- Footer Right Image -->
-              <div class="bg-white p-2.5 rounded-lg border border-slate-200 space-y-2">
-                <div class="flex items-center justify-between gap-2">
-                  <div class="flex items-center gap-2 min-w-0">
-                    <div class="w-11 h-9 rounded bg-slate-100 border border-slate-200 flex items-center justify-center overflow-hidden shrink-0">
-                      <img id="cfgFooterRightPreview" src="" alt="Footer Right" class="hidden w-full h-full object-contain p-0.5" />
-                      <i id="cfgFooterRightIcon" data-lucide="image" class="w-4 h-4 text-slate-400"></i>
-                    </div>
-                    <div class="min-w-0">
-                      <div class="font-bold text-slate-700 truncate">Ảnh phải Footer</div>
-                      <label for="inputFooterRightImage" class="font-semibold text-sky-600 hover:text-sky-700 cursor-pointer">Chèn ảnh...</label>
-                      <input id="inputFooterRightImage" type="file" accept="image/*" class="hidden" />
-                    </div>
-                  </div>
-                  <button id="btnClearFooterRightImg" type="button" class="text-slate-400 hover:text-rose-600 p-1 hidden" title="Xóa ảnh phải Footer">
-                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-                  </button>
-                </div>
-                <div class="flex items-center gap-1.5 pt-1 border-t border-slate-100 text-[11px]">
-                  <span class="text-slate-500 shrink-0">Cỡ logo:</span>
-                  <button id="btnFooterRightSizeDec" type="button" class="w-6 h-6 rounded bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold flex items-center justify-center shrink-0" title="Giảm kích thước">−</button>
-                  <input id="cfgFooterRightSize" type="range" min="16" max="96" step="2" value="32" class="flex-1 min-w-0 accent-sky-600 cursor-pointer" aria-label="Kích thước logo phải Footer" />
-                  <button id="btnFooterRightSizeInc" type="button" class="w-6 h-6 rounded bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold flex items-center justify-center shrink-0" title="Tăng kích thước">+</button>
-                  <span id="cfgFooterRightSizeVal" class="w-9 text-right font-bold text-sky-700 shrink-0">32px</span>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Cover Page (Tờ Bìa PDF) Setup Card -->
-      <div class="bg-white rounded-xl p-5 shadow-sm border border-slate-200/80 space-y-4">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-3">
-          <div class="flex items-center gap-2">
-            <i data-lucide="book-open" class="w-5 h-5 text-amber-500"></i>
-            <h3 class="text-base font-bold text-slate-900">Tùy Chỉnh Tờ Bìa Khi In PDF / Cover Page Setup</h3>
-          </div>
-          <label class="inline-flex items-center gap-2 text-xs font-bold text-slate-700 bg-amber-50 px-3 py-1.5 rounded-lg border border-amber-200 cursor-pointer">
-            <input id="cfgShowCoverPage" type="checkbox" checked class="rounded text-amber-600 focus:ring-amber-500" />
-            <span>In kèm Tờ bìa ở Trang 1 (Có đầy đủ Header &amp; Footer)</span>
-          </label>
-        </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
-          <div>
-            <label for="cfgCoverTitleVi" class="block font-semibold text-slate-600 mb-1">Tiêu đề chính (Tiếng Việt)</label>
-            <input id="cfgCoverTitleVi" type="text" placeholder="HUY ĐỘNG NHÂN LỰC VÀ THIẾT BỊ" class="w-full border border-slate-200 rounded-lg px-3 py-2 font-bold text-slate-900 focus:ring-2 focus:ring-sky-500 focus:outline-none" />
-          </div>
-          <div>
-            <label for="cfgCoverTitleEn" class="block font-semibold text-slate-600 mb-1">Tiêu đề Tiếng Anh (English Title)</label>
-            <input id="cfgCoverTitleEn" type="text" placeholder="MANPOWER AND EQUIPMENT MOBILIZATION" class="w-full border border-slate-200 rounded-lg px-3 py-2 font-semibold text-sky-800 focus:ring-2 focus:ring-sky-500 focus:outline-none" />
-          </div>
-          <div>
-            <label for="cfgCoverTitleZh" class="block font-semibold text-slate-600 mb-1">Tiêu đề Tiếng Trung (中文标题)</label>
-            <input id="cfgCoverTitleZh" type="text" placeholder="人力资源与施工设备进场计划" class="w-full border border-slate-200 rounded-lg px-3 py-2 font-semibold text-rose-800 focus:ring-2 focus:ring-sky-500 focus:outline-none" />
-          </div>
-        </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-4 gap-3 text-xs">
-          <div>
-            <label for="cfgCoverDocTag" class="block font-semibold text-slate-600 mb-1">[1] Nhãn hồ sơ góc trái (VI)</label>
-            <input id="cfgCoverDocTag" type="text" placeholder="HỒ SƠ BIỆN PHÁP TỔ CHỨC THI CÔNG" class="w-full border border-slate-200 rounded-lg px-2.5 py-2 focus:ring-2 focus:ring-sky-500 focus:outline-none" />
-          </div>
-          <div>
-            <label for="cfgCoverDocTagEn" class="block font-semibold text-slate-600 mb-1">[1] Nhãn hồ sơ (EN)</label>
-            <input id="cfgCoverDocTagEn" type="text" placeholder="CONSTRUCTION METHOD STATEMENT" class="w-full border border-slate-200 rounded-lg px-2.5 py-2 focus:ring-2 focus:ring-sky-500 focus:outline-none" />
-          </div>
-          <div>
-            <label for="cfgCoverDocTagZh" class="block font-semibold text-slate-600 mb-1">[1] Nhãn hồ sơ (中文)</label>
-            <input id="cfgCoverDocTagZh" type="text" placeholder="施工组织设计文件" class="w-full border border-slate-200 rounded-lg px-2.5 py-2 focus:ring-2 focus:ring-sky-500 focus:outline-none" />
-          </div>
-          <div>
-            <label for="cfgCoverDocCode" class="block font-semibold text-slate-600 mb-1">Mã hiệu tài liệu &amp; Revision</label>
-            <input id="cfgCoverDocCode" type="text" placeholder="DOC: MOB-01 • REV 00" class="w-full border border-slate-200 rounded-lg px-2.5 py-2 font-mono focus:ring-2 focus:ring-sky-500 focus:outline-none" />
-          </div>
-        </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-4 gap-3 text-xs pt-2 border-t border-slate-100">
-          <div>
-            <label for="cfgCoverClient" class="block font-semibold text-slate-600 mb-1">[2] Chủ đầu tư trên bìa</label>
-            <input id="cfgCoverClient" type="text" placeholder="Tự lấy theo Thông tin dự án..." class="w-full border border-slate-200 rounded-lg px-2.5 py-2 font-semibold focus:ring-2 focus:ring-sky-500 focus:outline-none" />
-          </div>
-          <div>
-            <label for="cfgCoverContractor" class="block font-semibold text-slate-600 mb-1">[2] Nhà thầu trên bìa</label>
-            <input id="cfgCoverContractor" type="text" placeholder="Tự lấy theo Thông tin dự án..." class="w-full border border-slate-200 rounded-lg px-2.5 py-2 font-semibold focus:ring-2 focus:ring-sky-500 focus:outline-none" />
-          </div>
-          <div>
-            <label for="cfgCoverPackage" class="block font-semibold text-slate-600 mb-1">[2] Gói thầu trên bìa</label>
-            <input id="cfgCoverPackage" type="text" placeholder="Tự lấy theo Thông tin dự án..." class="w-full border border-slate-200 rounded-lg px-2.5 py-2 focus:ring-2 focus:ring-sky-500 focus:outline-none" />
-          </div>
-          <div>
-            <label for="cfgCoverLocation" class="block font-semibold text-slate-600 mb-1">[2] Địa điểm trên bìa</label>
-            <input id="cfgCoverLocation" type="text" placeholder="Tự lấy theo Thông tin dự án..." class="w-full border border-slate-200 rounded-lg px-2.5 py-2 focus:ring-2 focus:ring-sky-500 focus:outline-none" />
-          </div>
-        </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
-          <div>
-            <label for="cfgCoverIssueDate" class="block font-semibold text-slate-600 mb-1">Ngày phát hành / Issue Date</label>
-            <input id="cfgCoverIssueDate" type="text" placeholder="12/2026" class="w-full border border-slate-200 rounded-lg px-2.5 py-2 focus:ring-2 focus:ring-sky-500 focus:outline-none" />
-          </div>
-          <div>
-            <label for="cfgCoverSubtitle" class="block font-semibold text-slate-600 mb-1">Mô tả tóm tắt trên tờ bìa</label>
-            <input id="cfgCoverSubtitle" type="text" placeholder="Kế hoạch bố trí nhân sự và thiết bị thi công theo tiến độ dự án" class="w-full border border-slate-200 rounded-lg px-2.5 py-2 focus:ring-2 focus:ring-sky-500 focus:outline-none" />
-          </div>
-        </div>
-      </div>
-    </section>
-    </div>
-  </div>
-</div>
-
-
 <div id="module-notes-shell" class="no-print hidden flex-col flex-1 min-h-0 overflow-hidden">
     <header id="notesAppHeader" class="relative bg-gradient-to-r from-[#0b1f3a] via-[#102a4c] to-[#173b66] text-white shadow-lg border-b-4 border-amber-400 shrink-0 z-30 overflow-hidden">
       <div class="relative z-10 max-w-[1440px] mx-auto px-4 sm:px-6 py-3.5">
@@ -8192,10 +8162,10 @@ CREATE POLICY "Admin Write" ON tender_projects FOR ALL TO authenticated USING (t
     }
 
     function applyStaticI18n() {
-      document.querySelectorAll('#module-mob-shell [data-i18n], #settings-panel-mob [data-i18n]').forEach(el => {
+      document.querySelectorAll('#module-mob-shell [data-i18n]').forEach(el => {
         el.textContent = t(el.dataset.i18n);
       });
-      document.querySelectorAll('#module-mob-shell [data-i18n-prefix], #settings-panel-mob [data-i18n-prefix]').forEach(el => {
+      document.querySelectorAll('#module-mob-shell [data-i18n-prefix]').forEach(el => {
         el.textContent = t(el.dataset.i18nPrefix);
       });
       document.querySelectorAll('.lang-btn').forEach(btn => {
@@ -8319,7 +8289,6 @@ CREATE POLICY "Admin Write" ON tender_projects FOR ALL TO authenticated USING (t
         authIcon.setAttribute('data-lucide', 'lock');
         btnAuth.classList.remove('bg-emerald-500/20', 'border-emerald-400/50');
         if (currentTab === 'config') switchTab('overview');
-        if (typeof activeModule !== 'undefined' && activeModule === 'settings' && typeof switchActiveModule === 'function') switchActiveModule('org');
       if (typeof activeScheduleSubTab !== 'undefined' && activeScheduleSubTab === 'config' && typeof switchScheduleSubTab === 'function') switchScheduleSubTab('timeline');
       }
 
@@ -11550,10 +11519,7 @@ CREATE POLICY "Admin Write" ON tender_projects FOR ALL TO authenticated USING (t
     }
 
     function switchTab(tabId) {
-      if (tabId === 'config') {   // Cấu hình đã chuyển sang Phân hệ 9
-        if (!isAdmin) tabId = 'overview';
-        else { openSettingsModule('mob'); return; }
-      }
+      if (tabId === 'config' && !isAdmin) tabId = 'overview';
       currentTab = tabId;
       document.querySelectorAll('.tab-panel').forEach(el => el.classList.add('hidden'));
       const target = document.getElementById('tab-' + tabId);
@@ -13220,7 +13186,7 @@ CREATE POLICY "Admin Write" ON tender_projects FOR ALL TO authenticated USING (t
           ? 'px-2 py-1 rounded-lg bg-white text-blue-700 shadow-sm transition'
           : 'px-2 py-1 rounded-lg text-slate-600 hover:text-slate-900 transition';
       });
-      document.querySelectorAll('#module-org-shell [data-i18n], #settings-panel-org [data-i18n]').forEach(el => {
+      document.querySelectorAll('#module-org-shell [data-i18n]').forEach(el => {
         const key = el.getAttribute('data-i18n');
         if (key) el.textContent = tOrg(key);
       });
@@ -13362,12 +13328,8 @@ CREATE POLICY "Admin Write" ON tender_projects FOR ALL TO authenticated USING (t
     // NAVIGATION & UI HELPERS
     // =========================================================================
     function switchFolder(folderId) {
-      if (folderId === 'setup') {   // Cài đặt đã chuyển sang Phân hệ 9
-        if (!requireAdminAccess()) return;
-        openSettingsModule('org');
-        return;
-      }
-      const folders = ['cover', 'org', 'analytics', 'directory', 'jd', 'process', 'raci', 'roles'];
+      if (folderId === 'setup' && !requireAdminAccess()) return;
+      const folders = ['cover', 'org', 'analytics', 'directory', 'jd', 'process', 'raci', 'roles', 'setup'];
       folders.forEach(f => {
         const sec = document.getElementById('folder-' + f);
         const btn = document.getElementById('nav-' + f);
@@ -18205,8 +18167,7 @@ Trả về JSON array: [{"id":"ID vị trí","jdDuties":"Nhiệm vụ trích xu�
     }
 
     function switchActiveModule(modId) {
-      if (modId === 'settings' && typeof isAdmin !== 'undefined' && !isAdmin) { if (typeof requireAdminAccess === 'function') requireAdminAccess(); modId = 'org'; }
-      activeModule = ['mob', 'org', 'temp', 'schedule', 'qaqc', 'narrative', 'me', 'notes', 'settings'].includes(modId) ? modId : 'mob';
+      activeModule = ['mob', 'org', 'temp', 'schedule', 'qaqc', 'narrative', 'me', 'notes'].includes(modId) ? modId : 'mob';
       const shells = {
         mob: document.getElementById('module-mob-shell'),
         org: document.getElementById('module-org-shell'),
@@ -18215,8 +18176,7 @@ Trả về JSON array: [{"id":"ID vị trí","jdDuties":"Nhiệm vụ trích xu�
         qaqc: document.getElementById('module-qaqc-shell'),
         narrative: document.getElementById('module-narrative-shell'),
         me: document.getElementById('module-me-shell'),
-        notes: document.getElementById('module-notes-shell'),
-        settings: document.getElementById('module-settings-shell')
+        notes: document.getElementById('module-notes-shell')
       };
       const btns = {
         mob: document.getElementById('btnSwitchModMob'),
@@ -18226,8 +18186,7 @@ Trả về JSON array: [{"id":"ID vị trí","jdDuties":"Nhiệm vụ trích xu�
         qaqc: document.getElementById('btnSwitchModQaqc'),
         narrative: document.getElementById('btnSwitchModNarrative'),
         me: document.getElementById('btnSwitchModMe'),
-        notes: document.getElementById('btnSwitchModNotes'),
-        settings: document.getElementById('btnSwitchModSettings')
+        notes: document.getElementById('btnSwitchModNotes')
       };
 
       Object.keys(shells).forEach(k => {
@@ -18293,40 +18252,7 @@ Trả về JSON array: [{"id":"ID vị trí","jdDuties":"Nhiệm vụ trích xu�
       } else if (activeModule === 'notes') {
         document.body.dataset.printMode = 'none';
         if (typeof renderProjectNotes === 'function') renderProjectNotes();
-      } else if (activeModule === 'settings') {
-        document.body.dataset.printMode = 'none';
-        showSettingsPanel(window._settingsPanel || 'org');
       }
-      if (window.lucide) window.lucide.createIcons();
-    }
-
-    // ===== PHÂN HỆ 9: CÀI ĐẶT (gom Cài đặt của Phân hệ 1 và Cấu hình của Phân hệ 3) =====
-    function openSettingsModule(panel) {
-      if (typeof isAdmin !== 'undefined' && !isAdmin) {
-        if (typeof requireAdminAccess === 'function') requireAdminAccess();
-        return;
-      }
-      if (panel) window._settingsPanel = (panel === 'mob') ? 'mob' : 'org';
-      if (activeModule !== 'settings') switchActiveModule('settings');
-      else showSettingsPanel(window._settingsPanel || 'org');
-    }
-
-    function showSettingsPanel(panel) {
-      const p = (panel === 'mob') ? 'mob' : 'org';
-      window._settingsPanel = p;
-      const pOrg = document.getElementById('settings-panel-org');
-      const pMob = document.getElementById('settings-panel-mob');
-      if (pOrg) pOrg.classList.toggle('hidden', p !== 'org');
-      if (pMob) pMob.classList.toggle('hidden', p !== 'mob');
-      const on = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition inline-flex items-center gap-1.5 bg-amber-400 text-slate-950 shadow-sm';
-      const off = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition inline-flex items-center gap-1.5 text-sky-100 hover:bg-white/10';
-      const bOrg = document.getElementById('settingsTabBtnOrg');
-      const bMob = document.getElementById('settingsTabBtnMob');
-      if (bOrg) { bOrg.className = (p === 'org') ? on : off; bOrg.setAttribute('aria-selected', p === 'org' ? 'true' : 'false'); }
-      if (bMob) { bMob.className = (p === 'mob') ? on : off; bMob.setAttribute('aria-selected', p === 'mob' ? 'true' : 'false'); }
-      const nm = document.getElementById('settingsHdrProjectName');
-      if (nm) nm.textContent = (typeof state !== 'undefined' && state && state.project && state.project.name) ? state.project.name : '';
-      if (p === 'org' && typeof renderSetupFolder === 'function') { try { renderSetupFolder(); } catch (e) {} }
       if (window.lucide) window.lucide.createIcons();
     }
 
