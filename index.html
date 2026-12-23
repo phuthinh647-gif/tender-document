@@ -1316,6 +1316,175 @@
       body[data-print-mode="mob"] .matrix-input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
       body[data-print-mode="mob"] #ganttContainer { min-width: 0 !important; width: 100% !important; max-width: 100% !important; }
       body[data-print-mode="mob"] #ganttContainer table { width: 100% !important; table-layout: fixed !important; }
+      body[data-print-mode="mob"] #tab-equipment.has-gantt-print-pages {
+        display: block !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+      body[data-print-mode="mob"] #tab-equipment.has-gantt-print-pages > * + * {
+        margin-top: 0 !important;
+      }
+      body[data-print-mode="mob"] #tab-equipment.has-gantt-print-pages > .equip-hist-card {
+        padding: 8px 12px 7px 12px !important;
+        margin-bottom: 3mm !important;
+        border-radius: 10px !important;
+        box-sizing: border-box !important;
+      }
+      body[data-print-mode="mob"] #tab-equipment.has-gantt-print-pages > .equip-hist-card .mb-3 {
+        margin-bottom: 4px !important;
+      }
+      body[data-print-mode="mob"] #tab-equipment.has-gantt-print-pages > .equip-hist-card h3 {
+        font-size: 13px !important;
+        line-height: 1.2 !important;
+      }
+      body[data-print-mode="mob"] #tab-equipment.has-gantt-print-pages > .equip-hist-card .print-chart-snapshot {
+        max-height: 54mm !important;
+        width: 100% !important;
+        object-fit: contain !important;
+      }
+      body[data-print-mode="mob"] #tab-equipment.has-gantt-print-pages > .gantt-screen-card {
+        display: none !important;
+      }
+      body[data-print-mode="mob"] #tab-equipment.has-gantt-print-pages > #ganttPrintPages {
+        display: block !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+      body[data-print-mode="mob"] .gantt-print-page {
+        display: flex !important;
+        flex-direction: column !important;
+        height: 222mm !important;
+        max-height: 222mm !important;
+        box-sizing: border-box !important;
+        padding: 8px 10px 9px 10px !important;
+        background: #ffffff !important;
+        border: 1px solid #cbd5e1 !important;
+        border-radius: 10px !important;
+        overflow: hidden !important;
+        page-break-after: always !important;
+        break-after: page !important;
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+      }
+      body[data-print-mode="mob"] .gantt-print-page.is-first-page {
+        height: 138mm !important;
+        max-height: 138mm !important;
+      }
+      body[data-print-mode="mob"] .gantt-print-page:last-child {
+        page-break-after: auto !important;
+        break-after: auto !important;
+      }
+      body[data-print-mode="mob"] .gantt-print-head {
+        flex: 0 0 auto !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: space-between !important;
+        gap: 10px !important;
+        margin-bottom: 5px !important;
+      }
+      body[data-print-mode="mob"] .gantt-print-head h3 {
+        font-size: 13px !important;
+        font-weight: 800 !important;
+        color: #0b1f3a !important;
+        line-height: 1.25 !important;
+        margin: 0 !important;
+      }
+      body[data-print-mode="mob"] .gantt-print-badge {
+        font-size: 9.5px !important;
+        font-weight: 700 !important;
+        color: #1e40af !important;
+        background: #eff6ff !important;
+        border: 1px solid #bfdbfe !important;
+        border-radius: 999px !important;
+        padding: 2px 9px !important;
+        white-space: nowrap !important;
+      }
+      body[data-print-mode="mob"] .gantt-print-table-wrap {
+        flex: 1 1 auto !important;
+        min-height: 0 !important;
+        display: flex !important;
+        flex-direction: column !important;
+        border: 1px solid #cbd5e1 !important;
+        border-radius: 8px !important;
+        overflow: hidden !important;
+      }
+      body[data-print-mode="mob"] table.gantt-print-table {
+        width: 100% !important;
+        border-collapse: collapse !important;
+        table-layout: fixed !important;
+      }
+      body[data-print-mode="mob"] table.gantt-print-table thead tr {
+        background: linear-gradient(90deg, #0b2459 0%, #1d4ed8 100%) !important;
+        color: #ffffff !important;
+        height: 28px !important;
+      }
+      body[data-print-mode="mob"] table.gantt-print-table tbody tr {
+        height: var(--gt-row-h, 16mm) !important;
+        border-bottom: 1px solid #e2e8f0 !important;
+      }
+      body[data-print-mode="mob"] table.gantt-print-table tbody tr:last-child {
+        border-bottom: none !important;
+      }
+      body[data-print-mode="mob"] table.gantt-print-table td.gt-info-cell {
+        width: 34% !important;
+        padding: var(--gt-pad-y, 3px) 8px !important;
+        border-right: 1px solid #cbd5e1 !important;
+        vertical-align: middle !important;
+      }
+      body[data-print-mode="mob"] table.gantt-print-table td.gt-bar-cell {
+        width: 66% !important;
+        padding: 0 !important;
+        vertical-align: middle !important;
+        position: relative !important;
+      }
+      body[data-print-mode="mob"] table.gantt-print-table .gt-thumb {
+        width: var(--gt-img-w, 40px) !important;
+        height: var(--gt-img-h, 30px) !important;
+        object-fit: contain !important;
+        border-radius: 6px !important;
+        background: #ffffff !important;
+        border: 1px solid #e2e8f0 !important;
+        padding: 1px !important;
+        flex-shrink: 0 !important;
+      }
+      body[data-print-mode="mob"] table.gantt-print-table .gt-name-vi {
+        font-size: var(--gt-fs-name, 10px) !important;
+        font-weight: 700 !important;
+        color: #0f172a !important;
+        line-height: 1.2 !important;
+      }
+      body[data-print-mode="mob"] table.gantt-print-table .gt-name-en {
+        font-size: var(--gt-fs-sub, 8.8px) !important;
+        font-weight: 500 !important;
+        color: #475569 !important;
+        line-height: 1.15 !important;
+      }
+      body[data-print-mode="mob"] table.gantt-print-table .gt-date {
+        font-size: var(--gt-fs-date, 8px) !important;
+        color: #64748b !important;
+        line-height: 1.15 !important;
+      }
+      body[data-print-mode="mob"] table.gantt-print-table .gt-bar-track {
+        position: relative !important;
+        width: 100% !important;
+        height: var(--gt-row-h, 16mm) !important;
+        display: flex !important;
+        align-items: center !important;
+      }
+      body[data-print-mode="mob"] table.gantt-print-table .gt-bar-pill {
+        position: absolute !important;
+        height: var(--gt-bar-h, 20px) !important;
+        border-radius: 999px !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: space-between !important;
+        padding: 0 8px !important;
+        color: #ffffff !important;
+        font-weight: 700 !important;
+        font-size: var(--gt-fs-bar, 9px) !important;
+        overflow: hidden !important;
+        white-space: nowrap !important;
+      }
       body[data-print-mode="mob"] .print-chart-wrap { height: auto !important; min-height: 0 !important; width: 100% !important; }
       body[data-print-mode="mob"] .print-chart-wrap.has-print-snapshot canvas { display: none !important; }
       body[data-print-mode="mob"] .print-chart-wrap.has-print-snapshot .print-chart-snapshot {
@@ -3009,14 +3178,25 @@
       <div class="matrix-screen-card bg-white rounded-xl p-4 sm:p-5 shadow-sm border border-slate-200/80">
         <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 mb-4">
           <div>
-            <h3 data-i18n="matrixTitle" class="text-base font-bold text-slate-900">Bảng Chi Tiết Huy Động Nhân Lực / Manpower Detail</h3>
-            <p class="no-print text-xs text-slate-500">Nhấp vào bất kỳ ô số nào để sửa. Màu Heatmap tự động làm nổi bật các giai đoạn tập trung quân.</p>
+            <div class="flex flex-wrap items-center gap-2">
+              <h3 data-i18n="matrixTitle" class="text-base font-bold text-slate-900">Bảng Chi Tiết Huy Động Nhân Lực / Manpower Detail</h3>
+              <span id="matrixOrgSyncBadge" class="no-print hidden inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                <i data-lucide="link" class="w-3 h-3"></i>
+                <span id="matrixOrgSyncBadgeText">Đồng bộ từ Phân hệ 1</span>
+              </span>
+            </div>
+            <p class="no-print text-xs text-slate-500">Nhấp vào bất kỳ ô số nào để sửa. Danh sách Kỹ sư &amp; BCH tự động đồng bộ từ Phân hệ 1 (Sơ đồ tổ chức).</p>
           </div>
           <div class="admin-only no-print flex flex-wrap items-center gap-2">
             <span class="text-xs font-semibold text-slate-500">Điều chỉnh quy mô nhanh:</span>
             <button type="button" data-scale="0.9" class="scale-btn px-2.5 py-1.5 text-xs font-semibold rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 transition">-10%</button>
             <button type="button" data-scale="1.1" class="scale-btn px-2.5 py-1.5 text-xs font-semibold rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 transition">+10%</button>
             <button type="button" data-scale="1.2" class="scale-btn px-2.5 py-1.5 text-xs font-semibold rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-800 transition">+20%</button>
+            <button id="btnSyncOrgStaff" type="button" onclick="forceSyncStaffFromOrg()" title="Đồng bộ lại toàn bộ danh sách Kỹ sư & BCH theo đúng Phân hệ 1 (Sơ đồ tổ chức)"
+              class="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-semibold rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 transition">
+              <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+              <span>Đồng bộ Phân hệ 1</span>
+            </button>
             <button id="btnAddRoleModal" type="button" class="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-semibold rounded-lg bg-sky-600 hover:bg-sky-700 text-white transition">
               <i data-lucide="plus" class="w-3.5 h-3.5"></i>
               <span>Thêm vị trí</span>
@@ -3035,7 +3215,7 @@
     <!-- ==================== TAB 3: EQUIPMENT GANTT CHART ==================== -->
     <section id="tab-equipment" class="tab-panel hidden space-y-5 print-show print-break-before">
       <!-- Equipment Histogram -->
-      <div class="print-avoid-break bg-white rounded-xl p-4 sm:p-5 shadow-sm border border-slate-200/80">
+      <div class="equip-hist-card print-avoid-break bg-white rounded-xl p-4 sm:p-5 shadow-sm border border-slate-200/80">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
           <div>
             <h3 data-i18n="equipHistTitle" class="text-base font-bold text-slate-900">Mật Độ Thiết Bị Công Trường / Site Equipment Density</h3>
@@ -3050,7 +3230,7 @@
       </div>
 
       <!-- Vivid Gantt Table -->
-      <div class="bg-white rounded-xl p-4 sm:p-5 shadow-sm border border-slate-200/80">
+      <div class="gantt-screen-card bg-white rounded-xl p-4 sm:p-5 shadow-sm border border-slate-200/80">
         <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-4">
           <div class="flex flex-wrap items-center gap-2">
             <h3 data-i18n="equipGanttTitle" class="text-base font-bold text-slate-900 mr-2">Tiến Độ Huy Động Thiết Bị / Equipment Mobilization Gantt</h3>
@@ -3089,6 +3269,8 @@
           <div id="ganttContainer" class="min-w-[980px]"></div>
         </div>
       </div>
+      <!-- Bản in A3 tự động chia đều bảng Gantt thiết bị thành các trang cân đối -->
+      <div id="ganttPrintPages" class="hidden"></div>
     </section>
 
     <!-- ==================== TAB 4: PROJECT & MILESTONE CONFIG ==================== -->
@@ -11921,8 +12103,11 @@ CREATE POLICY "Admin Write" ON tender_projects FOR ALL TO authenticated USING (t
                       class="w-4 h-4 flex items-center justify-center rounded bg-slate-100 hover:bg-sky-100 text-slate-600 hover:text-sky-700 disabled:opacity-30 text-[9px] leading-none">▼</button>
                   </div>
                 </div>
-                <div class="min-w-0 flex-1">
-                  <div class="font-semibold text-slate-800 leading-snug">${escapeHtml(roleNameParts(role)[0])}</div>
+                <div class="min-w-0 flex-1" ${Array.isArray(role.orgMembers) && role.orgMembers.length ? `title="Đồng bộ từ Phân hệ 1 (${role.orgMembers.length} NS): ${escapeHtml(role.orgMembers.join(', '))}"` : ''}>
+                  <div class="font-semibold text-slate-800 leading-snug flex items-center gap-1.5 flex-wrap">
+                    <span>${escapeHtml(roleNameParts(role)[0])}</span>
+                    ${role.orgSynced && role.orgCount > 1 ? `<span class="no-print inline-flex items-center px-1.5 py-0 rounded bg-sky-100 text-sky-700 text-[9.5px] font-bold">×${role.orgCount}</span>` : ''}
+                  </div>
                   ${roleNameParts(role)[1] ? `<div class="text-[11px] font-medium text-sky-700 leading-snug">${escapeHtml(roleNameParts(role)[1])}</div>` : ''}
                   <div class="text-[10px] text-slate-400">${escapeHtml(roleGroupDisplay(role.group))}</div>
                 </div>
@@ -11996,6 +12181,7 @@ CREATE POLICY "Admin Write" ON tender_projects FOR ALL TO authenticated USING (t
 
       html += '</tbody>';
       table.innerHTML = html;
+      if (typeof updateMatrixOrgSyncBadge === 'function') updateMatrixOrgSyncBadge();
     }
 
     // =========================================================================
@@ -12690,7 +12876,7 @@ CREATE POLICY "Admin Write" ON tender_projects FOR ALL TO authenticated USING (t
       const vals = Array.from({ length: state.project.numPeriods }, (_, i) => i === state.project.holidayPeriodIndex ? 0 : defVal);
       const targetList = type === 'staff' ? state.staffRoles : state.workerTrades;
       const newObj = type === 'staff'
-        ? { id: 's_' + Date.now(), group, name, nameEn, nameZh, values: vals }
+        ? { id: 's_' + Date.now(), group, name, nameEn, nameZh, values: vals, manualOnly: true }
         : { id: 'w_' + Date.now(), group: 'Công nhân', name, nameEn, nameZh, values: vals };
       if (!isNaN(orderRaw) && orderRaw >= 0 && orderRaw <= targetList.length) {
         targetList.splice(orderRaw, 0, newObj);
@@ -13343,6 +13529,172 @@ CREATE POLICY "Admin Write" ON tender_projects FOR ALL TO authenticated USING (t
       }
     }
 
+    function buildBalancedGanttPrintPages() {
+      const tabEquip = document.getElementById('tab-equipment');
+      const host = document.getElementById('ganttPrintPages');
+      if (!tabEquip || !host) return;
+      try {
+        const periods = generatePeriods();
+        const catFilter = document.getElementById('equipCategoryFilter')?.value || 'all';
+        const searchQ = (document.getElementById('equipSearchInput')?.value || '').trim().toLowerCase();
+        const list = (state.equipment || []).filter(eq => {
+          if (catFilter !== 'all' && eq.category !== catFilter) return false;
+          if (searchQ && ![eq.name, eqNameEn(eq), eqNameZh(eq)].some(n => (n || '').toLowerCase().includes(searchQ))) return false;
+          return true;
+        });
+
+        const N = list.length;
+        if (!N || !periods.length) {
+          host.innerHTML = '';
+          tabEquip.classList.remove('has-gantt-print-pages');
+          return;
+        }
+
+        // Chia đều theo tỷ lệ chiều cao khả dụng: Trang 1 có biểu đồ mật độ ở trên (tỷ trọng ~0.62 trang),
+        // các trang tiếp theo full 222mm (tỷ trọng 1.0 trang) → mật độ dòng đồng đều giữa mọi trang.
+        let chunks = [];
+        if (N <= 8) {
+          chunks = [list.map((eq, idx) => ({ eq, idx }))];
+        } else {
+          const extraPages = Math.max(1, Math.ceil((N - 8) / 14));
+          const totalWeight = 0.62 + extraPages;
+          const p1Count = Math.max(5, Math.min(9, Math.round(N * (0.62 / totalWeight))));
+          const indexed = list.map((eq, idx) => ({ eq, idx }));
+          chunks.push(indexed.slice(0, p1Count));
+          let start = p1Count;
+          for (let p = 0; p < extraPages; p++) {
+            const remPages = extraPages - p;
+            const take = Math.ceil((N - start) / remPages);
+            chunks.push(indexed.slice(start, start + take));
+            start += take;
+          }
+        }
+
+        const timelineStartMs = periods[0].start.getTime();
+        const timelineEndMs = periods[periods.length - 1].end.getTime();
+        const totalSpanMs = Math.max(1, timelineEndMs - timelineStartMs);
+        const holIndices = periods.map((p, i) => p.isHoliday ? i : -1).filter(i => i >= 0);
+        const holidayIdx = holIndices.length ? holIndices[0] : -1;
+        const holidayLeftPct = holidayIdx >= 0 ? (holidayIdx / periods.length) * 100 : -1;
+        const holidayWidthPct = holIndices.length ? (holIndices.length / periods.length) * 100 : 0;
+
+        // Đồng nhất tỷ lệ chữ & kích thước ảnh theo mật độ trang đầy nhất (chuẩn hóa trang 1 về thang trang đầy)
+        const equivMax = Math.max(
+          Math.round((chunks[0]?.length || 0) / 0.62),
+          ...chunks.slice(1).map(c => c.length)
+        );
+        let imgW = '42px', imgH = '30px', fsName = '10px', fsSub = '8.8px', fsDate = '8px', barH = '21px', fsBar = '9px', padY = '3px';
+        if (equivMax <= 10) {
+          imgW = '46px'; imgH = '34px'; fsName = '10.8px'; fsSub = '9.2px'; fsDate = '8.4px'; barH = '23px'; fsBar = '9.5px'; padY = '4px';
+        } else if (equivMax <= 13) {
+          imgW = '42px'; imgH = '30px'; fsName = '10px'; fsSub = '8.6px'; fsDate = '7.8px'; barH = '20px'; fsBar = '9px'; padY = '3px';
+        } else {
+          imgW = '36px'; imgH = '26px'; fsName = '9px'; fsSub = '7.8px'; fsDate = '7.2px'; barH = '18px'; fsBar = '8.4px'; padY = '2px';
+        }
+
+        const theadHtml = `
+          <thead>
+            <tr>
+              <th style="width:34%; padding:4px 8px; text-align:left; border-right:1px solid rgba(255,255,255,0.18);">
+                <div style="display:flex; align-items:center; justify-content:space-between; font-size:9.5px;">
+                  <span>${t('ganttColEquip')}</span>
+                  <span style="color:#bae6fd; font-weight:500;">${t('ganttColTimeQty')}</span>
+                </div>
+              </th>
+              <th style="width:66%; padding:0;">
+                <div style="display:grid; grid-template-columns:repeat(${periods.length}, minmax(0, 1fr));">
+                  ${periods.map(p => `
+                    <div style="text-align:center; padding:3px 1px; border-right:1px solid rgba(255,255,255,0.14); ${p.isHoliday ? 'background:#be123c;' : ''}">
+                      <div style="font-size:8.5px; font-weight:700; line-height:1.15;">${p.weekLabel.replace('W', '')}</div>
+                      <div style="font-size:7.5px; color:#bae6fd; font-weight:500; line-height:1.15;">${p.dateLabel}</div>
+                    </div>
+                  `).join('')}
+                </div>
+              </th>
+            </tr>
+          </thead>
+        `;
+
+        const renderEquipRow = ({ eq, idx }) => {
+          const cat = getCategoryInfo(eq.category);
+          const eqStartMs = Math.max(timelineStartMs, parseISODate(eq.startDate).getTime());
+          const eqEndMs = Math.min(timelineEndMs, parseISODate(eq.endDate).getTime());
+          const isVisible = eqEndMs >= timelineStartMs && eqStartMs <= timelineEndMs;
+          const leftPct = isVisible ? ((eqStartMs - timelineStartMs) / totalSpanMs) * 100 : 0;
+          const widthPct = isVisible ? Math.max(2.5, ((eqEndMs - eqStartMs) / totalSpanMs) * 100) : 0;
+          const qtyDisplay = eq.qtyLabel || String(eq.qty);
+          const parts = eqNameParts(eq);
+          return `
+            <tr>
+              <td class="gt-info-cell">
+                <div style="display:flex; align-items:center; justify-content:space-between; gap:6px;">
+                  <div style="display:flex; align-items:center; gap:6px; min-width:0; flex:1;">
+                    <span style="width:19px; height:19px; border-radius:5px; display:inline-flex; align-items:center; justify-content:center; font-size:9px; font-weight:700; flex-shrink:0; background:${cat.bg}; color:${cat.text};">${idx + 1}</span>
+                    <img src="${getEquipImageSrc(eq)}" alt="${escapeHtml(eqNamePlain(eq))}" class="gt-thumb" />
+                    <div style="min-width:0; flex:1;">
+                      <div class="gt-name-vi">${escapeHtml(parts[0])}</div>
+                      ${parts[1] ? `<div class="gt-name-en">${escapeHtml(parts[1])}</div>` : ''}
+                      <div class="gt-date">${formatDDMMYYYY(eq.startDate)} → ${formatDDMMYYYY(eq.endDate)}</div>
+                    </div>
+                  </div>
+                  <span style="padding:2px 7px; border-radius:999px; font-weight:700; font-size:9.5px; flex-shrink:0; background:${cat.bg}; color:${cat.text};">${escapeHtml(qtyDisplay)}</span>
+                </div>
+              </td>
+              <td class="gt-bar-cell">
+                <div class="gt-bar-track">
+                  <div style="position:absolute; inset:0; display:grid; grid-template-columns:repeat(${periods.length}, minmax(0, 1fr)); pointer-events:none;">
+                    ${periods.map(p => `<div style="border-right:1px solid #f1f5f9; height:100%;" class="${(!p.isHoliday && p.isRainy) ? 'mx-zero-rainy' : ''}"></div>`).join('')}
+                  </div>
+                  ${holidayIdx >= 0 ? `<div class="holiday-hatch" style="position:absolute; top:0; bottom:0; border-left:1px solid rgba(252,165,165,0.65); border-right:1px solid rgba(252,165,165,0.65); left:${holidayLeftPct}%; width:${holidayWidthPct}%; z-index:2; pointer-events:none;"></div>` : ''}
+                  ${isVisible ? `
+                    <div class="gt-bar-pill" style="left:${leftPct}%; width:${widthPct}%; background:linear-gradient(90deg, ${cat.color}, ${cat.color}dd); z-index:1;">
+                      <span style="overflow:hidden; text-overflow:ellipsis;">${escapeHtml(qtyDisplay)} ${t('ganttUnit')}</span>
+                      <span style="opacity:0.88; font-size:8px; margin-left:6px; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(catLabel(eq.category))}</span>
+                    </div>
+                  ` : `<span style="font-size:8.5px; color:#94a3b8; font-style:italic; padding-left:10px;">Ngoài khung thời gian dự án</span>`}
+                </div>
+              </td>
+            </tr>
+          `;
+        };
+
+        const totalPages = chunks.length;
+        const baseTitle = t('equipGanttTitle') || 'Tiến Độ Huy Động Thiết Bị / Equipment Mobilization Gantt';
+        host.innerHTML = chunks.map((chunk, pIdx) => {
+          const isFirst = pIdx === 0;
+          const bodyAvailMm = isFirst ? 119.5 : 203.5;
+          const rowHMm = Math.min(24, Math.max(10.5, bodyAvailMm / Math.max(1, chunk.length)));
+          const cssVars = `--gt-img-w:${imgW};--gt-img-h:${imgH};--gt-fs-name:${fsName};--gt-fs-sub:${fsSub};--gt-fs-date:${fsDate};--gt-bar-h:${barH};--gt-fs-bar:${fsBar};--gt-pad-y:${padY};--gt-row-h:${rowHMm.toFixed(2)}mm;`;
+          const pageTitle = isFirst ? baseTitle : `${baseTitle} (Tiếp theo / Cont.)`;
+          const badge = totalPages > 1
+            ? `Trang ${pIdx + 1}/${totalPages} • ${chunk.length} thiết bị`
+            : `${chunk.length} thiết bị`;
+          return `
+            <div class="gantt-print-page ${isFirst ? 'is-first-page' : ''}" style="${cssVars}">
+              <div class="gantt-print-head">
+                <h3>${escapeHtml(pageTitle)}</h3>
+                <span class="gantt-print-badge">${escapeHtml(badge)}</span>
+              </div>
+              <div class="gantt-print-table-wrap">
+                <table class="gantt-print-table">
+                  ${theadHtml}
+                  <tbody>
+                    ${chunk.map(renderEquipRow).join('')}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        tabEquip.classList.add('has-gantt-print-pages');
+      } catch (err) {
+        console.warn('[Gantt Print] Balanced pagination fallback:', err);
+        host.innerHTML = '';
+        tabEquip.classList.remove('has-gantt-print-pages');
+      }
+    }
+
     function prepareForPrint() {
       const mode = document.body.dataset.printMode;
       if (mode === 'org' || mode === 'timeline' || mode === 'schedule-pdf' || mode === 'iso' || mode === 'none') return;
@@ -13367,6 +13719,7 @@ CREATE POLICY "Admin Write" ON tender_projects FOR ALL TO authenticated USING (t
       captureChartPrintSnapshot(manpowerChartInstance, 'manpowerChartPrintImg', 1480, 475);
       captureChartPrintSnapshot(equipHistChartInstance, 'equipHistChartPrintImg', 1480, 230);
       buildBalancedMatrixPrintPages();
+      buildBalancedGanttPrintPages();
     }
     function restoreAfterPrint() {
       if (!_isPreparedForPrint) return;
@@ -13374,6 +13727,10 @@ CREATE POLICY "Admin Write" ON tender_projects FOR ALL TO authenticated USING (t
       const host = document.getElementById('matrixPrintPages');
       if (host) host.innerHTML = '';
       if (tabMatrix) tabMatrix.classList.remove('has-print-pages');
+      const tabEquip = document.getElementById('tab-equipment');
+      const gHost = document.getElementById('ganttPrintPages');
+      if (gHost) gHost.innerHTML = '';
+      if (tabEquip) tabEquip.classList.remove('has-gantt-print-pages');
       const targetId = _prePrintActiveTabId || 'tab-overview';
       document.querySelectorAll('.tab-panel').forEach(el => {
         if (el.id === targetId) el.classList.remove('hidden');
@@ -14324,6 +14681,9 @@ CREATE POLICY "Admin Write" ON tender_projects FOR ALL TO authenticated USING (t
         }
 
         applyAdminModeUI();
+        if (typeof syncStaffRolesFromOrgPersonnel === 'function' && syncStaffRolesFromOrgPersonnel()) {
+          if (typeof renderMobAll === 'function') renderMobAll();
+        }
         if (appState.orgFile) {
           await restoreOrgViewerFromState();
         }
@@ -14340,17 +14700,17 @@ CREATE POLICY "Admin Write" ON tender_projects FOR ALL TO authenticated USING (t
         { id: 'p-3', isStandalone: true, isKey: true, department: 'Ban Chỉ huy Công trường', title: 'SITE MANAGER', name: 'NGUYEN NGOC ANH', phone: '0931.349.345', email: 'nna@cbcons.com.vn', reportsTo: 'Project Manager', cert: 'Chứng chỉ Chỉ huy trưởng Hạng I', jdFunc: '', jdDuties: '', jdAuth: '' },
         { id: 'p-4', isStandalone: false, isKey: false, department: 'HSSE - An toàn', title: 'HSSE Supervisor', name: 'Truong Dinh Quyet', phone: '0846.586.896', email: 'quyet87tdh@gmail.com', reportsTo: 'HSSE Manager', cert: 'Chứng chỉ ATVSLĐ', jdFunc: '', jdDuties: '', jdAuth: '' },
         { id: 'p-5', isStandalone: false, isKey: false, department: 'HSSE - An toàn', title: 'HSSE Supervisor', name: 'Luong Ngoc Huy', phone: '0354.828.373', email: 'luonghuy926@gmail.com', reportsTo: 'HSSE Manager', cert: 'Chứng chỉ ATVSLĐ', jdFunc: '', jdDuties: '', jdAuth: '' },
-        { id: 'p-6', isStandalone: false, isKey: true, department: 'QA.QC / QS', title: 'QA.QC Engineer', name: 'Ho Van Truong An', phone: '0941.205.080', email: 'hovantruongan5080@gmail.com', reportsTo: 'Site Manager', cert: 'Chứng chỉ Giám sát XD', jdFunc: '', jdDuties: '', jdAuth: '' },
+        { id: 'p-6', isStandalone: false, isKey: true, department: 'QA.QC / QS', title: 'QA/QC Engineer', name: 'Ho Van Truong An', phone: '0941.205.080', email: 'hovantruongan5080@gmail.com', reportsTo: 'Site Manager', cert: 'Chứng chỉ Giám sát XD', jdFunc: '', jdDuties: '', jdAuth: '' },
         { id: 'p-7', isStandalone: false, isKey: true, department: 'QA.QC / QS', title: 'QS Engineer', name: 'Do Van Truong', phone: '0385.449.037', email: 'truongdoxd449@gmail.com', reportsTo: 'Site Manager', cert: 'Chứng chỉ Định giá XD', jdFunc: '', jdDuties: '', jdAuth: '' },
-        { id: 'p-8', isStandalone: false, isKey: false, department: 'CSA WORKS - Giám sát hiện trường', title: 'Supervisor – CSA', name: 'Le Viet Thinh', phone: '0979.037.480', email: 'levietthinh.thd@gmail.com', reportsTo: 'Site Manager', cert: 'Kỹ sư Xây dựng', jdFunc: '', jdDuties: '', jdAuth: '' },
-        { id: 'p-9', isStandalone: false, isKey: false, department: 'CSA WORKS - Giám sát hiện trường', title: 'Supervisor – CSA', name: 'Duong Ngoc Thanh', phone: '0343.034.230', email: 'duongngocthanh123@gmail.com', reportsTo: 'Site Manager', cert: 'Kỹ sư Xây dựng', jdFunc: '', jdDuties: '', jdAuth: '' },
-        { id: 'p-10', isStandalone: false, isKey: false, department: 'CSA WORKS - Giám sát hiện trường', title: 'Supervisor – Steel Str', name: 'Bui Tien Hung', phone: '', email: '', reportsTo: 'Site Manager', cert: 'Kỹ sư Kết cấu thép', jdFunc: '', jdDuties: '', jdAuth: '' },
-        { id: 'p-11', isStandalone: false, isKey: false, department: 'CSA WORKS - Giám sát hiện trường', title: 'Supervisor – Steel Str', name: 'Nguyen Van Duong', phone: '', email: '', reportsTo: 'Site Manager', cert: 'Kỹ sư Kết cấu thép', jdFunc: '', jdDuties: '', jdAuth: '' },
+        { id: 'p-8', isStandalone: false, isKey: false, department: 'CSA WORKS - Giám sát hiện trường', title: 'Civil & Structural Supervisor (CSA)', name: 'Le Viet Thinh', phone: '0979.037.480', email: 'levietthinh.thd@gmail.com', reportsTo: 'Site Manager', cert: 'Kỹ sư Xây dựng', jdFunc: '', jdDuties: '', jdAuth: '' },
+        { id: 'p-9', isStandalone: false, isKey: false, department: 'CSA WORKS - Giám sát hiện trường', title: 'Civil & Structural Supervisor (CSA)', name: 'Duong Ngoc Thanh', phone: '0343.034.230', email: 'duongngocthanh123@gmail.com', reportsTo: 'Site Manager', cert: 'Kỹ sư Xây dựng', jdFunc: '', jdDuties: '', jdAuth: '' },
+        { id: 'p-10', isStandalone: false, isKey: false, department: 'CSA WORKS - Giám sát hiện trường', title: 'Steel Structure Supervisor', name: 'Bui Tien Hung', phone: '', email: '', reportsTo: 'Site Manager', cert: 'Kỹ sư Kết cấu thép', jdFunc: '', jdDuties: '', jdAuth: '' },
+        { id: 'p-11', isStandalone: false, isKey: false, department: 'CSA WORKS - Giám sát hiện trường', title: 'Steel Structure Supervisor', name: 'Nguyen Van Duong', phone: '', email: '', reportsTo: 'Site Manager', cert: 'Kỹ sư Kết cấu thép', jdFunc: '', jdDuties: '', jdAuth: '' },
         { id: 'p-12', isStandalone: false, isKey: true, department: 'MEPF - Cơ điện', title: 'MEPF Coordinator', name: 'Nguyen Van Thang', phone: '0961.831.443', email: 'nvt0801@gmail.com', reportsTo: 'Site Manager', cert: 'Kỹ sư Cơ điện', jdFunc: '', jdDuties: '', jdAuth: '' },
         { id: 'p-13', isStandalone: false, isKey: false, department: 'SURVEYOR - Trắc đạc', title: 'Surveyor', name: 'Ngo Cong Huy', phone: '0962.498.910', email: 'hncc.dt@gmail.com', reportsTo: 'Site Manager', cert: 'Kỹ sư Trắc địa', jdFunc: '', jdDuties: '', jdAuth: '' },
-        { id: 'p-14', isStandalone: false, isKey: false, department: 'SURVEYOR - Trắc đạc', title: 'Surveyor (Steel Str.)', name: 'Bui Van Trieu', phone: '0789.164.111', email: 'vantrieucx1@gmail.com', reportsTo: 'Site Manager', cert: 'Kỹ sư Trắc địa', jdFunc: '', jdDuties: '', jdAuth: '' },
-        { id: 'p-15', isStandalone: false, isKey: false, department: 'TECHNICAL - Shopdrawing và biện pháp thi công', title: 'Shop Drw. Engineer', name: 'Nguyen Vinh Quynh', phone: '0972.333.223', email: 'ksvinhquynh@gmail.com', reportsTo: 'Site Manager', cert: 'Kỹ sư Xây dựng', jdFunc: '', jdDuties: '', jdAuth: '' },
-        { id: 'p-16', isStandalone: false, isKey: false, department: 'TEMPORARY MEP, STOREKEEPER - Điện nước tạm, thủ kho', title: 'Temporary MEP, Storekeeper', name: 'Le Van Phuc', phone: '0905.908.938', email: 'marcophuc97@gmail.com', reportsTo: 'Site Manager', cert: 'Quản lý kho & Điện tạm', jdFunc: '', jdDuties: '', jdAuth: '' }
+        { id: 'p-14', isStandalone: false, isKey: false, department: 'SURVEYOR - Trắc đạc', title: 'Surveyor – Steel Structure', name: 'Bui Van Trieu', phone: '0789.164.111', email: 'vantrieucx1@gmail.com', reportsTo: 'Site Manager', cert: 'Kỹ sư Trắc địa', jdFunc: '', jdDuties: '', jdAuth: '' },
+        { id: 'p-15', isStandalone: false, isKey: false, department: 'TECHNICAL - Shopdrawing và biện pháp thi công', title: 'Shop Drawing & Method Statement Engineer', name: 'Nguyen Vinh Quynh', phone: '0972.333.223', email: 'ksvinhquynh@gmail.com', reportsTo: 'Site Manager', cert: 'Kỹ sư Xây dựng', jdFunc: '', jdDuties: '', jdAuth: '' },
+        { id: 'p-16', isStandalone: false, isKey: false, department: 'TEMPORARY MEP, STOREKEEPER - Điện nước tạm, thủ kho', title: 'Temporary MEP & Storekeeper', name: 'Le Van Phuc', phone: '0905.908.938', email: 'marcophuc97@gmail.com', reportsTo: 'Site Manager', cert: 'Quản lý kho & Điện tạm', jdFunc: '', jdDuties: '', jdAuth: '' }
       ];
       bulkFillOfflineJDs(true);
     }
@@ -16197,6 +16557,11 @@ Trả về JSON array thuần túy, mỗi phần tử gồm:
       if (!p) return;
       p[field] = value;
       saveToIndexedDB();
+      if (field === 'title' || field === 'department' || field === 'name') {
+        if (typeof syncStaffRolesFromOrgPersonnel === 'function' && syncStaffRolesFromOrgPersonnel()) {
+          if (typeof renderMobAll === 'function') renderMobAll();
+        }
+      }
       renderSyncBadges();
       renderAnalyticsFolder();
       renderPersonnelDirectory();
@@ -19470,7 +19835,304 @@ Trả về JSON array: [{"id":"ID vị trí","jdDuties":"Nhiệm vụ trích xu�
       if (typeof syncDossierFramesMeta === 'function') syncDossierFramesMeta();
     }
 
+    // =========================================================================
+    // AUTO-SYNC: PHÂN HỆ 1 (DANH SÁCH NHÂN SỰ) → PHÂN HỆ 3 (KỸ SƯ & BCH)
+    // =========================================================================
+    function normalizeOrgRoleKey(title) {
+      return String(title || '')
+        .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+        .replace(/đ/g, 'd').replace(/Đ/g, 'D')
+        .replace(/[–—−]/g, '-')
+        .replace(/[.,()\/&]+/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim()
+        .toLowerCase();
+    }
+
+    function mapOrgDeptToStaffGroup(dept, title) {
+      const tNorm = normalizeOrgRoleKey(title);
+      const dNorm = normalizeOrgRoleKey(dept);
+      const combined = `${tNorm} ${dNorm}`;
+      if (/temporary mep|storekeeper|thu kho|dien nuoc tam|dien may|kho bai|survey|trac dac|shop\s*drw|shopdrawing|bien phap|bptc|technical/.test(combined)) {
+        return 'Trắc đạc & Kỹ thuật';
+      }
+      if (/hsse|hse|an toan|safety|moi truong/.test(combined)) {
+        return 'HSSE & An toàn';
+      }
+      if (/qa\s*qc|qaqc|\bqa\b|\bqc\b|\bqs\b|chat luong|khoi luong|dinh gia|thanh toan/.test(combined)) {
+        return 'QA/QC/QS';
+      }
+      if (/ban chi huy|project manager|site manager|deputy site|deputy pm|chi huy truong|chi huy pho|giam doc du an|construction manager/.test(combined)) {
+        return 'Ban chỉ huy';
+      }
+      if (/mepf|\bmep\b|co dien|hvac|pccc|cap thoat|kho lanh|bms|dien nhe/.test(combined)) {
+        return 'MEPF';
+      }
+      return 'Giám sát xây dựng';
+    }
+
+    const ORG_TO_MOB_ROLE_MAP = [
+      { re: /^(project manager|pm|giam doc du an|project director)$/, vi: 'Giám đốc Dự án', en: 'Project Manager', zh: '项目经理' },
+      { re: /^(site manager|chi huy truong|construction manager)$/, vi: 'Chỉ huy trưởng', en: 'Site Manager', zh: '现场经理 / 项目总指挥' },
+      { re: /^(deputy site manager.*civil|chi huy pho.*xay dung|chi huy pho.*csa)$/, vi: 'Chỉ huy phó (Xây dựng)', en: 'Deputy Site Manager (Civil)', zh: '副现场经理（土建）' },
+      { re: /^(deputy site manager.*mep|chi huy pho.*mep|chi huy pho.*co dien)$/, vi: 'Chỉ huy phó (MEPF)', en: 'Deputy Site Manager (MEPF)', zh: '副现场经理（机电）' },
+      { re: /^(deputy site manager|deputy project manager|chi huy pho)$/, vi: 'Chỉ huy phó', en: 'Deputy Site Manager', zh: '副现场经理' },
+      { re: /^(hsse manager|hse manager|quan ly hsse|quan ly an toan|safety manager)$/, vi: 'Quản lý HSSE', en: 'HSSE Manager', zh: 'HSSE经理' },
+      { re: /^(hsse supervisor|hse supervisor|hsse officer|hse officer|giam sat an toan|gs an toan).*$/, vi: 'GS An toàn (HSSE)', en: 'HSSE Supervisor', zh: 'HSSE安全主管' },
+      { re: /^(qa\s*qc engineer|qaqc engineer|ky su qa\s*qc|qa\s*qc).*$/, vi: 'Kỹ sư QA/QC', en: 'QA/QC Engineer', zh: 'QA/QC工程师' },
+      { re: /^(qs engineer|ky su qs|quantity surveyor).*$/, vi: 'Kỹ sư QS', en: 'QS Engineer', zh: '造价/工程量工程师 (QS)' },
+      { re: /^(supervisor\s*-?\s*csa|csa supervisor|civil.*supervisor|civil site engineer|site engineer|ky su xay dung|giam sat xay dung).*$/, vi: 'Kỹ sư Giám sát Xây dựng (CSA)', en: 'Civil & Structural Supervisor (CSA)', zh: '土建施工主管 (CSA)' },
+      { re: /^(supervisor\s*-?\s*steel|steel str|steel structure|ky su kct|giam sat ket cau thep).*$/, vi: 'Kỹ sư Giám sát Kết cấu thép', en: 'Steel Structure Supervisor', zh: '钢结构施工主管' },
+      { re: /^(infrastructure|ha tang|ky su ha tang).*$/, vi: 'Kỹ sư hạ tầng kỹ thuật', en: 'Infrastructure Engineer', zh: '基础设施工程师' },
+      { re: /^(mepf coordinator|mep coordinator|dieu phoi.*mep).*$/, vi: 'Điều phối thi công MEPF', en: 'MEPF Coordinator', zh: '机电协调工程师 (MEPF)' },
+      { re: /^(mepf engineer|mep engineer|ky su co dien|ky su mep).*$/, vi: 'Kỹ sư Cơ điện (MEPF)', en: 'MEPF Engineer', zh: '机电工程师 (MEPF)' },
+      { re: /^(surveyor.*steel|trac dac.*kct|trac dac.*ket cau thep).*$/, vi: 'Kỹ sư Trắc đạc Kết cấu thép', en: 'Surveyor – Steel Structure', zh: '钢结构测量工程师' },
+      { re: /^(surveyor|trac dac|ky su trac dac).*$/, vi: 'Kỹ sư Trắc đạc', en: 'Surveyor', zh: '测量工程师' },
+      { re: /^(shop\s*drw|shopdrawing|shop drawing|bien phap|method statement).*$/, vi: 'Kỹ sư Biện pháp & Shopdrawing', en: 'Shop Drawing & Method Statement Engineer', zh: '施工方案与深化图工程师' },
+      { re: /^(temporary mep|storekeeper|thu kho|dien nuoc tam).*$/, vi: 'Thủ kho & Điện nước tạm', en: 'Temporary MEP & Storekeeper', zh: '仓管与临水临电技术员' },
+      { re: /^(admin|site admin|hanh chinh|thu ky cong truong).*$/, vi: 'Hành chính công trường', en: 'Site Admin', zh: '现场行政专员' },
+      { re: /^(planning engineer|ky su ke hoach|ke hoach tien do).*$/, vi: 'Kỹ sư Kế hoạch Tiến độ', en: 'Planning Engineer', zh: '计划进度工程师' }
+    ];
+
+    function resolveOrgTitleBilingual(rawTitle) {
+      const clean = String(rawTitle || '').replace(/\s+/g, ' ').trim();
+      if (!clean) return { name: 'Kỹ sư hiện trường', nameEn: 'Site Engineer', nameZh: '现场工程师' };
+      // Khớp trực tiếp từ điển ROLE_DICT hiện có
+      if (typeof ROLE_DICT !== 'undefined' && ROLE_DICT[clean]) {
+        return { name: clean, nameEn: ROLE_DICT[clean][0] || '', nameZh: ROLE_DICT[clean][1] || '' };
+      }
+      const norm = normalizeOrgRoleKey(clean);
+      for (const entry of ORG_TO_MOB_ROLE_MAP) {
+        if (entry.re.test(norm)) {
+          // Luôn chuẩn hóa tên tiếng Anh đầy đủ (tránh chữ viết tắt cụt như "Steel Str", "Shop Drw.", "QA.QC")
+          const hasVnAccents = /[àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđ]/i.test(clean);
+          return {
+            name: hasVnAccents ? clean : entry.vi,
+            nameEn: entry.en,
+            nameZh: entry.zh
+          };
+        }
+      }
+      return { name: clean, nameEn: '', nameZh: '' };
+    }
+
+    function updateMatrixOrgSyncBadge() {
+      const badge = document.getElementById('matrixOrgSyncBadge');
+      const txt = document.getElementById('matrixOrgSyncBadgeText');
+      if (!badge || !txt) return;
+      const personnel = (typeof appState !== 'undefined' && appState && Array.isArray(appState.personnel))
+        ? appState.personnel.filter(p => p && ((p.title || '').trim() || (p.name || '').trim()))
+        : [];
+      const syncedCount = (typeof state !== 'undefined' && state && Array.isArray(state.staffRoles))
+        ? state.staffRoles.filter(r => r && r.orgSynced).length
+        : 0;
+      if (personnel.length > 0 && syncedCount > 0) {
+        txt.textContent = `Đồng bộ Phân hệ 1: ${personnel.length} NS / ${syncedCount} chức danh`;
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+    }
+
+    function syncStaffRolesFromOrgPersonnel(opts = {}) {
+      if (typeof appState === 'undefined' || !appState || !Array.isArray(appState.personnel)) return false;
+      if (typeof state === 'undefined' || !state || !state.project) return false;
+
+      const validPeople = appState.personnel.filter(p => p && ((p.title || '').trim() || (p.name || '').trim()));
+      if (!validPeople.length) {
+        updateMatrixOrgSyncBadge();
+        return false;
+      }
+
+      const sig = validPeople.map(p => `${normalizeOrgRoleKey(p.title)}|${normalizeOrgRoleKey(p.department)}`).join('||');
+      const alreadySynced = Array.isArray(state.staffRoles) && state.staffRoles.some(r => r && r.orgSynced);
+      if (!opts.force && state._orgStaffSyncSig === sig && alreadySynced) {
+        updateMatrixOrgSyncBadge();
+        return false;
+      }
+
+      const periods = generatePeriods();
+      const numP = Math.max(1, periods.length);
+      const oldRoles = Array.isArray(state.staffRoles) ? state.staffRoles : [];
+
+      // Gom nhóm nhân sự Phân hệ 1 theo chức danh chuẩn hóa (giữ nguyên thứ tự xuất hiện)
+      const groupedMap = new Map();
+      validPeople.forEach(p => {
+        const rawTitle = String(p.title || '').replace(/\s+/g, ' ').trim() || 'Kỹ sư hiện trường';
+        const key = normalizeOrgRoleKey(rawTitle);
+        const dept = String(p.department || '').trim();
+        const personName = String(p.name || '').trim();
+        if (!groupedMap.has(key)) {
+          const bi = resolveOrgTitleBilingual(rawTitle);
+          groupedMap.set(key, {
+            orgKey: key,
+            rawTitle,
+            name: bi.name,
+            nameEn: bi.nameEn,
+            nameZh: bi.nameZh,
+            group: mapOrgDeptToStaffGroup(dept, rawTitle),
+            count: 0,
+            members: []
+          });
+        }
+        const entry = groupedMap.get(key);
+        entry.count += 1;
+        if (personName && !/^chưa bổ nhiệm$/i.test(personName)) {
+          entry.members.push(personName);
+        }
+      });
+
+      const usedOldIndices = new Set();
+      const findMatchingOldRole = (entry) => {
+        // 1) Khớp trực tiếp theo orgKey đã lưu
+        let idx = oldRoles.findIndex((r, i) => !usedOldIndices.has(i) && r && r.orgKey && r.orgKey === entry.orgKey);
+        if (idx >= 0) return idx;
+        // 2) Khớp theo tên VI hoặc EN chuẩn hóa
+        const candKeys = new Set([
+          entry.orgKey,
+          normalizeOrgRoleKey(entry.name),
+          normalizeOrgRoleKey(entry.nameEn)
+        ].filter(Boolean));
+        idx = oldRoles.findIndex((r, i) => {
+          if (usedOldIndices.has(i) || !r) return false;
+          const rKeys = [
+            normalizeOrgRoleKey(r.name),
+            normalizeOrgRoleKey(roleNameEn(r)),
+            normalizeOrgRoleKey(r.orgKey)
+          ].filter(Boolean);
+          return rKeys.some(k => candKeys.has(k));
+        });
+        if (idx >= 0) return idx;
+        // 3) Khớp ngữ nghĩa mềm theo từ khóa vai trò (giúp giữ lại biểu đồ huy động mẫu khi đồng bộ lần đầu)
+        const roleTag = (txt) => {
+          const s = normalizeOrgRoleKey(txt);
+          if (/project manager|giam doc du an/.test(s)) return 'pm';
+          if (/site manager|chi huy truong/.test(s)) return 'sm';
+          if (/hsse manager|hse manager|quan ly hsse/.test(s)) return 'hsemgr';
+          if (/hsse supervisor|hse supervisor|gs an toan.*xay dung|giam sat an toan/.test(s)) return 'hsesup';
+          if (/qa\s*qc|qaqc/.test(s)) return 'qaqc';
+          if (/\bqs\b|quantity surveyor/.test(s)) return 'qs';
+          if (/steel|kct|ket cau thep/.test(s) && !/survey|trac dac/.test(s)) return 'steel';
+          if (/supervisor.*csa|ky su xay dung|civil site/.test(s)) return 'csa';
+          if (/mepf coordinator|dieu phoi.*mep/.test(s)) return 'mepcoord';
+          if (/survey|trac dac/.test(s) && /steel|kct/.test(s)) return 'surveysteel';
+          if (/survey|trac dac/.test(s)) return 'survey';
+          if (/shop\s*drw|shopdrawing|bien phap/.test(s)) return 'shop';
+          if (/storekeeper|thu kho|temporary mep|dien may/.test(s)) return 'store';
+          return '';
+        };
+        const targetTag = roleTag(entry.rawTitle) || roleTag(entry.name);
+        if (targetTag) {
+          idx = oldRoles.findIndex((r, i) => !usedOldIndices.has(i) && r && (roleTag(r.name) === targetTag || roleTag(roleNameEn(r)) === targetTag));
+        }
+        return idx;
+      };
+
+      const buildDefaultValues = (headcount) => periods.map(p => (p.isHoliday ? 0 : headcount));
+
+      const syncedRoles = [];
+      let seq = 1;
+      groupedMap.forEach(entry => {
+        const matchIdx = findMatchingOldRole(entry);
+        let values;
+        let id = `org_s_${seq++}_${entry.orgKey.replace(/[^a-z0-9]+/g, '_').slice(0, 24)}`;
+        if (matchIdx >= 0 && !opts.resetCurves) {
+          usedOldIndices.add(matchIdx);
+          const prev = oldRoles[matchIdx];
+          id = prev.id || id;
+          const prevVals = ensureArrayLength(prev.values || [], numP);
+          const hasNonZero = prevVals.some(v => Number(v) > 0);
+          if (!hasNonZero) {
+            values = buildDefaultValues(entry.count);
+          } else if (prev.orgSynced) {
+            const prevCnt = Number(prev.orgCount || 0);
+            if (prevCnt > 0 && prevCnt !== entry.count) {
+              // Người dùng vừa tăng/giảm số lượng người cùng chức danh ở Phân hệ 1 → cập nhật theo tỷ lệ/trần mới
+              values = prevVals.map((v, i) => {
+                const n = Number(v || 0);
+                if (periods[i] && periods[i].isHoliday && n === 0) return 0;
+                if (n === 0) return 0;
+                if (entry.count > prevCnt && n >= prevCnt) return entry.count;
+                if (entry.count < prevCnt && n > entry.count) return entry.count;
+                return n;
+              });
+            } else {
+              values = prevVals;
+            }
+          } else {
+            // Lần đầu đồng bộ từ dữ liệu Phân hệ 3 sẵn có: GIỮ NGUYÊN 100% số lượng từng tuần của các vị trí đã khớp
+            // (chỉ đặt lại theo số NS Phân hệ 1 khi người dùng chủ động bấm nút "Đồng bộ Phân hệ 1")
+            values = prevVals;
+          }
+        } else {
+          values = buildDefaultValues(entry.count);
+        }
+
+        syncedRoles.push({
+          id,
+          group: entry.group,
+          name: entry.name,
+          nameEn: entry.nameEn,
+          nameZh: entry.nameZh,
+          values,
+          orgSynced: true,
+          orgKey: entry.orgKey,
+          orgCount: entry.count,
+          orgMembers: entry.members
+        });
+      });
+
+      // Giữ lại các dòng Kỹ sư người dùng tự bấm "+ Thêm vị trí" thủ công trong Phân hệ 3 (nếu không phải reset cứng)
+      if (!opts.resetCurves) {
+        oldRoles.forEach((r, i) => {
+          if (r && r.manualOnly && !usedOldIndices.has(i)) {
+            syncedRoles.push({ ...r, values: ensureArrayLength(r.values || [], numP) });
+          }
+        });
+      }
+
+      // Sắp xếp gọn: theo thứ tự nhóm chuẩn (BCH → HSSE → QA/QC/QS → Giám sát XD → MEPF → Trắc đạc & KT),
+      // trong từng nhóm cấp quản lý (Manager/Chỉ huy) lên trước; các dòng cùng cấp giữ nguyên thứ tự Phân hệ 1.
+      const GROUP_ORDER = ['Ban chỉ huy', 'HSSE & An toàn', 'QA/QC/QS', 'Giám sát xây dựng', 'MEPF', 'Trắc đạc & Kỹ thuật'];
+      const rankOf = (r) => {
+        const s = normalizeOrgRoleKey(`${r.name} ${r.nameEn || ''}`);
+        if (/project manager|giam doc du an/.test(s)) return 0;
+        if (/site manager|chi huy truong/.test(s) && !/deputy|pho/.test(s)) return 1;
+        if (/deputy|chi huy pho/.test(s)) return 2;
+        if (/manager|quan ly/.test(s)) return 3;
+        return 4;
+      };
+      const orderIdx = new Map(syncedRoles.map((r, i) => [r, i]));
+      const grpIdx = (r) => { const i = GROUP_ORDER.indexOf(r.group); return i < 0 ? GROUP_ORDER.length : i; };
+      const synced = syncedRoles.filter(r => r.orgSynced).sort((a, b) =>
+        (grpIdx(a) - grpIdx(b)) || (rankOf(a) - rankOf(b)) || (orderIdx.get(a) - orderIdx.get(b)));
+      const manual = syncedRoles.filter(r => !r.orgSynced);
+      state.staffRoles = [...synced, ...manual];
+      state._orgStaffSyncSig = sig;
+      updateMatrixOrgSyncBadge();
+      if (typeof saveStateLocal === 'function') {
+        try { saveStateLocal(); } catch (e) {}
+      }
+      return true;
+    }
+
+    function forceSyncStaffFromOrg() {
+      if (typeof requireAdminAccess === 'function' && !requireAdminAccess()) return;
+      const validPeople = (typeof appState !== 'undefined' && appState && Array.isArray(appState.personnel))
+        ? appState.personnel.filter(p => p && ((p.title || '').trim() || (p.name || '').trim()))
+        : [];
+      if (!validPeople.length) {
+        showToast('Phân hệ 1 (Sơ đồ tổ chức) chưa có danh sách nhân sự để đồng bộ!', true);
+        return;
+      }
+      syncStaffRolesFromOrgPersonnel({ force: true, resetCurves: true });
+      if (typeof renderMobAll === 'function') renderMobAll();
+      const roleCount = (state.staffRoles || []).filter(r => r.orgSynced).length;
+      showToast(`Đã đồng bộ ${validPeople.length} nhân sự (${roleCount} chức danh) từ Phân hệ 1 sang Bảng chi tiết nhân lực!`);
+    }
+
     function renderAll() {
+      if (typeof syncStaffRolesFromOrgPersonnel === 'function') syncStaffRolesFromOrgPersonnel();
       if (typeof renderMobAll === 'function') renderMobAll();
       if (typeof renderOrgAll === 'function') renderOrgAll();
       const _dynIsoSt = document.getElementById('cbcDynamicIsoPageStyle'); if (_dynIsoSt) _dynIsoSt.remove();
@@ -19567,6 +20229,11 @@ Trả về JSON array: [{"id":"ID vị trí","jdDuties":"Nhiệm vụ trích xu�
       syncModuleHeaders();
       if (activeModule === 'mob') {
         document.body.dataset.printMode = 'mob';
+        if (typeof syncStaffRolesFromOrgPersonnel === 'function' && syncStaffRolesFromOrgPersonnel()) {
+          if (typeof renderMobAll === 'function') renderMobAll();
+        } else if (typeof updateMatrixOrgSyncBadge === 'function') {
+          updateMatrixOrgSyncBadge();
+        }
         setTimeout(() => {
           if (typeof manpowerChartInstance !== 'undefined' && manpowerChartInstance) manpowerChartInstance.resize();
           if (typeof equipHistChartInstance !== 'undefined' && equipHistChartInstance) equipHistChartInstance.resize();
