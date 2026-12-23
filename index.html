@@ -3726,12 +3726,73 @@
 
         <!-- Mục II: Khối [1] Tên Phòng ban & [2] Danh sách Nhân viên -->
         <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm">
-          <div class="px-4 py-3 bg-blue-50/70 border-b border-slate-200 flex items-center justify-between">
+          <div class="px-4 py-3 bg-blue-50/70 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
             <h3 class="text-xs font-bold uppercase tracking-wide text-blue-900 flex items-center gap-2">
               <span class="px-2 py-0.5 rounded bg-blue-200 text-blue-900">Mục II</span>
               Khối [1] Tên Phòng ban & [2] Danh sách Nhân viên thuộc Phòng ban
             </h3>
-            <span id="analytics-dept-staff-count" class="text-xs font-bold text-blue-800">0 phòng ban • 0 nhân sự</span>
+            <div class="flex items-center gap-3">
+              <button type="button" id="btn-analytics-manual-add" onclick="toggleAnalyticsManualAddPanel()" class="admin-only inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold shadow-sm transition cursor-pointer">
+                <i data-lucide="user-plus" class="w-3.5 h-3.5"></i>
+                <span>Chèn nhân sự thủ công</span>
+              </button>
+              <span id="analytics-dept-staff-count" class="text-xs font-bold text-blue-800">0 phòng ban • 0 nhân sự</span>
+            </div>
+          </div>
+
+          <!-- Form chèn nhân sự thủ công vào Mục II (tự đồng bộ Mục 3 & Phân hệ 3) -->
+          <div id="analytics-manual-add-panel" class="hidden px-4 py-3.5 bg-blue-50/40 border-b border-blue-200/80">
+            <div class="flex items-center justify-between mb-2.5">
+              <div class="text-xs font-bold text-blue-900 flex items-center gap-1.5">
+                <i data-lucide="user-plus" class="w-3.5 h-3.5 text-blue-600"></i>
+                <span>Nhập thông tin nhân sự mới (tự động cập nhật Mục II, Mục 3 Danh sách Nhân sự &amp; Phân hệ 3)</span>
+              </div>
+              <button type="button" onclick="toggleAnalyticsManualAddPanel(false)" class="text-slate-400 hover:text-slate-600 p-1 rounded cursor-pointer" title="Đóng">
+                <i data-lucide="x" class="w-4 h-4"></i>
+              </button>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-2.5 text-xs">
+              <div>
+                <label class="block text-[11px] font-bold text-slate-600 mb-1">[1] Tên Phòng ban <span class="text-rose-500">*</span></label>
+                <select id="anaAddDeptSelect" onchange="onAnalyticsManualDeptChange()" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500"></select>
+                <input type="text" id="anaAddDeptCustom" placeholder="Nhập tên phòng ban mới..." class="hidden mt-1.5 w-full px-2.5 py-1.5 rounded-lg border border-blue-300 bg-white text-xs font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-slate-600 mb-1">[2] Chức danh / Nhóm <span class="text-rose-500">*</span></label>
+                <input type="text" id="anaAddTitle" list="analytics-role-title-datalist" placeholder="VD: HSSE Supervisor (Steel), QA/QC Engineer..." class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500" />
+                <datalist id="analytics-role-title-datalist"></datalist>
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-slate-600 mb-1">[2] Họ và tên nhân viên</label>
+                <input type="text" id="anaAddName" list="directory-names-datalist" oninput="handleAnalyticsManualNameLookup(this.value)" onchange="handleAnalyticsManualNameLookup(this.value)" placeholder="Gõ họ tên (tự điền SĐT/Email nếu có)..." class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-semibold text-blue-900 focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-slate-600 mb-1">Số điện thoại</label>
+                <input type="text" id="anaAddPhone" placeholder="VD: 0912.345.678" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-slate-600 mb-1">Email</label>
+                <input type="email" id="anaAddEmail" placeholder="VD: ten@cbcons.com.vn" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs text-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-slate-600 mb-1">Báo cáo cho</label>
+                <input type="text" id="anaAddReportsTo" placeholder="VD: Site Manager / Trưởng bộ phận" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-slate-600 mb-1">Loại</label>
+                <select id="anaAddIsKey" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500">
+                  <option value="0">Nhân sự</option>
+                  <option value="1">Nhân sự chủ chốt (KEY)</option>
+                </select>
+              </div>
+              <div class="flex items-end justify-end gap-2">
+                <button type="button" onclick="toggleAnalyticsManualAddPanel(false)" class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-600 text-xs font-semibold transition cursor-pointer">Hủy</button>
+                <button type="button" onclick="submitAnalyticsManualPerson()" class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm transition cursor-pointer">
+                  <i data-lucide="check" class="w-3.5 h-3.5"></i>
+                  <span>Cập nhật</span>
+                </button>
+              </div>
+            </div>
           </div>
           <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse">
@@ -16650,7 +16711,7 @@ Trả về JSON array thuần túy, mỗi phần tử gồm:
             const members = grouped[deptName];
             members.forEach((m, mIdx) => {
               rowsHtml += `
-                <tr class="hover:bg-blue-50/30">
+                <tr data-analytics-person-id="${m.id}" class="hover:bg-blue-50/30 transition-colors">
                   ${mIdx === 0 ? `<td rowspan="${members.length}" class="py-2.5 px-3 align-top bg-blue-50/40 font-bold text-blue-900 border-r border-slate-200">[1.${dIdx + 1}] ${escapeHtml(deptName)}<div class="text-[10px] font-normal text-blue-600 mt-1">${members.length} nhân sự</div></td>` : ''}
                   <td class="py-2 px-3 text-slate-400 font-semibold">[2.${mIdx + 1}]</td>
                   <td class="py-2 px-3 font-semibold text-slate-700">${escapeHtml(m.title)}</td>
@@ -16714,6 +16775,182 @@ Trả về JSON array thuần túy, mỗi phần tử gồm:
           `;
         }).join('');
       }
+    }
+
+    // =========================================================================
+    // CHÈN NHÂN SỰ THỦ CÔNG TẠI MỤC II (TỰ ĐỒNG BỘ MỤC 3 & PHÂN HỆ 3)
+    // =========================================================================
+    function populateAnalyticsManualFormOptions(preferredDept = '') {
+      const deptSel = document.getElementById('anaAddDeptSelect');
+      const customInp = document.getElementById('anaAddDeptCustom');
+      if (deptSel) {
+        const existingDepts = Array.from(new Set([
+          ...appState.personnel.filter(p => !p.isStandalone).map(p => (p.department || '').trim()),
+          ...appState.departments.map(d => (d.name || '').trim())
+        ])).filter(Boolean);
+        deptSel.innerHTML = existingDepts.map(d => `<option value="${escapeHtml(d)}">${escapeHtml(d)}</option>`).join('')
+          + `<option value="__NEW__">+ Nhập phòng ban mới...</option>`;
+        if (preferredDept && existingDepts.includes(preferredDept)) {
+          deptSel.value = preferredDept;
+        } else if (existingDepts.length > 0) {
+          deptSel.value = existingDepts[0];
+        } else {
+          deptSel.value = '__NEW__';
+        }
+        if (customInp) {
+          customInp.classList.toggle('hidden', deptSel.value !== '__NEW__');
+          if (deptSel.value !== '__NEW__') customInp.value = '';
+        }
+      }
+      const titleList = document.getElementById('analytics-role-title-datalist');
+      if (titleList) {
+        const titles = Array.from(new Set([
+          ...appState.personnel.map(p => (p.title || '').trim()),
+          ...((typeof ROLE_TEMPLATES !== 'undefined' && Array.isArray(ROLE_TEMPLATES)) ? ROLE_TEMPLATES.map(r => (r.title || '').trim()) : [])
+        ])).filter(Boolean);
+        titleList.innerHTML = titles.map(t => `<option value="${escapeHtml(t)}"></option>`).join('');
+      }
+      onAnalyticsManualDeptChange();
+    }
+
+    function onAnalyticsManualDeptChange() {
+      const deptSel = document.getElementById('anaAddDeptSelect');
+      const customInp = document.getElementById('anaAddDeptCustom');
+      const repInp = document.getElementById('anaAddReportsTo');
+      if (!deptSel) return;
+      const isNew = deptSel.value === '__NEW__';
+      if (customInp) {
+        customInp.classList.toggle('hidden', !isNew);
+        if (isNew) customInp.focus();
+      }
+      if (repInp && !isNew) {
+        const sample = appState.personnel.find(p => !p.isStandalone && p.department === deptSel.value && (p.reportsTo || '').trim());
+        repInp.value = sample ? sample.reportsTo : 'Site Manager';
+      }
+    }
+
+    function handleAnalyticsManualNameLookup(val) {
+      if (!val || typeof findDirectoryContactByName !== 'function') return;
+      const found = findDirectoryContactByName(val);
+      if (!found) return;
+      const phoneEl = document.getElementById('anaAddPhone');
+      const emailEl = document.getElementById('anaAddEmail');
+      if (phoneEl && found.phone) phoneEl.value = found.phone;
+      if (emailEl && found.email) emailEl.value = found.email;
+    }
+
+    function toggleAnalyticsManualAddPanel(forceState) {
+      const panel = document.getElementById('analytics-manual-add-panel');
+      if (!panel) return;
+      const shouldOpen = typeof forceState === 'boolean' ? forceState : panel.classList.contains('hidden');
+      if (shouldOpen && !requireAdminAccess()) return;
+      panel.classList.toggle('hidden', !shouldOpen);
+      if (shouldOpen) {
+        populateAnalyticsManualFormOptions();
+        ['anaAddTitle', 'anaAddName', 'anaAddPhone', 'anaAddEmail'].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) el.value = '';
+        });
+        const keySel = document.getElementById('anaAddIsKey');
+        if (keySel) keySel.value = '0';
+        if (typeof lucide !== 'undefined') lucide.createIcons();
+        setTimeout(() => { document.getElementById('anaAddTitle')?.focus(); }, 40);
+      }
+    }
+
+    function submitAnalyticsManualPerson() {
+      if (!requireAdminAccess()) return;
+      const deptSel = document.getElementById('anaAddDeptSelect');
+      const customInp = document.getElementById('anaAddDeptCustom');
+      const titleEl = document.getElementById('anaAddTitle');
+      const nameEl = document.getElementById('anaAddName');
+      const phoneEl = document.getElementById('anaAddPhone');
+      const emailEl = document.getElementById('anaAddEmail');
+      const repEl = document.getElementById('anaAddReportsTo');
+      const keyEl = document.getElementById('anaAddIsKey');
+
+      const department = (deptSel && deptSel.value === '__NEW__')
+        ? String(customInp?.value || '').trim()
+        : String(deptSel?.value || '').trim();
+      const title = String(titleEl?.value || '').replace(/\s+/g, ' ').trim();
+      const name = String(nameEl?.value || '').replace(/\s+/g, ' ').trim() || 'Chưa bổ nhiệm';
+      const phone = String(phoneEl?.value || '').trim();
+      const email = String(emailEl?.value || '').trim();
+      const reportsTo = String(repEl?.value || '').trim() || 'Site Manager';
+      const isKey = keyEl ? keyEl.value === '1' : false;
+
+      if (!department) {
+        showToast('Vui lòng chọn hoặc nhập Tên Phòng ban!', true);
+        (deptSel?.value === '__NEW__' ? customInp : deptSel)?.focus();
+        return;
+      }
+      if (!title) {
+        showToast('Vui lòng nhập Chức danh / Nhóm!', true);
+        titleEl?.focus();
+        return;
+      }
+
+      // Nếu là phòng ban mới chưa có trong appState.departments → bổ sung để đồng bộ Mục III, Mục 3 & RACI
+      if (!appState.departments.some(d => (d.name || '').trim().toLowerCase() === department.toLowerCase())) {
+        appState.departments.push({
+          id: 'dept-' + Date.now() + '-' + Math.random().toString(36).slice(2, 5),
+          name: department
+        });
+      }
+
+      const newP = {
+        id: 'p-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+        isStandalone: false,
+        isKey,
+        department,
+        title,
+        name,
+        phone,
+        email,
+        reportsTo,
+        cert: '',
+        jdFunc: '',
+        jdDuties: '',
+        jdAuth: ''
+      };
+
+      if (typeof findMatchingTemplateRole === 'function') {
+        const matchedRole = findMatchingTemplateRole(newP.title);
+        if (matchedRole) {
+          newP.jdFunc = matchedRole.func;
+          newP.jdDuties = matchedRole.duties;
+          newP.jdAuth = matchedRole.auth;
+        }
+      }
+
+      // Chèn ngay sau thành viên cuối cùng của cùng phòng ban (hoặc cuối danh sách nếu phòng ban mới)
+      let insertIdx = -1;
+      for (let i = appState.personnel.length - 1; i >= 0; i--) {
+        if (!appState.personnel[i].isStandalone && appState.personnel[i].department === department) {
+          insertIdx = i + 1;
+          break;
+        }
+      }
+      if (insertIdx >= 0) {
+        appState.personnel.splice(insertIdx, 0, newP);
+      } else {
+        appState.personnel.push(newP);
+      }
+
+      saveToIndexedDB();
+      // Đồng bộ toàn diện: Mục II, Mục 3 Danh sách Nhân sự, Mục 4 JD, Mục III & Phân hệ 3 (Bảng chi tiết nhân lực)
+      renderAll();
+      toggleAnalyticsManualAddPanel(false);
+
+      showToast(`Đã cập nhật "${name}" (${title}) vào Mục II, Danh sách Nhân sự & đồng bộ Phân hệ 3!`);
+      setTimeout(() => {
+        const row = document.querySelector(`tr[data-analytics-person-id="${newP.id}"]`);
+        if (row) {
+          row.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          row.classList.add('bg-emerald-100');
+          setTimeout(() => row.classList.remove('bg-emerald-100'), 2200);
+        }
+      }, 80);
     }
 
     // =========================================================================
