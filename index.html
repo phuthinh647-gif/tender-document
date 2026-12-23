@@ -19862,7 +19862,7 @@ Trả về JSON array: [{"id":"ID vị trí","jdDuties":"Nhiệm vụ trích xu�
       if (/qa\s*qc|qaqc|\bqa\b|\bqc\b|\bqs\b|chat luong|khoi luong|dinh gia|thanh toan/.test(combined)) {
         return 'QA/QC/QS';
       }
-      if (/ban chi huy|project manager|site manager|deputy site|deputy pm|chi huy truong|chi huy pho|giam doc du an|construction manager/.test(combined)) {
+      if (/ban chi huy|project manager|project director|site manager|deputy site|deputy pm|chi huy truong|chi huy pho|giam doc du an|construction manager|\bmanagement\b/.test(combined)) {
         return 'Ban chỉ huy';
       }
       if (/mepf|\bmep\b|co dien|hvac|pccc|cap thoat|kho lanh|bms|dien nhe/.test(combined)) {
@@ -19872,45 +19872,137 @@ Trả về JSON array: [{"id":"ID vị trí","jdDuties":"Nhiệm vụ trích xu�
     }
 
     const ORG_TO_MOB_ROLE_MAP = [
-      { re: /^(project manager|pm|giam doc du an|project director)$/, vi: 'Giám đốc Dự án', en: 'Project Manager', zh: '项目经理' },
-      { re: /^(site manager|chi huy truong|construction manager)$/, vi: 'Chỉ huy trưởng', en: 'Site Manager', zh: '现场经理 / 项目总指挥' },
-      { re: /^(deputy site manager.*civil|chi huy pho.*xay dung|chi huy pho.*csa)$/, vi: 'Chỉ huy phó (Xây dựng)', en: 'Deputy Site Manager (Civil)', zh: '副现场经理（土建）' },
-      { re: /^(deputy site manager.*mep|chi huy pho.*mep|chi huy pho.*co dien)$/, vi: 'Chỉ huy phó (MEPF)', en: 'Deputy Site Manager (MEPF)', zh: '副现场经理（机电）' },
-      { re: /^(deputy site manager|deputy project manager|chi huy pho)$/, vi: 'Chỉ huy phó', en: 'Deputy Site Manager', zh: '副现场经理' },
-      { re: /^(hsse manager|hse manager|quan ly hsse|quan ly an toan|safety manager)$/, vi: 'Quản lý HSSE', en: 'HSSE Manager', zh: 'HSSE经理' },
-      { re: /^(hsse supervisor|hse supervisor|hsse officer|hse officer|giam sat an toan|gs an toan).*$/, vi: 'GS An toàn (HSSE)', en: 'HSSE Supervisor', zh: 'HSSE安全主管' },
-      { re: /^(qa\s*qc engineer|qaqc engineer|ky su qa\s*qc|qa\s*qc).*$/, vi: 'Kỹ sư QA/QC', en: 'QA/QC Engineer', zh: 'QA/QC工程师' },
-      { re: /^(qs engineer|ky su qs|quantity surveyor).*$/, vi: 'Kỹ sư QS', en: 'QS Engineer', zh: '造价/工程量工程师 (QS)' },
-      { re: /^(supervisor\s*-?\s*csa|csa supervisor|civil.*supervisor|civil site engineer|site engineer|ky su xay dung|giam sat xay dung).*$/, vi: 'Kỹ sư Giám sát Xây dựng (CSA)', en: 'Civil & Structural Supervisor (CSA)', zh: '土建施工主管 (CSA)' },
-      { re: /^(supervisor\s*-?\s*steel|steel str|steel structure|ky su kct|giam sat ket cau thep).*$/, vi: 'Kỹ sư Giám sát Kết cấu thép', en: 'Steel Structure Supervisor', zh: '钢结构施工主管' },
-      { re: /^(infrastructure|ha tang|ky su ha tang).*$/, vi: 'Kỹ sư hạ tầng kỹ thuật', en: 'Infrastructure Engineer', zh: '基础设施工程师' },
-      { re: /^(mepf coordinator|mep coordinator|dieu phoi.*mep).*$/, vi: 'Điều phối thi công MEPF', en: 'MEPF Coordinator', zh: '机电协调工程师 (MEPF)' },
-      { re: /^(mepf engineer|mep engineer|ky su co dien|ky su mep).*$/, vi: 'Kỹ sư Cơ điện (MEPF)', en: 'MEPF Engineer', zh: '机电工程师 (MEPF)' },
-      { re: /^(surveyor.*steel|trac dac.*kct|trac dac.*ket cau thep).*$/, vi: 'Kỹ sư Trắc đạc Kết cấu thép', en: 'Surveyor – Steel Structure', zh: '钢结构测量工程师' },
-      { re: /^(surveyor|trac dac|ky su trac dac).*$/, vi: 'Kỹ sư Trắc đạc', en: 'Surveyor', zh: '测量工程师' },
-      { re: /^(shop\s*drw|shopdrawing|shop drawing|bien phap|method statement).*$/, vi: 'Kỹ sư Biện pháp & Shopdrawing', en: 'Shop Drawing & Method Statement Engineer', zh: '施工方案与深化图工程师' },
-      { re: /^(temporary mep|storekeeper|thu kho|dien nuoc tam).*$/, vi: 'Thủ kho & Điện nước tạm', en: 'Temporary MEP & Storekeeper', zh: '仓管与临水临电技术员' },
-      { re: /^(admin|site admin|hanh chinh|thu ky cong truong).*$/, vi: 'Hành chính công trường', en: 'Site Admin', zh: '现场行政专员' },
-      { re: /^(planning engineer|ky su ke hoach|ke hoach tien do).*$/, vi: 'Kỹ sư Kế hoạch Tiến độ', en: 'Planning Engineer', zh: '计划进度工程师' }
+      { re: /^(project director)$/, vi: 'Giám đốc Dự án', en: 'Project Director', zh: '项目总监' },
+      { re: /^(project manager|pm|giam doc du an)$/, vi: 'Giám đốc Dự án', en: 'Project Manager', zh: '项目经理' },
+      { re: /^(construction manager)$/, vi: 'Chỉ huy trưởng', en: 'Construction Manager', zh: '施工经理' },
+      { re: /^(site manager|chi huy truong)$/, vi: 'Chỉ huy trưởng', en: 'Site Manager', zh: '现场经理 / 项目总指挥' },
+      { re: /^(deputy site manager (civil|csa|civil works)|deputy pm (civil|csa)|chi huy pho (xay dung|csa))$/, vi: 'Chỉ huy phó (Xây dựng - CSA)', en: 'Deputy Site Manager (CSA)', zh: '副现场经理（土建 / CSA）' },
+      { re: /^(deputy site manager (mepf|mep|mepf works)|deputy pm (mepf|mep)|chi huy pho (mepf|mep|co dien))$/, vi: 'Chỉ huy phó (MEPF)', en: 'Deputy Site Manager (MEPF)', zh: '副现场经理（机电 / MEPF）' },
+      { re: /^(deputy site manager (steel|steel str|steel structure)|chi huy pho (kct|ket cau thep|steel))$/, vi: 'Chỉ huy phó (Kết cấu thép - Steel)', en: 'Deputy Site Manager (Steel)', zh: '副现场经理（钢结构 / Steel）' },
+      { re: /^(deputy site manager|deputy project manager|deputy pm|chi huy pho)$/, vi: 'Chỉ huy phó', en: 'Deputy Site Manager', zh: '副现场经理' },
+      { re: /^(safety manager)$/, vi: 'Quản lý HSSE', en: 'Safety Manager', zh: '安全经理' },
+      { re: /^(hsse manager|hse manager|quan ly hsse|quan ly an toan)$/, vi: 'Quản lý HSSE', en: 'HSSE Manager', zh: 'HSSE经理' },
+      { re: /^(hsse supervisor|hse supervisor|hsse officer|hse officer|safety supervisor|safety officer|giam sat an toan|gs an toan)$/, vi: 'GS An toàn (HSSE)', en: 'HSSE Supervisor', zh: 'HSSE安全主管' },
+      { re: /^(qa\s*qc manager|qaqc manager|truong phong qa\s*qc)$/, vi: 'Quản lý QA/QC', en: 'QA/QC Manager', zh: 'QA/QC经理' },
+      { re: /^(qa\s*qc engineer|qaqc engineer|ky su qa\s*qc|qa\s*qc|qaqc)$/, vi: 'Kỹ sư QA/QC', en: 'QA/QC Engineer', zh: 'QA/QC工程师' },
+      { re: /^(qs manager|truong phong qs)$/, vi: 'Quản lý QS', en: 'QS Manager', zh: '造价/合约经理 (QS)' },
+      { re: /^(qs engineer|ky su qs|quantity surveyor|qs)$/, vi: 'Kỹ sư QS', en: 'QS Engineer', zh: '造价/工程量工程师 (QS)' },
+      { re: /^(supervisor\s*-?\s*csa|csa supervisor|civil\s+structural supervisor|civil supervisor|civil site engineer|ky su xay dung|giam sat xay dung)$/, vi: 'Kỹ sư Giám sát Xây dựng (CSA)', en: 'Civil & Structural Supervisor (CSA)', zh: '土建施工主管 (CSA)' },
+      { re: /^(supervisor\s*-?\s*(steel|steel str|steel structure)|steel str|steel structure supervisor|steel structure engineer|steel supervisor|ky su kct|giam sat ket cau thep)$/, vi: 'Kỹ sư Giám sát Kết cấu thép (Steel)', en: 'Steel Structure Supervisor', zh: '钢结构施工主管 (Steel)' },
+      { re: /^(site engineer|site supervisor|supervisor|ky su hien truong)$/, vi: 'Kỹ sư Giám sát Hiện trường', en: 'Site Supervisor', zh: '现场施工主管' },
+      { re: /^(infrastructure engineer|infrastructure supervisor|ky su ha tang|ky su ha tang ky thuat|ha tang)$/, vi: 'Kỹ sư Hạ tầng kỹ thuật', en: 'Infrastructure Engineer', zh: '基础设施工程师' },
+      { re: /^(mepf coordinator|mep coordinator|dieu phoi mepf|dieu phoi mep|dieu phoi thi cong mepf)$/, vi: 'Điều phối thi công MEPF', en: 'MEPF Coordinator', zh: '机电协调工程师 (MEPF)' },
+      { re: /^(mepf supervisor|mep supervisor|giam sat mepf|giam sat co dien)$/, vi: 'Giám sát Cơ điện (MEPF)', en: 'MEPF Supervisor', zh: '机电施工主管 (MEPF)' },
+      { re: /^(mepf engineer|mep engineer|ky su co dien|ky su mepf|ky su mep)$/, vi: 'Kỹ sư Cơ điện (MEPF)', en: 'MEPF Engineer', zh: '机电工程师 (MEPF)' },
+      { re: /^(surveyor\s*-?\s*(steel|steel str|steel structure)|trac dac kct|trac dac ket cau thep)$/, vi: 'Kỹ sư Trắc đạc (Kết cấu thép - Steel)', en: 'Surveyor (Steel Structure)', zh: '钢结构测量工程师 (Steel)' },
+      { re: /^(surveyor|site surveyor|land surveyor|trac dac|ky su trac dac)$/, vi: 'Kỹ sư Trắc đạc', en: 'Surveyor', zh: '测量工程师' },
+      { re: /^(shop\s*drw|shopdrawing|shop drawing|shop\s*drw\s*engineer|shop drawing engineer|shop drawing\s+method statement|bien phap|method statement|ky su bien phap)$/, vi: 'Kỹ sư Biện pháp & Shopdrawing', en: 'Shop Drawing & Method Statement Engineer', zh: '施工方案与深化图工程师' },
+      { re: /^(temporary mep\s+storekeeper|temporary mep|storekeeper|thu kho|dien nuoc tam|thu kho\s+dien nuoc tam)$/, vi: 'Thủ kho & Điện nước tạm', en: 'Temporary MEP & Storekeeper', zh: '仓管与临水临电技术员' },
+      { re: /^(admin|site admin|admin nurse|site admin\s+nurse|hanh chinh|hanh chinh cong truong|thu ky cong truong)$/, vi: 'Hành chính công trường', en: 'Site Admin', zh: '现场行政专员' },
+      { re: /^(planning engineer|planner|ky su ke hoach|ke hoach tien do)$/, vi: 'Kỹ sư Kế hoạch Tiến độ', en: 'Planning Engineer', zh: '计划进度工程师' },
+      { re: /^(document controller|doc controller|kiem soat ho so|ho so chat luong)$/, vi: 'Kiểm soát Hồ sơ', en: 'Document Controller', zh: '文档控制专员' }
     ];
+
+    function formatOrgRoleQualifier(rawQual) {
+      const qClean = String(rawQual || '').replace(/\s+/g, ' ').trim();
+      if (!qClean) return null;
+      const qNorm = normalizeOrgRoleKey(qClean);
+      if (/^(steel|steel str|steel structure|steel works|kct|ket cau thep)$/.test(qNorm)) {
+        const isStruct = /str|structure|kct|ket cau/.test(qNorm);
+        return {
+          vi: isStruct ? 'Kết cấu thép - Steel' : 'Steel',
+          en: isStruct ? 'Steel Structure' : 'Steel',
+          zh: '钢结构 / Steel'
+        };
+      }
+      if (/^(csa|civil|civil works|xay dung)$/.test(qNorm)) {
+        return {
+          vi: 'Xây dựng - CSA',
+          en: /civil works/.test(qNorm) ? 'Civil Works' : 'CSA',
+          zh: '土建 / CSA'
+        };
+      }
+      if (/^(mepf|mep|co dien)$/.test(qNorm)) {
+        return { vi: 'MEPF', en: 'MEPF', zh: '机电 / MEPF' };
+      }
+      if (/^(mepf works|mep works)$/.test(qNorm)) {
+        return { vi: 'MEPF Works', en: 'MEPF Works', zh: '机电 / MEPF Works' };
+      }
+      if (/^(electrical|dien)$/.test(qNorm)) {
+        return { vi: 'Điện - Electrical', en: 'Electrical', zh: '电气' };
+      }
+      if (/^(hvac|dieu hoa|thong gio)$/.test(qNorm)) {
+        return { vi: 'HVAC', en: 'HVAC', zh: '暖通 / HVAC' };
+      }
+      if (/^(fire fighting|firefighting|pccc)$/.test(qNorm)) {
+        return { vi: 'PCCC', en: 'Fire Fighting', zh: '消防' };
+      }
+      if (/^(plumbing|cap thoat nuoc)$/.test(qNorm)) {
+        return { vi: 'Cấp thoát nước', en: 'Plumbing', zh: '给排水' };
+      }
+      if (/^(infrastructure|infra|ha tang)$/.test(qNorm)) {
+        return { vi: 'Hạ tầng', en: 'Infrastructure', zh: '基础设施' };
+      }
+      if (/^(finishing|hoan thien)$/.test(qNorm)) {
+        return { vi: 'Hoàn thiện', en: 'Finishing', zh: '装修' };
+      }
+      // Giữ nguyên hậu tố chuyên ngành đặc thù từ Phân hệ 1 (không cắt bỏ)
+      return { vi: qClean, en: qClean, zh: qClean };
+    }
+
+    function appendRoleQualifier(baseText, qualText) {
+      if (!baseText || !qualText) return baseText || '';
+      const bNorm = normalizeOrgRoleKey(baseText);
+      const qNorm = normalizeOrgRoleKey(qualText);
+      if (qNorm && bNorm.includes(qNorm)) return baseText;
+      // Nếu tên gốc đã có ngoặc đơn (vd: "GS An toàn (HSSE)"), nối bằng " – " cho gọn và rõ
+      return baseText.includes('(') ? `${baseText} – ${qualText}` : `${baseText} (${qualText})`;
+    }
 
     function resolveOrgTitleBilingual(rawTitle) {
       const clean = String(rawTitle || '').replace(/\s+/g, ' ').trim();
       if (!clean) return { name: 'Kỹ sư hiện trường', nameEn: 'Site Engineer', nameZh: '现场工程师' };
-      // Khớp trực tiếp từ điển ROLE_DICT hiện có
+      // 1) Khớp trực tiếp từ điển ROLE_DICT hiện có
       if (typeof ROLE_DICT !== 'undefined' && ROLE_DICT[clean]) {
         return { name: clean, nameEn: ROLE_DICT[clean][0] || '', nameZh: ROLE_DICT[clean][1] || '' };
       }
+      const hasVnAccents = /[àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđ]/i.test(clean);
       const norm = normalizeOrgRoleKey(clean);
+      // 2) Khớp toàn chuỗi trước (các chức danh ghép chuẩn như "DEPUTY SITE MANAGER (CSA)", "Supervisor – Steel Str")
       for (const entry of ORG_TO_MOB_ROLE_MAP) {
         if (entry.re.test(norm)) {
-          // Luôn chuẩn hóa tên tiếng Anh đầy đủ (tránh chữ viết tắt cụt như "Steel Str", "Shop Drw.", "QA.QC")
-          const hasVnAccents = /[àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđ]/i.test(clean);
           return {
             name: hasVnAccents ? clean : entry.vi,
             nameEn: entry.en,
             nameZh: entry.zh
           };
+        }
+      }
+      // 3) Tách hậu tố chuyên ngành trong ngoặc đơn "(Steel)", "(MEPF Works)", "( CSA )" hoặc sau dấu gạch " – Steel"
+      let basePart = '';
+      let qualPart = '';
+      const parenMatch = clean.match(/^(.+?)\s*\(([^()]+)\)\s*$/);
+      if (parenMatch) {
+        basePart = parenMatch[1].trim();
+        qualPart = parenMatch[2].trim();
+      } else {
+        const dashMatch = clean.match(/^(.+?)\s*[–—-]\s*([^-–—]+)$/);
+        if (dashMatch) {
+          basePart = dashMatch[1].trim();
+          qualPart = dashMatch[2].trim();
+        }
+      }
+      if (basePart && qualPart) {
+        const baseNorm = normalizeOrgRoleKey(basePart);
+        const qualFmt = formatOrgRoleQualifier(qualPart);
+        for (const entry of ORG_TO_MOB_ROLE_MAP) {
+          if (entry.re.test(baseNorm)) {
+            return {
+              name: hasVnAccents ? clean : appendRoleQualifier(entry.vi, qualFmt ? qualFmt.vi : qualPart),
+              nameEn: appendRoleQualifier(entry.en, qualFmt ? qualFmt.en : qualPart),
+              nameZh: appendRoleQualifier(entry.zh, qualFmt ? qualFmt.zh : qualPart)
+            };
+          }
         }
       }
       return { name: clean, nameEn: '', nameZh: '' };
@@ -19944,7 +20036,7 @@ Trả về JSON array: [{"id":"ID vị trí","jdDuties":"Nhiệm vụ trích xu�
         return false;
       }
 
-      const sig = validPeople.map(p => `${normalizeOrgRoleKey(p.title)}|${normalizeOrgRoleKey(p.department)}`).join('||');
+      const sig = 'v2::' + validPeople.map(p => `${normalizeOrgRoleKey(p.title)}|${normalizeOrgRoleKey(p.department)}`).join('||');
       const alreadySynced = Array.isArray(state.staffRoles) && state.staffRoles.some(r => r && r.orgSynced);
       if (!opts.force && state._orgStaffSyncSig === sig && alreadySynced) {
         updateMatrixOrgSyncBadge();
@@ -19995,6 +20087,7 @@ Trả về JSON array: [{"id":"ID vị trí","jdDuties":"Nhiệm vụ trích xu�
         ].filter(Boolean));
         idx = oldRoles.findIndex((r, i) => {
           if (usedOldIndices.has(i) || !r) return false;
+          if (r.orgKey && r.orgKey !== entry.orgKey && groupedMap.has(r.orgKey)) return false;
           const rKeys = [
             normalizeOrgRoleKey(r.name),
             normalizeOrgRoleKey(roleNameEn(r)),
@@ -20006,11 +20099,25 @@ Trả về JSON array: [{"id":"ID vị trí","jdDuties":"Nhiệm vụ trích xu�
         // 3) Khớp ngữ nghĩa mềm theo từ khóa vai trò (giúp giữ lại biểu đồ huy động mẫu khi đồng bộ lần đầu)
         const roleTag = (txt) => {
           const s = normalizeOrgRoleKey(txt);
-          if (/project manager|giam doc du an/.test(s)) return 'pm';
-          if (/site manager|chi huy truong/.test(s)) return 'sm';
-          if (/hsse manager|hse manager|quan ly hsse/.test(s)) return 'hsemgr';
-          if (/hsse supervisor|hse supervisor|gs an toan.*xay dung|giam sat an toan/.test(s)) return 'hsesup';
-          if (/qa\s*qc|qaqc/.test(s)) return 'qaqc';
+          if (/project manager|project director|giam doc du an/.test(s)) return 'pm';
+          if (/deputy site manager|chi huy pho/.test(s)) {
+            if (/mep/.test(s)) return 'dsm_mepf';
+            if (/steel|kct|ket cau/.test(s)) return 'dsm_steel';
+            if (/csa|civil|xay dung/.test(s)) return 'dsm_csa';
+            return 'dsm';
+          }
+          if (/site manager|construction manager|chi huy truong/.test(s)) return 'sm';
+          if (/hsse manager|hse manager|safety manager|quan ly hsse/.test(s)) return 'hsemgr';
+          if (/hsse supervisor|hse supervisor|safety supervisor|gs an toan|giam sat an toan/.test(s)) {
+            if (/steel|kct|ket cau/.test(s)) return 'hsesup_steel';
+            if (/mep|dien|bms/.test(s)) return 'hsesup_mepf';
+            return 'hsesup';
+          }
+          if (/qa\s*qc|qaqc/.test(s)) {
+            if (/steel|kct|ket cau/.test(s)) return 'qaqc_steel';
+            if (/mep/.test(s)) return 'qaqc_mepf';
+            return 'qaqc';
+          }
           if (/\bqs\b|quantity surveyor/.test(s)) return 'qs';
           if (/steel|kct|ket cau thep/.test(s) && !/survey|trac dac/.test(s)) return 'steel';
           if (/supervisor.*csa|ky su xay dung|civil site/.test(s)) return 'csa';
@@ -20023,7 +20130,11 @@ Trả về JSON array: [{"id":"ID vị trí","jdDuties":"Nhiệm vụ trích xu�
         };
         const targetTag = roleTag(entry.rawTitle) || roleTag(entry.name);
         if (targetTag) {
-          idx = oldRoles.findIndex((r, i) => !usedOldIndices.has(i) && r && (roleTag(r.name) === targetTag || roleTag(roleNameEn(r)) === targetTag));
+          idx = oldRoles.findIndex((r, i) => {
+            if (usedOldIndices.has(i) || !r) return false;
+            if (r.orgKey && r.orgKey !== entry.orgKey && groupedMap.has(r.orgKey)) return false;
+            return roleTag(r.name) === targetTag || roleTag(roleNameEn(r)) === targetTag;
+          });
         }
         return idx;
       };
