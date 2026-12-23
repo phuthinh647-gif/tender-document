@@ -1,0 +1,3799 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CBC Hồ Sơ Số — CTP NHON TRACH PHASE 1 (Danh sách NCC &amp; Nhà thầu phụ)</title>
+<style>
+
+  :root {
+    --cbc-navy: #003c73;
+    --cbc-navy-dark: #00284d;
+    --cbc-red: #e6302e;
+    --cbc-en-blue: #2f5fa3;
+    --ink: #1e293b;
+    --muted: #64748b;
+    --border: #e2e8f0;
+    --bg: #eef2f7;
+    --paper: #ffffff;
+    --sidebar-w: 296px;
+    --topbar-h: 58px;
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, "Helvetica Neue", Arial, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.55;
+    font-size: 14px;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Language display modes */
+  body.mode-vi .lang-en,
+  body.mode-vi .lang-sep { display: none !important; }
+  body.mode-en .lang-vi,
+  body.mode-en .lang-sep { display: none !important; }
+  body.mode-vi .lang-en-toc { display: none !important; }
+  body.mode-en .toc-link .lang-vi { display: none !important; }
+  body.mode-en .toc-link .lang-en-toc { display: block !important; font-size: 12.5px; color: inherit; }
+  body.mode-bi .toc-link .lang-en-toc { display: block; font-size: 11px; color: var(--muted); margin-top: 1px; }
+
+  /* Top Toolbar */
+  .topbar {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    height: var(--topbar-h);
+    background: var(--cbc-navy);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 16px;
+    gap: 12px;
+    z-index: 100;
+    box-shadow: 0 2px 10px rgba(0, 40, 77, 0.25);
+  }
+  .topbar-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+  .icon-btn {
+    background: rgba(255,255,255,0.12);
+    border: 1px solid rgba(255,255,255,0.2);
+    color: #fff;
+    border-radius: 7px;
+    padding: 6px 10px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12.5px;
+    font-weight: 600;
+    transition: background .15s, border-color .15s;
+    white-space: nowrap;
+  }
+  .icon-btn:hover { background: rgba(255,255,255,0.22); }
+  .icon-btn.primary {
+    background: var(--cbc-red);
+    border-color: var(--cbc-red);
+  }
+  .icon-btn.primary:hover { background: #cc2523; }
+  .brand-pill {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+  .brand-badge {
+    background: var(--cbc-red);
+    color: #fff;
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    padding: 2px 7px;
+    border-radius: 4px;
+    text-transform: uppercase;
+    flex-shrink: 0;
+  }
+  .brand-title {
+    font-weight: 700;
+    font-size: 13.5px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .topbar-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: nowrap;
+  }
+  .search-box {
+    display: flex;
+    align-items: center;
+    background: rgba(255,255,255,0.12);
+    border: 1px solid rgba(255,255,255,0.22);
+    border-radius: 7px;
+    padding: 3px 8px;
+    gap: 4px;
+  }
+  .search-box input {
+    background: transparent;
+    border: none;
+    color: #fff;
+    outline: none;
+    font-size: 12.5px;
+    width: 155px;
+  }
+  .search-box input::placeholder { color: rgba(255,255,255,0.68); }
+  .search-count {
+    font-size: 11px;
+    color: #fde68a;
+    font-weight: 600;
+    min-width: 34px;
+    text-align: center;
+  }
+  .search-nav-btn {
+    background: transparent;
+    border: none;
+    color: #fff;
+    cursor: pointer;
+    padding: 2px 4px;
+    font-size: 12px;
+    border-radius: 4px;
+  }
+  .search-nav-btn:hover { background: rgba(255,255,255,0.18); }
+
+  .seg-group {
+    display: inline-flex;
+    background: rgba(0,0,0,0.22);
+    border-radius: 7px;
+    padding: 2px;
+  }
+  .seg-btn {
+    background: transparent;
+    border: none;
+    color: rgba(255,255,255,0.8);
+    padding: 4px 9px;
+    font-size: 12px;
+    font-weight: 600;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: all .15s;
+    white-space: nowrap;
+  }
+  .seg-btn.active {
+    background: #fff;
+    color: var(--cbc-navy);
+    box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+  }
+
+  /* App Shell */
+  .app-shell {
+    display: flex;
+    padding-top: var(--topbar-h);
+    min-height: 100vh;
+  }
+
+  /* Sidebar TOC */
+  .sidebar {
+    position: fixed;
+    top: var(--topbar-h);
+    left: 0;
+    bottom: 0;
+    width: var(--sidebar-w);
+    background: #fff;
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    z-index: 80;
+    transition: transform .22s ease;
+  }
+  .sidebar.collapsed { transform: translateX(-100%); }
+  .sidebar-header {
+    padding: 14px 16px 10px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .sidebar-header h3 {
+    margin: 0;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.7px;
+    color: var(--cbc-navy);
+  }
+  .doc-meta-chip {
+    font-size: 10.5px;
+    background: #f1f5f9;
+    color: var(--muted);
+    padding: 2px 7px;
+    border-radius: 99px;
+    font-weight: 600;
+  }
+  .toc-nav {
+    flex: 1;
+    overflow-y: auto;
+    padding: 10px 10px 24px;
+  }
+  .toc-link {
+    display: block;
+    text-decoration: none;
+    color: var(--ink);
+    padding: 6px 10px;
+    border-radius: 6px;
+    font-size: 12.5px;
+    line-height: 1.35;
+    margin-bottom: 2px;
+    border-left: 3px solid transparent;
+    transition: background .12s, color .12s;
+  }
+  .toc-link:hover { background: #f1f5f9; color: var(--cbc-navy); }
+  .toc-link.active {
+    background: #eff6ff;
+    color: var(--cbc-navy);
+    border-left-color: var(--cbc-red);
+    font-weight: 600;
+  }
+  .toc-l0 { font-weight: 600; }
+  .toc-l1 { padding-left: 20px; font-size: 12px; }
+  .toc-l2 { padding-left: 32px; font-size: 11.5px; color: #475569; }
+
+  /* Main Workspace */
+  .main-stage {
+    flex: 1;
+    margin-left: var(--sidebar-w);
+    padding: 24px 20px 60px;
+    transition: margin-left .22s ease;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 24px;
+    min-width: 0;
+  }
+  .main-stage.expanded { margin-left: 0; }
+
+  /* Paper / A4 Sheet Container */
+  .sheet-container {
+    width: 100%;
+    max-width: 960px;
+    transition: max-width .2s ease;
+  }
+  body.view-a4 .sheet-container { max-width: 210mm; }
+
+  /* Premium Architectural Cover Page — Inspired by Diagonal Geometric Collage & CBC Logo Palette */
+  .cover-sheet {
+    position: relative;
+    background: #ffffff;
+    border-radius: 8px;
+    box-shadow: 0 12px 36px rgba(0, 40, 77, 0.13);
+    overflow: hidden;
+    min-height: 277mm;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    border: 1px solid #dbe2ea;
+  }
+
+  /* Full-bleed SVG Geometric Collage Layer */
+  .cover-art-svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  .cover-inner {
+    position: relative;
+    z-index: 3;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 13mm 14mm 10mm 14mm;
+  }
+
+  .cover-top-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 16px;
+  }
+  .cover-top-left {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+  }
+  .cover-edit-hint {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(239, 246, 255, 0.92);
+    color: var(--cbc-navy);
+    border: 1px solid #bfdbfe;
+    border-radius: 99px;
+    padding: 3px 10px;
+    font-size: 11px;
+    font-weight: 600;
+  }
+  .client-logo-slot {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 136px;
+    min-height: 48px;
+    padding: 6px 10px;
+    border-radius: 8px;
+    border: 1.5px dashed rgba(0, 60, 115, 0.22);
+    background: rgba(255, 255, 255, 0.9);
+    cursor: pointer;
+    transition: all .18s ease;
+  }
+  .client-logo-slot:hover {
+    border-color: var(--cbc-navy);
+    background: #f8fafc;
+  }
+  .client-logo-slot img.client-logo-img {
+    max-height: 44px;
+    max-width: 195px;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    display: block;
+  }
+  .logo-upload-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 60, 115, 0.86);
+    color: #fff;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11.5px;
+    font-weight: 700;
+    opacity: 0;
+    transition: opacity .16s ease;
+    pointer-events: none;
+    gap: 5px;
+  }
+  .client-logo-slot:hover .logo-upload-overlay { opacity: 1; }
+  .cover-cbc-logo {
+    height: 54px;
+    width: auto;
+    object-fit: contain;
+  }
+
+  /* Upper-Right Editorial Headline Block (mirrors reference top-right composition) */
+  .cover-headline-block {
+    margin-left: auto;
+    margin-top: 10mm;
+    max-width: 390px;
+    text-align: right;
+  }
+  .cover-kicker {
+    font-size: 19px;
+    font-weight: 700;
+    font-style: italic;
+    color: var(--cbc-red);
+    line-height: 1.25;
+    margin-bottom: 4px;
+    letter-spacing: 0.2px;
+  }
+  .cover-main-title {
+    font-size: 31px;
+    font-weight: 900;
+    color: var(--cbc-navy);
+    line-height: 1.12;
+    letter-spacing: 0.4px;
+    text-transform: uppercase;
+    margin: 0;
+  }
+  .cover-main-title-sub {
+    font-size: 16.5px;
+    font-weight: 800;
+    color: var(--cbc-navy-dark);
+    line-height: 1.3;
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+    margin-top: 5px;
+  }
+  .cover-title-rule {
+    height: 2.5px;
+    width: 100%;
+    background: linear-gradient(90deg, transparent 0%, var(--cbc-red) 30%, var(--cbc-navy) 100%);
+    margin: 12px 0 11px;
+    border-radius: 2px;
+  }
+  .cover-scope-desc {
+    font-size: 11.5px;
+    line-height: 1.62;
+    color: #475569;
+    font-weight: 500;
+  }
+  .cover-scope-desc strong {
+    color: var(--cbc-navy);
+    font-weight: 700;
+  }
+
+  /* Spacer over diagonal collage, then Right-Aligned Editable Project Metadata Card */
+  .cover-lower-zone {
+    margin-top: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding-top: 54mm;
+  }
+  .cover-meta-card {
+    margin-left: auto;
+    width: 62%;
+    min-width: 330px;
+    background: rgba(255, 255, 255, 0.94);
+    backdrop-filter: blur(4px);
+    border: 1px solid #dbe2ea;
+    border-right: 4.5px solid var(--cbc-navy);
+    border-radius: 8px;
+    padding: 14px 16px;
+    box-shadow: 0 8px 24px rgba(0, 60, 115, 0.08);
+    text-align: right;
+  }
+  .cover-meta-rows {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .meta-field {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+  }
+  .meta-label {
+    font-size: 9.5px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--cbc-red);
+  }
+  .meta-value {
+    font-size: 13px;
+    font-weight: 800;
+    color: #0f172a;
+    line-height: 1.4;
+    padding: 2px 6px;
+    margin: -2px -6px;
+    border-radius: 5px;
+    border: 1.5px dashed transparent;
+    transition: all .15s ease;
+    outline: none;
+  }
+  .meta-value:hover {
+    border-color: #93c5fd;
+    background: #eff6ff;
+  }
+  .meta-value:focus {
+    border-color: var(--cbc-navy);
+    background: #fff;
+    box-shadow: 0 0 0 3px rgba(0, 60, 115, 0.12);
+  }
+  .meta-date-inline {
+    display: inline-flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 4px;
+    padding-top: 8px;
+    border-top: 1px solid #e2e8f0;
+  }
+  .cover-date-val {
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--cbc-navy);
+  }
+
+  /* Cover Bottom Row (QR ISO bottom-left + Brand Tagline bottom-right — mirrors reference!) */
+  .cover-bottom-bar-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 16px;
+    padding-top: 6px;
+  }
+  .cover-iso-badge {
+    height: 44px;
+    width: auto;
+    object-fit: contain;
+    display: block;
+  }
+  .cover-bottom-tagline {
+    text-align: right;
+  }
+  .cover-bottom-tagline .tag-main {
+    font-size: 11.5px;
+    font-weight: 800;
+    letter-spacing: 1.4px;
+    text-transform: uppercase;
+  }
+  .cover-bottom-tagline .t-red { color: var(--cbc-red); }
+  .cover-bottom-tagline .t-navy { color: var(--cbc-navy); }
+  .cover-bottom-tagline .tag-sub {
+    font-size: 10px;
+    color: #64748b;
+    letter-spacing: 0.6px;
+    margin-top: 2px;
+  }
+  .cover-edge-bar {
+    position: relative;
+    z-index: 3;
+    display: flex;
+    height: 8px;
+    width: 100%;
+    flex-shrink: 0;
+  }
+  .cover-edge-bar .e-red { width: 18.4%; background: var(--cbc-red); }
+  .cover-edge-bar .e-navy { width: 81.6%; background: var(--cbc-navy); }
+
+  /* Topbar synced mini client logo */
+  .topbar-client-chip {
+    display: inline-flex;
+    align-items: center;
+    background: #fff;
+    padding: 2px 6px;
+    border-radius: 5px;
+    height: 26px;
+    flex-shrink: 0;
+  }
+  .topbar-client-chip img {
+    max-height: 20px;
+    max-width: 68px;
+    object-fit: contain;
+    display: block;
+  }
+
+  /* Project Settings Modal */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.52);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 300;
+    padding: 16px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-card {
+    background: #fff;
+    border-radius: 12px;
+    width: 100%;
+    max-width: 520px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.28);
+    overflow: hidden;
+  }
+  .modal-head {
+    background: var(--cbc-navy);
+    color: #fff;
+    padding: 14px 18px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .modal-head h3 { margin: 0; font-size: 14.5px; font-weight: 700; }
+  .modal-close {
+    background: transparent;
+    border: none;
+    color: #fff;
+    font-size: 18px;
+    cursor: pointer;
+    line-height: 1;
+    padding: 2px 6px;
+    border-radius: 4px;
+  }
+  .modal-close:hover { background: rgba(255,255,255,0.16); }
+  .modal-body {
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .form-group { display: flex; flex-direction: column; gap: 4px; }
+  .form-group label {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: #334155;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+  }
+  .form-group input, .form-group textarea {
+    border: 1px solid #cbd5e1;
+    border-radius: 7px;
+    padding: 8px 10px;
+    font-size: 13px;
+    font-family: inherit;
+    color: #0f172a;
+  }
+  .form-group input:focus, .form-group textarea:focus {
+    outline: none;
+    border-color: var(--cbc-navy);
+    box-shadow: 0 0 0 3px rgba(0, 60, 115, 0.1);
+  }
+  .logo-upload-box {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 12px;
+    border: 1.5px dashed #cbd5e1;
+    border-radius: 8px;
+    background: #f8fafc;
+  }
+  .logo-upload-box img {
+    max-height: 38px;
+    max-width: 140px;
+    object-fit: contain;
+  }
+  .modal-foot {
+    padding: 12px 18px;
+    background: #f8fafc;
+    border-top: 1px solid #e2e8f0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+  }
+
+  /* Official CBC Letterhead Document Sheet */
+  .dossier-sheet {
+    position: relative;
+    background: #fff;
+    border-radius: 8px;
+    box-shadow: 0 8px 28px rgba(15, 23, 42, 0.10);
+    border: 1px solid #dbe2ea;
+    overflow: hidden;
+  }
+  /* Subtle Giant C Watermark from CBC Letterhead */
+  .watermark-c {
+    position: absolute;
+    right: -65px;
+    bottom: 85px;
+    width: 520px;
+    height: 520px;
+    pointer-events: none;
+    opacity: 0.045;
+    z-index: 0;
+  }
+
+  /* Print-wrapper table for repeating header & footer on multi-page A4 print */
+  table.print-wrapper {
+    width: 100%;
+    max-width: 100%;
+    table-layout: fixed;
+    border-collapse: collapse;
+    position: relative;
+    z-index: 1;
+  }
+  table.print-wrapper > thead > tr > td,
+  table.print-wrapper > tfoot > tr > td,
+  table.print-wrapper > tbody > tr > td {
+    padding: 0;
+    border: none;
+    vertical-align: top;
+  }
+
+  /* CBC Letterhead Header (exact match to DỌC - LETTER HEAD - PDF.pdf) */
+  .cbc-lh-header {
+    padding: 18px 28px 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    border-bottom: 1px solid #d1d5db;
+    background: #fff;
+  }
+  .cbc-lh-header img.lh-logo {
+    height: 52px;
+    width: auto;
+    object-fit: contain;
+  }
+  .cbc-lh-contact {
+    text-align: left;
+    font-size: 11px;
+    line-height: 1.48;
+    color: #6b7280;
+  }
+  .cbc-lh-contact strong {
+    color: #374151;
+    font-weight: 700;
+  }
+  .cbc-lh-contact .lh-web {
+    color: var(--cbc-navy);
+    font-weight: 700;
+    font-size: 11.5px;
+    margin-top: 1px;
+  }
+
+  /* CBC Letterhead Footer (exact match to DỌC - LETTER HEAD - PDF.pdf) */
+  .cbc-lh-footer {
+    background: #fff;
+    padding-top: 8px;
+  }
+  .cbc-lh-footer-row {
+    padding: 6px 28px 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 16px;
+  }
+  .cbc-lh-footer img.iso-badge {
+    height: 44px;
+    width: auto;
+    object-fit: contain;
+  }
+  .cbc-slogan {
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.4px;
+    text-transform: uppercase;
+    text-align: right;
+  }
+  .cbc-slogan .s-red { color: var(--cbc-red); }
+  .cbc-slogan .s-navy { color: var(--cbc-navy); }
+  .cbc-bottom-bar {
+    display: flex;
+    height: 10px;
+    width: 100%;
+  }
+  .cbc-bottom-bar .bar-red { width: 18.4%; background: var(--cbc-red); }
+  .cbc-bottom-bar .bar-navy { width: 81.6%; background: var(--cbc-navy); }
+
+  /* Main Dossier Content Area */
+  .dossier-body {
+    padding: 22px 28px 28px;
+    width: 100%;
+    max-width: 100%;
+    overflow-wrap: break-word;
+    word-wrap: break-word;
+  }
+
+  /* Maintenance Matrix & Interactive Inspection Log Card */
+  .matrix-card {
+    background: #f8fafc;
+    border: 1px solid #dbe2ea;
+    border-radius: 10px;
+    padding: 18px 20px;
+    margin-bottom: 26px;
+    break-inside: avoid;
+  }
+  .matrix-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+  .matrix-title {
+    margin: 0;
+    font-size: 15.5px;
+    color: var(--cbc-navy);
+    font-weight: 800;
+  }
+  .matrix-subtitle {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+  .kpi-strip {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .kpi-box {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+  }
+  .kpi-val {
+    font-size: 20px;
+    font-weight: 800;
+    color: var(--cbc-navy);
+    line-height: 1.15;
+  }
+  .kpi-val.green { color: #15803d; }
+  .kpi-val.red { color: var(--cbc-red); }
+  .kpi-lbl {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 3px;
+    font-weight: 600;
+  }
+
+  .inspector-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    margin-bottom: 12px;
+    background: #fff;
+    padding: 10px 12px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+  }
+  .inspector-bar label {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: #475569;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .inspector-bar input {
+    border: 1px solid #cbd5e1;
+    border-radius: 5px;
+    padding: 4px 8px;
+    font-size: 12px;
+    color: var(--ink);
+  }
+  .filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 12px;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .filter-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+  .filter-pill {
+    border: 1px solid #cbd5e1;
+    background: #fff;
+    color: #334155;
+    padding: 4px 10px;
+    border-radius: 99px;
+    font-size: 11.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all .14s;
+  }
+  .filter-pill:hover { border-color: var(--cbc-navy); color: var(--cbc-navy); }
+  .filter-pill.active {
+    background: var(--cbc-navy);
+    border-color: var(--cbc-navy);
+    color: #fff;
+  }
+  .action-mini-btn {
+    border: 1px solid #cbd5e1;
+    background: #fff;
+    color: var(--cbc-navy);
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-size: 11.5px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .action-mini-btn:hover { background: #eff6ff; border-color: var(--cbc-navy); }
+
+  .matrix-table-wrap {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    background: #fff;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+  }
+  table.matrix-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+  }
+  table.matrix-table th {
+    background: var(--cbc-navy);
+    color: #fff;
+    text-align: left;
+    padding: 8px 10px;
+    font-weight: 600;
+    font-size: 11.5px;
+    white-space: nowrap;
+  }
+  table.matrix-table td {
+    padding: 8px 10px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+  table.matrix-table tr:last-child td { border-bottom: none; }
+  table.matrix-table tr:hover td { background: #f8fafc; }
+  .jump-link {
+    color: var(--cbc-navy);
+    text-decoration: none;
+    font-weight: 600;
+  }
+  .jump-link:hover { color: var(--cbc-red); text-decoration: underline; }
+  .cycle-tag {
+    display: inline-block;
+    padding: 2px 7px;
+    border-radius: 99px;
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .cycle-3m { background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
+  .cycle-6m { background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; }
+  .cycle-12m { background: #f0fdf4; color: #15803d; border: 1px solid #bbf7d0; }
+
+  .status-select {
+    font-size: 11.5px;
+    font-weight: 600;
+    padding: 3px 6px;
+    border-radius: 5px;
+    border: 1px solid #cbd5e1;
+    background: #fff;
+    cursor: pointer;
+  }
+  .status-select.st-pass { background: #dcfce7; color: #166534; border-color: #86efac; }
+  .status-select.st-issue { background: #fee2e2; color: #991b1b; border-color: #fca5a5; }
+  .note-input {
+    width: 100%;
+    min-width: 85px;
+    border: 1px solid #e2e8f0;
+    border-radius: 5px;
+    padding: 4px 6px;
+    font-size: 11.5px;
+    font-family: inherit;
+  }
+  .note-input:focus { outline: none; border-color: var(--cbc-navy); }
+
+  /* Document Sections Typography */
+  .doc-section {
+    margin-bottom: 24px;
+    scroll-margin-top: 74px;
+  }
+  .doc-subsection, .doc-child, .doc-group {
+    scroll-margin-top: 74px;
+  }
+  .sec-heading {
+    font-size: 16px;
+    font-weight: 800;
+    color: var(--cbc-navy);
+    margin: 0 0 12px;
+    padding-bottom: 6px;
+    border-bottom: 2px solid var(--cbc-navy);
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    page-break-after: avoid;
+    break-after: avoid;
+  }
+  .sec-roman { color: var(--cbc-red); }
+  .sec-heading .lang-en { color: var(--cbc-navy); font-weight: 700; }
+
+  .sub-heading {
+    font-size: 14.5px;
+    font-weight: 700;
+    color: var(--cbc-navy);
+    margin: 16px 0 8px;
+    display: flex;
+    align-items: baseline;
+    gap: 7px;
+    page-break-after: avoid;
+    break-after: avoid;
+  }
+  .child-heading {
+    font-size: 13.8px;
+    font-weight: 700;
+    color: #1e40af;
+    margin: 14px 0 8px 8px;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 7px;
+    page-break-after: avoid;
+    break-after: avoid;
+  }
+  .group-heading {
+    margin: 12px 0 8px 14px;
+    padding: 6px 10px;
+    background: #f1f5f9;
+    border-left: 3.5px solid var(--cbc-red);
+    border-radius: 0 6px 6px 0;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-weight: 700;
+    font-size: 13.2px;
+    color: var(--cbc-navy);
+    page-break-after: avoid;
+    break-after: avoid;
+  }
+  .diamond-icon { color: var(--cbc-red); font-size: 12px; }
+  .cycle-pill {
+    margin-left: auto;
+    font-size: 10.5px;
+    font-weight: 700;
+    background: #fff;
+    color: var(--cbc-red);
+    border: 1px solid #fecaca;
+    padding: 2px 8px;
+    border-radius: 99px;
+  }
+
+  ul.main-list {
+    list-style: none;
+    margin: 0 0 10px;
+    padding-left: 16px;
+  }
+  ul.sub-list {
+    list-style: none;
+    margin: 6px 0 4px;
+    padding-left: 20px;
+    border-left: 2px solid #e2e8f0;
+  }
+  li.doc-item {
+    position: relative;
+    padding-left: 14px;
+    margin-bottom: 8px;
+  }
+  .bilingual-pair {
+    orphans: 2;
+    widows: 2;
+  }
+  li.doc-item::before {
+    content: "–";
+    position: absolute;
+    left: 0;
+    top: 0;
+    color: var(--cbc-navy);
+    font-weight: 700;
+  }
+  li.doc-subitem {
+    position: relative;
+    padding-left: 14px;
+    margin-bottom: 6px;
+    orphans: 2;
+    widows: 2;
+  }
+  li.doc-subitem::before {
+    content: "◦";
+    position: absolute;
+    left: 0;
+    top: 0;
+    color: var(--cbc-en-blue);
+    font-weight: 700;
+  }
+  .bilingual-pair .lang-vi {
+    color: #0f172a;
+    text-align: justify;
+  }
+  .bilingual-pair .lang-en {
+    color: var(--cbc-en-blue);
+    margin-top: 2px;
+    text-align: justify;
+  }
+  .item-label { font-weight: 700; }
+
+  /* Search Highlight */
+  mark.hl {
+    background: #fef08a;
+    color: #0f172a;
+    padding: 0 2px;
+    border-radius: 2px;
+  }
+  mark.hl.current {
+    background: #fb923c;
+    color: #fff;
+  }
+
+  /* Toast notification */
+  .toast {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    background: var(--cbc-navy);
+    color: #fff;
+    padding: 10px 16px;
+    border-radius: 8px;
+    font-size: 12.5px;
+    font-weight: 600;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.2);
+    opacity: 0;
+    transform: translateY(12px);
+    pointer-events: none;
+    transition: all .22s ease;
+    z-index: 200;
+  }
+  .toast.show { opacity: 1; transform: translateY(0); }
+
+  /* Responsive */
+  @media (max-width: 980px) {
+    .sidebar { transform: translateX(-100%); box-shadow: 4px 0 20px rgba(0,0,0,0.18); }
+    .sidebar.mobile-open { transform: translateX(0); }
+    .main-stage { margin-left: 0; padding: 14px 10px 40px; }
+    .kpi-strip { grid-template-columns: repeat(2, 1fr); }
+    .brand-title { display: none; }
+    .search-box input { width: 110px; }
+    .cover-sheet { min-height: auto; }
+    .cover-inner { padding: 18px 14px 14px 14px; }
+    .cover-headline-block { max-width: 100%; margin-top: 16px; }
+    .cover-main-title { font-size: 24px; }
+    .cover-lower-zone { padding-top: 140px; }
+    .cover-meta-card { width: 100%; min-width: 0; }
+    .topbar-client-chip { display: none; }
+    .dossier-body { padding: 16px 14px; }
+    .cbc-lh-header, .cbc-lh-footer-row { padding-left: 14px; padding-right: 14px; }
+  }
+
+  .print-only-fixed { display: none; }
+  .print-header-space, .print-footer-space { display: none; }
+
+  /* ==================== PRINT / EXPORT PDF (A4 PORTRAIT, ZERO BROWSER URL/FOOTER) ==================== */
+  @media print {
+    /* margin: 0 removes Chrome/Edge default file:/// URL & 1/N browser headers/footers on ALL pages */
+    @page {
+      size: A4 portrait;
+      margin: 0 0 12mm 0;
+      @top-left { content: none; }
+      @top-center { content: none; }
+      @top-right { content: none; }
+      @bottom-left {
+        content: "www.cbcons.com.vn";
+        font-family: "Segoe UI", Arial, sans-serif;
+        font-size: 8pt;
+        font-weight: 700;
+        color: #003c73;
+        border-top: 1px solid #cbd5e1;
+        margin-left: 12mm;
+        padding-top: 2mm;
+        padding-bottom: 3mm;
+        vertical-align: top;
+      }
+      @bottom-center {
+        content: "TOGETHER WE BUILD THE BETTER FUTURE";
+        font-family: "Segoe UI", Arial, sans-serif;
+        font-size: 7.8pt;
+        font-weight: 800;
+        letter-spacing: 0.35px;
+        color: #003c73;
+        border-top: 1px solid #cbd5e1;
+        padding-top: 2mm;
+        padding-bottom: 3mm;
+        vertical-align: top;
+      }
+      @bottom-right {
+        content: "Trang " counter(page) " / " counter(pages);
+        font-family: "Segoe UI", Arial, sans-serif;
+        font-size: 8pt;
+        font-weight: 700;
+        color: #003c73;
+        border-top: 1px solid #cbd5e1;
+        margin-right: 12mm;
+        padding-top: 2mm;
+        padding-bottom: 3mm;
+        vertical-align: top;
+      }
+    }
+    @page :first {
+      margin: 0;
+      @bottom-left { content: none; border-top: none; }
+      @bottom-center { content: none; border-top: none; }
+      @bottom-right { content: none; border-top: none; }
+    }
+    html, body {
+      width: 210mm;
+      margin: 0 !important;
+      padding: 0 !important;
+      background: #fff !important;
+      font-size: 10pt;
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+    }
+    .no-print { display: none !important; }
+    .screen-only-lh { display: none !important; }
+    .app-shell { display: block; padding-top: 0; }
+    .main-stage { margin-left: 0 !important; padding: 0 !important; display: block; }
+    .sheet-container { max-width: none !important; width: 210mm !important; margin: 0 !important; }
+
+    /* Cover page fills exact full A4 (210mm x 297mm) & masks body-level fixed header/footer on Page 1 */
+    .cover-sheet {
+      position: relative;
+      z-index: 9999;
+      background: #fff !important;
+      box-shadow: none !important;
+      border: none !important;
+      border-radius: 0 !important;
+      width: 210mm;
+      height: 296.5mm;
+      min-height: 296.5mm;
+      max-height: 296.5mm;
+      box-sizing: border-box;
+      page-break-after: always;
+      break-after: page;
+      padding: 0 !important;
+      overflow: hidden;
+    }
+    .cover-inner { padding: 14mm 14mm 10mm 14mm !important; }
+    .cover-lower-zone { padding-top: 45mm !important; }
+    .cover-meta-card { box-shadow: none !important; width: 62% !important; }
+    .client-logo-slot { border: none !important; padding: 0 !important; background: transparent !important; }
+    .logo-upload-overlay { display: none !important; }
+    .meta-value { border: none !important; background: transparent !important; box-shadow: none !important; }
+    .cover-edge-bar { height: 9px !important; }
+
+    /* Fixed CBC Header (direct child of body -> guaranteed on EVERY printed page) */
+    .print-fixed-header {
+      display: block !important;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      width: 210mm;
+      height: 26mm;
+      padding: 6mm 12mm 0 12mm;
+      background: #fff;
+      z-index: 100;
+      box-sizing: border-box;
+    }
+    .print-fixed-header .cbc-lh-header {
+      padding: 0 0 5px 0;
+      border-bottom: 1px solid #cbd5e1;
+      width: 100%;
+      box-sizing: border-box;
+    }
+    .print-fixed-header img.lh-logo { height: 40px; }
+    .print-fixed-header .cbc-lh-contact { font-size: 8.2pt; line-height: 1.35; }
+
+    /* Footer is rendered natively via @page @bottom-left/center/right on Pages 2..N */
+    .print-fixed-footer {
+      display: none !important;
+    }
+    .print-fixed-footer .cbc-lh-footer {
+      padding-top: 0;
+      width: 100%;
+      box-sizing: border-box;
+    }
+    .print-fixed-footer .cbc-lh-footer-row {
+      padding: 2px 12mm 5px 12mm;
+      width: 100%;
+      box-sizing: border-box;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 10px;
+    }
+    .print-fixed-footer img.iso-badge { height: 32px; width: auto; flex-shrink: 0; }
+    .print-fixed-footer .cbc-slogan {
+      font-size: 9pt;
+      letter-spacing: 0.25px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .print-fixed-footer .cbc-bottom-bar {
+      height: 8px;
+      width: 100%;
+    }
+
+    /* Tight safe-zone spacers matching exact header (27mm) & footer (18mm) heights — zero excess white gap */
+    table.print-wrapper {
+      width: 210mm !important;
+      table-layout: fixed;
+    }
+    table.print-wrapper thead { display: table-header-group; }
+    table.print-wrapper tfoot { display: table-footer-group; }
+    .print-header-space { display: block !important; height: 27mm; }
+    .print-footer-space { display: block !important; height: 2mm; }
+
+    .dossier-sheet {
+      box-shadow: none !important;
+      border: none !important;
+      border-radius: 0 !important;
+      overflow: visible !important;
+      width: 210mm !important;
+    }
+    .watermark-c { display: none !important; }
+    .dossier-body { padding: 2mm 12mm 2mm 12mm !important; }
+    .doc-section { margin-bottom: 14px !important; }
+    .sec-heading { margin: 0 0 8px !important; font-size: 13pt !important; }
+    .sub-heading { margin: 10px 0 6px !important; font-size: 11.5pt !important; }
+    .child-heading { margin: 9px 0 5px 6px !important; font-size: 10.8pt !important; }
+    .group-heading { margin: 8px 0 5px 10px !important; padding: 4px 8px !important; font-size: 10.2pt !important; }
+    .lang-vi, .lang-en { orphans: 2; widows: 2; }
+    .matrix-card {
+      background: #fff !important;
+      border: 1px solid #cbd5e1;
+      padding: 10px 12px;
+      break-inside: auto;
+      margin-bottom: 14px;
+    }
+    table.matrix-table { font-size: 8.8pt; }
+    table.matrix-table th, table.matrix-table td { padding: 5px 6px; }
+    .note-input { border: none; padding: 0; font-size: 8.5pt; width: 100%; min-width: 0; }
+    .status-select { border: none; appearance: none; -webkit-appearance: none; font-size: 8.5pt; }
+    a.jump-link { color: inherit; text-decoration: none; }
+  }
+
+
+  /* ===== MULTI-DOSSIER SIDEBAR SWITCHER ===== */
+  
+  .dossier-group {
+    margin-bottom: 8px;
+    border: 1px solid #dbe4f0;
+    border-radius: 8px;
+    background: #f8fafd;
+    overflow: hidden;
+  }
+  .dossier-group:last-child { margin-bottom: 0; }
+  .dossier-group-head {
+    list-style: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 10px;
+    background: linear-gradient(90deg, #003c73 0%, #0a4e8c 100%);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.2px;
+    user-select: none;
+  }
+  .dossier-group-head::-webkit-details-marker { display: none; }
+  .dossier-group-head .dg-left {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .dossier-group-head .dg-chev {
+    display: inline-block;
+    font-size: 10px;
+    transition: transform 0.18s ease;
+  }
+  .dossier-group[open] > .dossier-group-head .dg-chev {
+    transform: rotate(90deg);
+  }
+  .dossier-group-head .dg-badge {
+    background: rgba(255,255,255,0.2);
+    color: #fff;
+    font-size: 10.5px;
+    font-weight: 700;
+    padding: 1px 7px;
+    border-radius: 999px;
+  }
+  .dossier-group.dg-me > .dossier-group-head {
+    background: linear-gradient(90deg, #1b4d89 0%, #2f5fa3 100%);
+  }
+  .dossier-group-body {
+    padding: 6px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .dossier-group-body .dossier-card-btn {
+    margin-bottom: 0;
+  }
+
+  .dossier-switcher { max-height: 44vh; overflow-y: auto; 
+    padding: 12px 12px 10px;
+    border-bottom: 1px solid var(--border);
+    background: #f8fafc;
+  }
+  .switcher-label {
+    font-size: 10.5px;
+    font-weight: 800;
+    letter-spacing: 0.7px;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;
+    padding: 0 2px;
+  }
+  .switcher-count {
+    background: var(--cbc-navy);
+    color: #fff;
+    font-size: 10px;
+    padding: 1px 7px;
+    border-radius: 999px;
+    font-weight: 700;
+  }
+  .dossier-card-btn {
+    width: 100%;
+    text-align: left;
+    background: #ffffff;
+    border: 1px solid var(--border);
+    border-left: 3px solid transparent;
+    border-radius: 8px;
+    padding: 9px 10px;
+    margin-bottom: 6px;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    transition: all 0.16s ease;
+    font-family: inherit;
+  }
+  .dossier-card-btn:last-child { margin-bottom: 0; }
+  .dossier-card-btn:hover {
+    border-color: #cbd5e1;
+    border-left-color: var(--cbc-navy);
+    background: #f8fafc;
+  }
+  .dossier-card-btn.active {
+    background: #eff6ff;
+    border-color: #bfdbfe;
+    border-left: 3.5px solid var(--cbc-red);
+    box-shadow: 0 1px 3px rgba(0, 60, 115, 0.08);
+  }
+  .dc-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .dc-code {
+    font-size: 10.5px;
+    font-weight: 800;
+    color: var(--cbc-navy);
+    background: #e0f2fe;
+    padding: 1px 6px;
+    border-radius: 4px;
+    letter-spacing: 0.4px;
+  }
+  .dossier-card-btn.active .dc-code {
+    background: var(--cbc-navy);
+    color: #fff;
+  }
+  .dc-pages {
+    font-size: 10.5px;
+    color: var(--text-muted);
+    font-weight: 600;
+  }
+  .dc-title {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #0f172a;
+    line-height: 1.3;
+  }
+  .dc-sub {
+    font-size: 11px;
+    color: var(--text-muted);
+    line-height: 1.3;
+  }
+
+  /* ===== DOSSIER PANELS ===== */
+  .dossier-panel { display: none; }
+  .dossier-panel.active { display: block; }
+
+  /* ===== LEFT-ALIGNED DOCUMENT TYPOGRAPHY & HEADINGS (HS-01 & HS-02) ===== */
+  .dossier-body {
+    box-sizing: border-box;
+    width: 100%;
+    text-align: left;
+  }
+  .bilingual-pair .lang-vi,
+  .bilingual-pair .lang-en {
+    text-align: left !important;
+  }
+  .doc-h2 {
+    font-size: 16px;
+    font-weight: 800;
+    color: var(--cbc-navy);
+    margin: 0 0 12px;
+    padding-bottom: 6px;
+    border-bottom: 2px solid var(--cbc-navy);
+    text-align: left;
+    line-height: 1.4;
+    page-break-after: avoid;
+    break-after: avoid;
+  }
+  .doc-h2 .sec-num {
+    color: var(--cbc-red);
+    margin-right: 4px;
+  }
+  .doc-h2 .lang-en {
+    color: var(--cbc-navy);
+    font-weight: 700;
+  }
+  .doc-h3 {
+    font-size: 14.5px;
+    font-weight: 700;
+    color: var(--cbc-navy);
+    margin: 16px 0 8px;
+    text-align: left;
+    line-height: 1.4;
+    page-break-after: avoid;
+    break-after: avoid;
+  }
+  .doc-h3 .sub-num {
+    color: var(--cbc-navy);
+    margin-right: 4px;
+  }
+  .doc-h3 .lang-en {
+    color: var(--cbc-en-blue);
+    font-weight: 600;
+  }
+  .me-p, .me-bullet-l1, .me-bullet-l2, .me-roman-h, .me-letter-h, .me-diamond-h {
+    text-align: left;
+  }
+  body.mode-vi .doc-h2 .lang-en,
+  body.mode-vi .doc-h3 .lang-en { display: none !important; }
+  body.mode-en .doc-h2 .lang-vi,
+  body.mode-en .doc-h3 .lang-vi { display: none !important; }
+
+  /* ===== 7-DOSSIER COMPACT SWITCHER + PART BANNER + PHOTOS + FLOWCHARTS ===== */
+  .dossier-switcher {
+    max-height: 295px;
+    overflow-y: auto;
+    padding: 10px 10px 8px !important;
+    gap: 5px !important;
+  }
+  .dossier-card-btn {
+    padding: 7px 9px !important;
+  }
+  .dossier-card-btn .dc-title {
+    font-size: 12px !important;
+    line-height: 1.3 !important;
+  }
+  .dossier-card-btn .dc-sub {
+    font-size: 10.5px !important;
+  }
+  .part-banner {
+    background: linear-gradient(90deg, #eff6ff 0%, #f8fafc 100%);
+    border-left: 4px solid var(--cbc-red);
+    border-top: 1px solid #cbd5e1;
+    border-right: 1px solid #cbd5e1;
+    border-bottom: 1px solid #cbd5e1;
+    border-radius: 0 8px 8px 0;
+    padding: 10px 14px;
+    margin: 14px 0 14px;
+    text-align: left;
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+  .part-banner-kicker {
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+    color: var(--cbc-red);
+    text-transform: uppercase;
+  }
+  .part-banner-title {
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--cbc-navy);
+    margin-top: 2px;
+  }
+  .part-banner-sub {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--cbc-en-blue);
+    margin-top: 2px;
+  }
+  .hs06-filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    margin: 12px 0 10px;
+    padding: 8px 10px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+  }
+  .hs06-filter-bar .filter-label {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--cbc-navy);
+    margin-right: 4px;
+  }
+  .filter-pill {
+    border: 1px solid #cbd5e1;
+    background: #fff;
+    color: #334155;
+    border-radius: 999px;
+    padding: 4px 10px;
+    font-size: 11.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all .15s ease;
+  }
+  .filter-pill:hover { border-color: var(--cbc-navy); color: var(--cbc-navy); }
+  .filter-pill.active { background: var(--cbc-navy); color: #fff; border-color: var(--cbc-navy); }
+  .photo-gallery-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+    margin-top: 12px;
+  }
+  .site-photo-card {
+    margin: 0;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    overflow: hidden;
+    background: #fff;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  .site-photo-card img {
+    display: block;
+    width: 100%;
+    height: 190px;
+    object-fit: cover;
+    background: #f1f5f9;
+  }
+  .site-photo-card figcaption {
+    padding: 7px 10px;
+    font-size: 11.5px;
+    line-height: 1.4;
+    border-top: 1px solid #e2e8f0;
+    text-align: left;
+  }
+  .site-photo-card figcaption .lang-vi { color: #0f172a; font-weight: 600; }
+  .site-photo-card figcaption .lang-en { color: var(--cbc-en-blue); font-size: 11px; margin-top: 2px; }
+  /* Swimlane Flowcharts (HS-07) */
+  .fc-card {
+    margin: 14px 0 18px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    overflow: hidden;
+    background: #fff;
+  }
+  .fc-header {
+    background: #f1f5f9;
+    border-bottom: 2px solid var(--cbc-navy);
+    padding: 8px 12px;
+    text-align: left;
+  }
+  .fc-title { font-size: 13.5px; font-weight: 800; color: var(--cbc-navy); }
+  .fc-sub { font-size: 11.5px; font-weight: 600; color: var(--cbc-en-blue); margin-top: 2px; }
+  table.fc-table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+    font-size: 12px;
+  }
+  table.fc-table th {
+    background: var(--cbc-navy);
+    color: #fff;
+    padding: 7px 8px;
+    border: 1px solid #1e4b7a;
+    font-size: 11.5px;
+    font-weight: 700;
+  }
+  table.fc-table th .lang-en { color: #dbeafe; font-size: 10.5px; font-weight: 500; }
+  table.fc-table td {
+    padding: 7px 8px;
+    border: 1px solid #e2e8f0;
+    vertical-align: middle;
+  }
+  table.fc-table tr { break-inside: avoid; page-break-inside: avoid; }
+  .fc-step-cell {
+    text-align: center;
+    font-weight: 800;
+    color: var(--cbc-navy);
+    background: #f8fafc;
+  }
+  .fc-resp-cell {
+    text-align: center;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: #334155;
+    background: #fafafa;
+    overflow-wrap: anywhere;
+  }
+  .fc-box {
+    padding: 7px 10px;
+    border-radius: 6px;
+    text-align: left;
+    line-height: 1.4;
+    border: 1px solid #cbd5e1;
+  }
+  .fc-box .lang-vi { font-weight: 600; color: #0f172a; }
+  .fc-box .lang-en { font-size: 11.5px; color: var(--cbc-en-blue); margin-top: 2px; }
+  .fc-process { background: #fff7ed; border-color: #fdba74; border-left: 4px solid #ea580c; }
+  .fc-decision { background: #f0fdf4; border-color: #86efac; border-left: 4px solid #16a34a; }
+  .fc-terminal { background: #eff6ff; border-color: #93c5fd; border-radius: 999px; text-align: center; }
+  .fc-branch {
+    margin-top: 5px;
+    font-size: 11px;
+    font-weight: 600;
+    color: #b91c1c;
+    background: #fef2f2;
+    border: 1px dashed #fca5a5;
+    border-radius: 4px;
+    padding: 3px 7px;
+    text-align: left;
+  }
+  .fc-note {
+    padding: 7px 12px;
+    background: #fff1f2;
+    border-top: 1px solid #fecdd3;
+    font-size: 11.5px;
+    text-align: left;
+  }
+  .fc-note .lang-vi { color: #9f1239; font-weight: 600; }
+  .fc-note .lang-en { color: var(--cbc-en-blue); margin-top: 2px; }
+  body.mode-vi .fc-card .lang-en, body.mode-vi .site-photo-card .lang-en, body.mode-vi .part-banner .lang-en { display: none !important; }
+  body.mode-en .fc-card .lang-vi, body.mode-en .site-photo-card .lang-vi, body.mode-en .part-banner .lang-vi { display: none !important; }
+  @media (max-width: 720px) {
+    .photo-gallery-grid { grid-template-columns: 1fr; }
+  }
+
+  /* ===== M&E BILINGUAL TYPOGRAPHY & TABLES ===== */
+  .me-roman-h {
+    font-size: 14.5px;
+    font-weight: 800;
+    color: var(--cbc-navy);
+    margin: 16px 0 8px;
+    padding-bottom: 4px;
+    border-bottom: 1px solid #e2e8f0;
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+  .me-roman-h .roman-num { color: var(--cbc-red); margin-right: 4px; }
+  .me-roman-h .lang-en { color: var(--cbc-en-blue); font-weight: 600; }
+
+  .me-letter-h {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: #0f172a;
+    margin: 12px 0 6px;
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+  .me-letter-h .lang-en { color: var(--cbc-en-blue); font-weight: 600; }
+
+  .me-diamond-h {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--cbc-navy);
+    background: #f1f5f9;
+    border-left: 3px solid var(--cbc-navy);
+    padding: 5px 10px;
+    border-radius: 0 6px 6px 0;
+    margin: 12px 0 7px;
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+  .me-diamond-h .diamond-ic { color: var(--cbc-red); margin-right: 4px; }
+  .me-diamond-h .lang-en { color: var(--cbc-en-blue); font-weight: 600; }
+
+  .me-p {
+    font-size: 13px;
+    line-height: 1.55;
+    margin: 4px 0;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+  .me-p.lang-vi, .me-bullet-l1.lang-vi, .me-bullet-l2.lang-vi { color: #0f172a; }
+  .me-p.lang-en, .me-bullet-l1.lang-en, .me-bullet-l2.lang-en {
+    color: var(--cbc-en-blue);
+    margin-bottom: 7px;
+  }
+  .me-indent-1 { padding-left: 14px; }
+  .me-bullet-l1 {
+    font-size: 13px;
+    line-height: 1.55;
+    padding-left: 16px;
+    text-indent: -10px;
+    margin: 3px 0;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+  .me-bullet-l2 {
+    font-size: 12.6px;
+    line-height: 1.5;
+    padding-left: 34px;
+    text-indent: -12px;
+    margin: 2px 0;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+
+  .me-table-wrap {
+    margin: 12px 0 18px;
+    width: 100%;
+    overflow-x: auto;
+  }
+  table.me-data-table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+    font-size: 12px;
+    border: 1px solid #cbd5e1;
+    background: #fff;
+  }
+  table.me-data-table th {
+    background: var(--cbc-navy);
+    color: #fff;
+    padding: 7px 8px;
+    border: 1px solid #1e4b7a;
+    text-align: left;
+    font-weight: 700;
+    vertical-align: middle;
+  }
+  table.me-data-table th .lang-en {
+    display: block;
+    font-size: 10.5px;
+    font-weight: 500;
+    color: #dbeafe;
+    margin-top: 2px;
+  }
+  table.me-data-table td {
+    padding: 6px 8px;
+    border: 1px solid #cbd5e1;
+    vertical-align: top;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+  table.me-data-table td .lang-en {
+    color: var(--cbc-en-blue);
+    font-size: 11.5px;
+    margin-top: 2px;
+  }
+  table.me-data-table .tbl-item { margin-bottom: 5px; }
+  table.me-data-table .tbl-item:last-child { margin-bottom: 0; }
+  table.me-data-table .tbl-item .lang-en { display: block; margin-top: 1px; }
+  table.me-data-table .tc { text-align: center; vertical-align: middle; }
+  table.me-data-table tr.me-tbl-group td {
+    background: #eff6ff;
+    color: var(--cbc-navy);
+    font-weight: 800;
+  }
+  table.me-data-table tr.me-tbl-group td .lang-en {
+    display: inline;
+    color: var(--cbc-en-blue);
+    font-weight: 700;
+  }
+  .x-mark {
+    display: inline-block;
+    font-weight: 800;
+    color: var(--cbc-red);
+    font-size: 13px;
+  }
+
+  /* Language visibility overrides for M&E blocks */
+  body.mode-vi .me-p.lang-en,
+  body.mode-vi .me-bullet-l1.lang-en,
+  body.mode-vi .me-bullet-l2.lang-en,
+  body.mode-vi .me-roman-h .lang-en,
+  body.mode-vi .me-letter-h .lang-en,
+  body.mode-vi .me-diamond-h .lang-en,
+  body.mode-vi table.me-data-table .lang-en { display: none !important; }
+
+  body.mode-en .me-p.lang-vi,
+  body.mode-en .me-bullet-l1.lang-vi,
+  body.mode-en .me-bullet-l2.lang-vi,
+  body.mode-en .me-roman-h .lang-vi,
+  body.mode-en .me-letter-h .lang-vi,
+  body.mode-en .me-diamond-h .lang-vi,
+  body.mode-en table.me-data-table .lang-vi { display: none !important; }
+
+  .cycle-1m { background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
+
+  /* ===== EXTRACTED FLOWCHART & DIAGRAM CARDS (HS-09, HS-10) ===== */
+  .diagram-card {
+    margin: 12px 0 16px;
+    padding: 10px 12px;
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    text-align: center;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  .diagram-card img {
+    display: block;
+    max-width: 100%;
+    max-height: 760px;
+    width: auto;
+    height: auto;
+    margin: 0 auto;
+    border-radius: 4px;
+  }
+  .diagram-card figcaption {
+    margin-top: 8px;
+    padding-top: 6px;
+    border-top: 1px solid #e2e8f0;
+    font-size: 11.5px;
+    text-align: center;
+  }
+  .diagram-card figcaption .lang-vi { font-weight: 700; color: var(--cbc-navy); }
+  .diagram-card figcaption .lang-en { color: var(--cbc-en-blue); margin-top: 2px; }
+  body.mode-vi .diagram-card .lang-en { display: none !important; }
+  body.mode-en .diagram-card .lang-vi { display: none !important; }
+
+  @media print {
+    .dossier-panel { display: none !important; }
+    .diagram-card { border: 1px solid #cbd5e1; padding: 6px 8px; margin: 8px 0 12px; }
+    .diagram-card img { max-height: 215mm; }
+    .dossier-panel.active { display: block !important; }
+    .doc-h2 { margin: 0 0 8px !important; font-size: 13pt !important; }
+    .doc-h3 { margin: 10px 0 6px !important; font-size: 11.2pt !important; }
+    .me-diamond-h, .me-roman-h, .me-letter-h { break-after: avoid; page-break-after: avoid; }
+    .me-p, .me-bullet-l1, .me-bullet-l2 { orphans: 2; widows: 2; }
+    table.me-data-table { font-size: 9pt; }
+    table.me-data-table thead { display: table-header-group; }
+    table.me-data-table tr { break-inside: avoid; page-break-inside: avoid; }
+    .me-table-wrap { overflow: visible !important; }
+  }
+
+
+  .sidebar-quick-filter { width: 100%; box-sizing: border-box; padding: 6px 9px; margin-bottom: 8px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 12px; font-family: inherit; background: #fff; color: #0f172a; outline: none; }
+  .sidebar-quick-filter:focus { border-color: #003c73; box-shadow: 0 0 0 2px rgba(0,60,115,0.12); }
+
+  /* ---- Per-Figure Image Upload & Replace Controls ---- */
+  .diagram-card { position: relative; }
+  .diagram-card.drag-over { outline: 2px dashed #003c73; outline-offset: 2px; background: #eff6ff; }
+  .img-upload-bar {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    z-index: 6;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    opacity: 0.92;
+    transition: opacity 0.18s ease, transform 0.18s ease;
+  }
+  .diagram-card:hover .img-upload-bar { opacity: 1; }
+  .img-upload-btn {
+    appearance: none;
+    border: 1px solid rgba(0, 60, 115, 0.28);
+    background: rgba(255, 255, 255, 0.94);
+    color: #003c73;
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 5px 9px;
+    border-radius: 6px;
+    cursor: pointer;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.12);
+    backdrop-filter: blur(4px);
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    line-height: 1.2;
+    transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+  }
+  .img-upload-btn:hover {
+    background: #003c73;
+    color: #ffffff;
+    border-color: #003c73;
+  }
+  .img-reset-btn {
+    display: none;
+    border-color: rgba(230, 48, 46, 0.35);
+    color: #b91c1c;
+  }
+  .img-reset-btn:hover {
+    background: #e6302e;
+    color: #ffffff;
+    border-color: #e6302e;
+  }
+  .diagram-card.has-custom-img .img-reset-btn { display: inline-flex; }
+  @media print {
+    .img-upload-bar { display: none !important; }
+  }
+
+
+  /* ---- Delete Image & Auto-Reflow Presentation Layout ---- */
+  .img-delete-btn {
+    border-color: rgba(220, 38, 38, 0.35);
+    color: #b91c1c;
+  }
+  .img-delete-btn:hover {
+    background: #dc2626;
+    color: #ffffff;
+    border-color: #dc2626;
+  }
+  .diagram-card.is-deleted {
+    display: none !important;
+  }
+  .fig-num-badge {
+    display: inline-block;
+    font-weight: 800;
+    color: var(--cbc-red, #e6302e);
+    margin-right: 4px;
+  }
+  .lang-en .fig-num-badge {
+    color: var(--cbc-navy, #003c73);
+  }
+  .icon-btn.auto-on {
+    background: #ecfdf5;
+    color: #065f46;
+    border-color: #6ee7b7;
+    font-weight: 700;
+  }
+  .icon-btn.auto-on:hover {
+    background: #d1fae5;
+    border-color: #34d399;
+  }
+  .icon-btn.restore-btn {
+    background: #fef2f2;
+    color: #b91c1c;
+    border-color: #fca5a5;
+    font-weight: 700;
+    display: none;
+  }
+  .icon-btn.restore-btn.has-deleted {
+    display: inline-flex;
+  }
+  .icon-btn.restore-btn:hover {
+    background: #fee2e2;
+  }
+
+  /* Auto-rebalanced layout styles */
+  body.auto-layout-on .doc-h2,
+  body.auto-layout-on .doc-h3,
+  body.auto-layout-on .me-diamond-h {
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+  body.auto-layout-on .doc-section.no-visible-figures {
+    margin-bottom: 14px;
+  }
+  body.auto-layout-on .auto-fig-row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    align-items: stretch;
+    margin: 12px 0 16px;
+  }
+  body.auto-layout-on .auto-fig-row .diagram-card {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  body.auto-layout-on .auto-fig-row .diagram-card img {
+    max-height: 360px;
+    object-fit: contain;
+  }
+  body.auto-layout-on .auto-fig-row .diagram-card.fig-span-full {
+    grid-column: 1 / -1;
+  }
+  body.auto-layout-on .auto-fig-row .diagram-card.fig-span-full img {
+    max-height: 540px;
+  }
+  body.auto-layout-on .diagram-card.fig-solo {
+    margin: 12px auto 16px;
+    max-width: 100%;
+  }
+  body.auto-layout-on .diagram-card.fig-solo img {
+    max-height: 580px;
+  }
+  @media (max-width: 720px) {
+    body.auto-layout-on .auto-fig-row {
+      grid-template-columns: 1fr;
+    }
+  }
+  @media print {
+    body.auto-layout-on .auto-fig-row {
+      gap: 8px;
+      margin: 8px 0 12px;
+    }
+    body.auto-layout-on .auto-fig-row .diagram-card img {
+      max-height: 112mm;
+    }
+    body.auto-layout-on .auto-fig-row .diagram-card.fig-span-full img,
+    body.auto-layout-on .diagram-card.fig-solo img {
+      max-height: 185mm;
+    }
+    .deleted-modal-backdrop { display: none !important; }
+  }
+
+  /* Deleted Images Restore Modal */
+  .deleted-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-height: 55vh;
+    overflow-y: auto;
+    padding-right: 4px;
+  }
+  .deleted-item-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 10px;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    background: #f8fafc;
+  }
+  .deleted-item-thumb {
+    width: 64px;
+    height: 44px;
+    object-fit: cover;
+    border-radius: 4px;
+    border: 1px solid #cbd5e1;
+    background: #fff;
+    flex-shrink: 0;
+  }
+  .deleted-item-info {
+    flex: 1;
+    min-width: 0;
+    font-size: 12px;
+    color: #0f172a;
+    font-weight: 600;
+    line-height: 1.35;
+  }
+
+
+
+/* === Unified Bilingual Content & Caption Editor (Technical VI->EN) === */
+.icon-btn.edit-mode-btn.active {
+  background: #eff6ff;
+  border-color: #2f5fa3;
+  color: #003c73;
+  font-weight: 700;
+}
+body.edit-mode-on .bi-editable {
+  position: relative;
+}
+body.edit-mode-on .bi-edit-target {
+  outline: none;
+  border-radius: 4px;
+  transition: background 0.15s, box-shadow 0.15s, border-color 0.15s;
+  cursor: text;
+}
+body.edit-mode-on .bi-editable:hover .bi-edit-target {
+  background: rgba(239, 246, 255, 0.55);
+}
+body.edit-mode-on .bi-edit-target:focus {
+  background: #eff6ff !important;
+  box-shadow: 0 0 0 2px rgba(47, 95, 163, 0.24);
+  padding: 2px 5px;
+}
+.bi-edit-target.is-translating {
+  opacity: 0.62;
+  background: #fef9c3 !important;
+}
+.diagram-card figcaption {
+  position: relative;
+}
+.diagram-card figcaption .cap-text {
+  display: inline;
+  padding: 1px 4px;
+  margin-left: 2px;
+  border-bottom: 1px dashed transparent;
+}
+body.edit-mode-on .diagram-card figcaption:hover .cap-text {
+  border-bottom-color: rgba(47, 95, 163, 0.4);
+}
+.bi-edit-bar {
+  display: none;
+  align-items: center;
+  gap: 6px;
+  margin-top: 4px;
+  flex-wrap: wrap;
+}
+body.edit-mode-on .bi-editable:hover > .bi-edit-bar,
+body.edit-mode-on .bi-editable:focus-within > .bi-edit-bar,
+body.edit-mode-on .bi-editable.is-busy > .bi-edit-bar,
+body.edit-mode-on .diagram-card figcaption:hover > .bi-edit-bar,
+body.edit-mode-on .diagram-card figcaption:focus-within > .bi-edit-bar,
+body.edit-mode-on .diagram-card figcaption.is-busy > .bi-edit-bar {
+  display: inline-flex;
+}
+.diagram-card figcaption .bi-edit-bar {
+  justify-content: center;
+  width: 100%;
+}
+.bi-action-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  font-size: 11px;
+  font-weight: 600;
+  font-family: inherit;
+  border-radius: 999px;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #003c73;
+  cursor: pointer;
+  line-height: 1.4;
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
+}
+.bi-action-btn:hover {
+  background: #eff6ff;
+  border-color: #2f5fa3;
+}
+.bi-action-btn.bi-reset-btn {
+  display: none;
+  color: #b91c1c;
+  border-color: #fecaca;
+}
+.bi-action-btn.bi-reset-btn:hover {
+  background: #fef2f2;
+  border-color: #ef4444;
+}
+.bi-editable.has-custom-edit > .bi-edit-bar .bi-reset-btn,
+.diagram-card.has-custom-edit figcaption > .bi-edit-bar .bi-reset-btn {
+  display: inline-flex;
+}
+.bi-status-tag {
+  font-size: 10.5px;
+  color: #475569;
+  font-weight: 500;
+}
+@media print {
+  .bi-edit-bar { display: none !important; }
+  .bi-edit-target {
+    background: transparent !important;
+    box-shadow: none !important;
+    border: none !important;
+    padding: 0 !important;
+  }
+}
+
+
+  /* Admin-only Controls & Print / Export PDF Lock */
+  body.cbc-viewer-mode #btnPrint,
+  body.cbc-viewer-mode #btnOpenProjectModal,
+  body.cbc-viewer-mode .logo-upload-overlay,
+  body.cbc-viewer-mode .subcon-action-bar,
+  body.cbc-viewer-mode .subcon-hint,
+  body.cbc-viewer-mode .col-act,
+  body.cbc-viewer-mode th.col-act-th,
+  body.cbc-viewer-mode td.cell-act,
+  body.cbc-viewer-mode .work-actions {
+    display: none !important;
+  }
+  body.cbc-viewer-mode table.subcon-table col.col-work { width: 22%; }
+  body.cbc-viewer-mode table.subcon-table col.col-no { width: 7%; }
+  body.cbc-viewer-mode table.subcon-table col.col-name { width: 57%; }
+  body.cbc-viewer-mode table.subcon-table col.col-eval { width: 14%; }
+  body.cbc-viewer-mode .js-client-logo-dropzone { cursor: default !important; }
+  body.cbc-viewer-mode .editable-cell,
+  body.cbc-viewer-mode .meta-value {
+    cursor: default !important;
+    background: transparent !important;
+    box-shadow: none !important;
+  }
+  @media print {
+    body.cbc-viewer-mode > * { display: none !important; }
+    body.cbc-viewer-mode::after {
+      content: "Chỉ Admin mới có quyền in / xuất PDF hồ sơ này.";
+      display: block !important;
+      padding: 40mm 20mm;
+      text-align: center;
+      font-family: "Segoe UI", Arial, sans-serif;
+      font-size: 14pt;
+      font-weight: 700;
+      color: #0f172a;
+    }
+  }
+</style>
+
+<style id="subcon-extra-css">
+  /* 5-mode language visibility: bi (VI+EN), bizh (VI+ZH), vi, en, zh */
+  .lang-zh { display: none; color: #b91c1c; }
+  body.mode-bi .lang-zh { display: none !important; }
+  body.mode-vi .lang-en,
+  body.mode-vi .lang-zh,
+  body.mode-vi .lang-sep { display: none !important; }
+  body.mode-en .lang-vi,
+  body.mode-en .lang-zh,
+  body.mode-en .lang-sep { display: none !important; }
+  body.mode-zh .lang-vi,
+  body.mode-zh .lang-en,
+  body.mode-zh .lang-sep { display: none !important; }
+  body.mode-zh .lang-zh { display: inline !important; }
+  div.lang-zh, p.lang-zh { display: none; }
+  body.mode-zh div.lang-zh, body.mode-zh p.lang-zh { display: block !important; }
+  body.mode-bizh .lang-en { display: none !important; }
+  body.mode-bizh .lang-vi { display: inline !important; }
+  body.mode-bizh .lang-zh { display: inline !important; }
+  body.mode-bizh div.lang-vi, body.mode-bizh p.lang-vi { display: block !important; }
+  body.mode-bizh div.lang-zh, body.mode-bizh p.lang-zh { display: block !important; }
+  body.mode-bizh .lang-sep { display: inline !important; }
+
+  /* Ensure block headings work neatly in every mode */
+  .cover-kicker.lang-zh, .cover-main-title-sub.lang-zh { display: none; }
+  body.mode-zh .cover-kicker.lang-zh, body.mode-zh .cover-main-title-sub.lang-zh,
+  body.mode-bizh .cover-kicker.lang-zh, body.mode-bizh .cover-main-title-sub.lang-zh { display: block !important; }
+  body.mode-zh .cover-main-title.lang-vi { display: none !important; }
+  body.mode-zh .cover-main-title-sub.lang-zh {
+    font-size: 32px !important;
+    font-weight: 800 !important;
+    color: #003c73 !important;
+    margin-top: 6px;
+  }
+  .lang-zh-text { color: #b91c1c; }
+
+  /* Subcontractor document title & metadata block */
+  .subcon-doc-header {
+    text-align: center;
+    margin: 4px 0 12px 0;
+    padding-bottom: 10px;
+    border-bottom: 2px solid #003c73;
+  }
+  .subcon-title-vi {
+    font-size: 18px;
+    font-weight: 800;
+    color: #003c73;
+    letter-spacing: 0.3px;
+    margin: 0;
+    text-align: center;
+  }
+  .subcon-title-en {
+    font-size: 15px;
+    font-weight: 700;
+    color: #2f5fa3;
+    margin: 3px 0 0 0;
+    text-align: center;
+  }
+  .subcon-title-zh {
+    font-size: 16px;
+    font-weight: 700;
+    color: #b91c1c;
+    margin: 3px 0 0 0;
+    text-align: center;
+  }
+  .subcon-meta-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 5px;
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-left: 4px solid #003c73;
+    border-radius: 6px;
+    padding: 10px 14px;
+    margin-bottom: 12px;
+    text-align: left;
+  }
+  .subcon-meta-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    font-size: 12px;
+    line-height: 1.45;
+  }
+  .subcon-meta-label {
+    font-weight: 800;
+    color: #003c73;
+    min-width: 118px;
+    flex-shrink: 0;
+  }
+  .subcon-meta-val {
+    font-weight: 600;
+    color: #0f172a;
+    flex: 1;
+    min-width: 180px;
+    outline: none;
+    border-radius: 3px;
+    padding: 0 3px;
+    transition: background 0.15s;
+  }
+  .subcon-meta-val:hover, .subcon-meta-val:focus {
+    background: #eff6ff;
+    box-shadow: inset 0 0 0 1px #93c5fd;
+  }
+
+  /* Toolbar strip above table */
+  .subcon-action-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 10px;
+    padding: 8px 10px;
+    background: #f1f5f9;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+  }
+  .subcon-kpis {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    font-size: 12px;
+    color: #334155;
+    align-items: center;
+  }
+  .subcon-kpi-chip {
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 999px;
+    padding: 3px 10px;
+    font-weight: 700;
+    color: #003c73;
+  }
+  .subcon-kpi-chip span { color: #e6302e; }
+  .subcon-btns {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+  }
+  .subcon-hint {
+    font-size: 11.2px;
+    color: #475569;
+    margin: 0 0 8px 0;
+    padding: 5px 10px;
+    background: #eff6ff;
+    border-left: 3px solid #2f5fa3;
+    border-radius: 4px;
+    text-align: left;
+  }
+
+  /* Subcontractor Table */
+  .subcon-table-wrap {
+    width: 100%;
+    overflow-x: auto;
+  }
+  table.subcon-table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+    font-size: 11.8px;
+    line-height: 1.38;
+    color: #0f172a;
+    background: #fff;
+  }
+  table.subcon-table col.col-work { width: 22%; }
+  table.subcon-table col.col-no { width: 8%; }
+  table.subcon-table col.col-name { width: 51%; }
+  table.subcon-table col.col-eval { width: 13%; }
+  table.subcon-table col.col-act { width: 6%; }
+
+  table.subcon-table th {
+    background: #d9e6f2;
+    color: #003c73;
+    border: 1px solid #64748b;
+    padding: 6px 6px;
+    text-align: center;
+    font-weight: 800;
+    vertical-align: middle;
+  }
+  table.subcon-table td {
+    border: 1px solid #94a3b8;
+    padding: 4px 6px;
+    vertical-align: middle;
+    word-wrap: break-word;
+    overflow-wrap: break-word;
+  }
+  table.subcon-table td.cell-work {
+    background: #f8fafc;
+    text-align: center;
+    font-weight: 700;
+    color: #0f172a;
+    position: relative;
+  }
+  table.subcon-table td.cell-no {
+    text-align: center;
+    font-weight: 700;
+    color: #003c73;
+  }
+  table.subcon-table td.cell-name {
+    text-align: left;
+  }
+  table.subcon-table td.cell-eval {
+    text-align: center;
+    font-weight: 600;
+    color: #0f766e;
+  }
+  table.subcon-table td.cell-act {
+    text-align: center;
+    padding: 2px;
+    background: #fcfcfd;
+  }
+  table.subcon-table tr:hover td.cell-name,
+  table.subcon-table tr:hover td.cell-eval {
+    background: #f8fbff;
+  }
+  .editable-cell {
+    outline: none;
+    min-height: 16px;
+    border-radius: 3px;
+    padding: 1px 3px;
+    cursor: text;
+    transition: background 0.12s, box-shadow 0.12s;
+  }
+  .editable-cell:hover {
+    background: #eff6ff;
+  }
+  .editable-cell:focus {
+    background: #fefce8;
+    box-shadow: inset 0 0 0 1px #eab308;
+  }
+  .work-sub-label {
+    font-weight: 600;
+    font-size: 10.8px;
+    margin-top: 2px;
+    display: block;
+  }
+  .work-actions {
+    display: flex;
+    justify-content: center;
+    gap: 4px;
+    margin-top: 4px;
+  }
+  .mini-icon-btn {
+    border: 1px solid #cbd5e1;
+    background: #fff;
+    color: #003c73;
+    border-radius: 4px;
+    font-size: 10.5px;
+    font-weight: 700;
+    padding: 1px 5px;
+    cursor: pointer;
+    line-height: 1.3;
+  }
+  .mini-icon-btn:hover {
+    background: #003c73;
+    color: #fff;
+    border-color: #003c73;
+  }
+  .mini-icon-btn.del {
+    color: #dc2626;
+    border-color: #fecaca;
+  }
+  .mini-icon-btn.del:hover {
+    background: #dc2626;
+    color: #fff;
+    border-color: #dc2626;
+  }
+  .eval-badge-good { color: #0f766e; }
+  .eval-badge-fair { color: #b45309; }
+  .eval-badge-poor { color: #b91c1c; }
+
+  /* Compact TOC button for categories */
+  .toc-link {
+    display: flex !important;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+  }
+  .toc-count {
+    font-size: 10.5px;
+    background: #e2e8f0;
+    color: #334155;
+    border-radius: 999px;
+    padding: 0 6px;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+
+  /* Add-category modal */
+  .mini-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.45);
+    z-index: 12000;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  .mini-modal-backdrop.open { display: flex; }
+  .mini-modal-box {
+    background: #fff;
+    border-radius: 10px;
+    width: 100%;
+    max-width: 480px;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.25);
+    overflow: hidden;
+  }
+
+  /* Keep A4 print crisp & hide action column */
+  @media print {
+    .col-act, th.col-act-th, td.cell-act, .work-actions, .subcon-action-bar, .subcon-hint {
+      display: none !important;
+    }
+    table.subcon-table col.col-work { width: 22%; }
+    table.subcon-table col.col-no { width: 7%; }
+    table.subcon-table col.col-name { width: 57%; }
+    table.subcon-table col.col-eval { width: 14%; }
+    table.subcon-table {
+      font-size: 10.2px !important;
+      line-height: 1.28 !important;
+    }
+    table.subcon-table th, table.subcon-table td {
+      padding: 3px 5px !important;
+    }
+    table.subcon-table thead { display: table-header-group; }
+    table.subcon-table tr { break-inside: avoid; page-break-inside: avoid; }
+    .editable-cell { background: transparent !important; box-shadow: none !important; padding: 0 !important; }
+    .subcon-meta-grid { background: #fff !important; border-color: #94a3b8 !important; padding: 7px 10px !important; margin-bottom: 8px !important; }
+    .subcon-doc-header { margin: 0 0 8px 0 !important; padding-bottom: 6px !important; }
+    .subcon-title-vi { font-size: 15px !important; }
+    .subcon-title-en { font-size: 12.5px !important; }
+    .subcon-title-zh { font-size: 13.5px !important; }
+  }
+</style>
+
+</head>
+<body class="mode-bi view-a4">
+<!-- FIXED PRINT HEADER (REPEATS ON PAGES 2..N; MASKED BY PAGE 1 COVER) -->
+<div class="print-only-fixed print-fixed-header">
+  <div class="cbc-lh-header">
+    <img class="lh-logo" data-asset="cbcLogo" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="CBC Logo">
+    <div class="cbc-lh-contact">
+      <div><strong>A:</strong> 02, No.66 Street, An Khanh Ward,</div>
+      <div>Ho Chi Minh City, Viet Nam</div>
+      <div><strong>P:</strong> (+84) 28 3517 3187/ 89</div>
+      <div><strong>M:</strong> info@cbcons.com.vn</div>
+      <div class="lh-web">www.cbcons.com.vn</div>
+    </div>
+  </div>
+</div>
+
+<!-- Top Toolbar -->
+<header class="topbar no-print">
+  <div class="topbar-left">
+    <button type="button" class="icon-btn" id="btnToggleSidebar" title="Danh mục &amp; Mục lục">☰ Hồ sơ</button>
+    <div class="brand-pill">
+      <span class="brand-badge">HỒ SƠ SỐ CBC</span>
+      <span class="topbar-client-chip" title="Logo Chủ đầu tư (đồng bộ)">
+        <img id="topbarClientLogo" data-asset="clientLogo" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="Client Logo">
+      </span>
+      <span class="brand-title" id="topbarProjectTitle">CTP NHON TRACH PHASE 1 — Danh sách Nhà cung cấp &amp; Nhà thầu phụ</span>
+    </div>
+  </div>
+  <div class="topbar-controls">
+    <div class="search-box">
+      <input type="text" id="searchInput" placeholder="Tìm nhà thầu / hạng mục..." aria-label="Tìm kiếm">
+      <span class="search-count" id="searchCount"></span>
+      <button type="button" class="search-nav-btn" id="btnSearchPrev" title="Kết quả trước">▲</button>
+      <button type="button" class="search-nav-btn" id="btnSearchNext" title="Kết quả sau">▼</button>
+    </div>
+    <div class="seg-group" role="group" aria-label="Ngôn ngữ">
+      <button type="button" class="seg-btn active" data-lang="bi" title="Song ngữ Việt - Anh">VI + EN</button>
+      <button type="button" class="seg-btn" data-lang="bizh" title="Song ngữ Việt - Trung">VI + ZH</button>
+      <button type="button" class="seg-btn" data-lang="vi" title="Tiếng Việt">VI</button>
+      <button type="button" class="seg-btn" data-lang="en" title="English">EN</button>
+      <button type="button" class="seg-btn" data-lang="zh" title="中文">ZH</button>
+    </div>
+    <div class="seg-group" role="group" aria-label="Chế độ xem">
+      <button type="button" class="seg-btn active" data-view="a4">Trang A4</button>
+      <button type="button" class="seg-btn" data-view="full">Toàn màn hình</button>
+    </div>
+    <button type="button" class="icon-btn" id="btnOpenProjectModal" title="Chỉnh sửa thông tin dự án &amp; Logo CĐT">⚙ Dự án &amp; Logo</button>
+    <button type="button" class="icon-btn primary" id="btnPrint">🖨 In / Xuất PDF</button>
+  </div>
+</header>
+
+<div class="app-shell">
+  <!-- Left Sidebar -->
+  <aside class="sidebar no-print" id="sidebar">
+    <div class="dossier-switcher">
+      <div class="switcher-label"><span>Danh sách Nhà thầu phụ</span><span class="switcher-count">1 hồ sơ</span></div>
+      <details class="dossier-group dg-csa" id="group-sub" open>
+        <summary class="dossier-group-head">
+          <span class="dg-left"><span class="dg-chev">▸</span><span>CTP Nhơn Trạch – Phase 1</span></span>
+          <span class="dg-badge" id="sidebarCatBadge">24</span>
+        </summary>
+        <div class="dossier-group-body">
+          <button type="button" class="dossier-card-btn active">
+            <div class="dc-top"><span class="dc-code">SUB-01</span><span class="dc-pages">2 trang gốc</span></div>
+            <div class="dc-title">Danh sách NCC &amp; NTP</div>
+            <div class="dc-sub" id="sidebarTotalSub">24 hạng mục · 55 đơn vị</div>
+          </button>
+        </div>
+      </details>
+    </div>
+    <div class="sidebar-toc-header">
+      <span id="sidebarTocHeading">Mục lục · Hạng mục</span>
+      <span class="page-chip" id="sidebarPageChip">55 dòng</span>
+    </div>
+    <nav class="toc-list" id="tocList" style="display:block;"></nav>
+  </aside>
+
+  <!-- Main Workspace -->
+  <main class="main-stage" id="mainStage">
+    <div class="dossier-panel active" id="dossier-sub" data-dossier="sub">
+      <!-- PAGE 1: FULL A4 GEOMETRIC COVER -->
+      <div class="sheet-container" id="cover-page">
+        <section class="cover-sheet">
+          <svg class="cover-art-svg" viewBox="0 0 794 1123" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="ctp_diagRay" x1="0%" y1="100%" x2="100%" y2="0%"><stop offset="0%" stop-color="#003c73" stop-opacity="0.14"/><stop offset="55%" stop-color="#003c73" stop-opacity="0.04"/><stop offset="100%" stop-color="#ffffff" stop-opacity="0"/></linearGradient><linearGradient id="ctp_cbcNavyWash" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#003c73" stop-opacity="0.38"/><stop offset="48%" stop-color="#2f5fa3" stop-opacity="0.22"/><stop offset="100%" stop-color="#003c73" stop-opacity="0.10"/></linearGradient><linearGradient id="ctp_cbcRedWash" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#e6302e" stop-opacity="0.50"/><stop offset="100%" stop-color="#b91c1c" stop-opacity="0.45"/></linearGradient><linearGradient id="ctp_cbcSteelWash" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#dbeafe" stop-opacity="0.58"/><stop offset="55%" stop-color="#ffffff" stop-opacity="0.05"/><stop offset="100%" stop-color="#003c73" stop-opacity="0.15"/></linearGradient><image class="cover-arch-asset" id="ctp_coverArchAsset" data-asset="coverArch" href="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" x="20" y="360" width="560" height="650" preserveAspectRatio="xMidYMid slice"/><clipPath id="ctp_slice1"><polygon points="48,685 154,579 154,791"/></clipPath><clipPath id="ctp_slice2"><polygon points="170,486 286,370 286,942 170,826"/></clipPath><clipPath id="ctp_slice3"><polygon points="302,448 418,564 418,882 302,998"/></clipPath><clipPath id="ctp_slice4"><polygon points="434,580 546,692 434,804"/></clipPath></defs><polygon points="434,804 715,523 645,453 434,664" fill="url(#ctp_diagRay)"/><polygon points="0,0 135,0 0,135" fill="#003c73" opacity="0.04"/><g clip-path="url(#ctp_slice1)"><use href="#ctp_coverArchAsset" y="45"/><rect x="40" y="570" width="120" height="230" fill="url(#ctp_cbcRedWash)"/></g><g clip-path="url(#ctp_slice2)"><use href="#ctp_coverArchAsset"/><rect x="165" y="365" width="126" height="585" fill="url(#ctp_cbcNavyWash)"/><polygon points="170,695 286,811 286,942 170,826" fill="#e6302e" opacity="0.42"/></g><g clip-path="url(#ctp_slice3)"><use href="#ctp_coverArchAsset" x="22" y="38"/><rect x="298" y="440" width="125" height="565" fill="url(#ctp_cbcSteelWash)"/></g><g clip-path="url(#ctp_slice4)"><use href="#ctp_coverArchAsset" x="22" y="70"/><rect x="430" y="575" width="125" height="235" fill="#003c73" opacity="0.32"/></g><polygon points="0,672 154,826 0,980" fill="#e6302e"/><polygon points="0,906 74,980 0,980" fill="#003c73" opacity="0.92"/></svg>
+          <div class="cover-inner">
+            <div class="cover-top-row">
+              <div class="cover-top-left">
+                <div class="client-logo-slot js-client-logo-dropzone" title="Bấm để tải lên logo Chủ đầu tư (đồng bộ)">
+                  <img class="client-logo-img js-cover-client-logo" data-asset="clientLogo" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="Client Logo">
+                  <div class="logo-upload-overlay no-print">📷 Đổi Logo CĐT</div>
+                </div>
+                <div class="cover-edit-hint no-print">✏ Bấm Logo / Thông tin dự án để sửa</div>
+              </div>
+              <img class="cover-cbc-logo" data-asset="cbcLogo" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="CBC Civil &amp; Building Construction Logo">
+            </div>
+
+            <div class="cover-headline-block">
+              <div class="cover-kicker lang-en">List of Suppliers and Subcontractors</div>
+              <div class="cover-kicker lang-zh">供应商及分包商名单</div>
+              <div class="cover-kicker lang-vi" style="font-size:17px;">Hồ Sơ Đánh Giá &amp; Quản Lý Nhà Thầu</div>
+              <h1 class="cover-main-title lang-vi">DANH SÁCH NHÀ CUNG CẤP &amp; NHÀ THẦU PHỤ</h1>
+              <div class="cover-main-title-sub lang-en">SUPPLIERS &amp; SUBCONTRACTORS LIST</div>
+              <div class="cover-main-title-sub lang-zh">供应商及分包商名单</div>
+              <div class="cover-title-rule"></div>
+              <div class="cover-scope-desc">
+                <div class="lang-vi"><strong>Hồ sơ tổng hợp &amp; đánh giá nhà cung cấp, nhà thầu phụ</strong><br>Bao gồm hạng mục Xây dựng (cọc, bê tông, thép, hoàn thiện, kết cấu thép) và Cơ điện MEPF theo tiêu chuẩn quản lý chất lượng CBC.</div>
+                <div class="lang-en" style="margin-top:4px;"><strong>Approved list and evaluation of suppliers and subcontractors</strong><br>Covering Civil &amp; Architectural works (pile, concrete, rebar, finishes, steel structure) and MEPF packages under CBC quality management standards.</div>
+                <div class="lang-zh" style="margin-top:4px;"><strong>供应商及分包商综合名单与评估</strong><br>涵盖土建及装饰工程（桩基、混凝土、钢筋、装修、钢结构）与机电消防 (MEPF) 工程，符合 CBC 质量管理标准。</div>
+              </div>
+            </div>
+
+            <div class="cover-lower-zone">
+              <div class="cover-meta-card">
+                <div class="cover-meta-rows">
+                  <div class="meta-field">
+                    <span class="meta-label">
+                      <span class="lang-vi">DỰ ÁN</span><span class="lang-sep"> / </span><span class="lang-en">PROJECT</span><span class="lang-zh">项目</span>
+                    </span>
+                    <div class="meta-value js-meta-project" contenteditable="true" spellcheck="false">PROJECT OF CTP NHON TRACH LIMITED LIABILITY COMPANY – PHASE 1</div>
+                  </div>
+                  <div class="meta-field">
+                    <span class="meta-label">
+                      <span class="lang-vi">GÓI THẦU</span><span class="lang-sep"> / </span><span class="lang-en">PACKAGE</span><span class="lang-zh">标段/工程包</span>
+                    </span>
+                    <div class="meta-value js-meta-package" contenteditable="true" spellcheck="false">DESIGN AND BUILD FOR MAIN CONTRACTOR WORKS PACKAGE</div>
+                  </div>
+                  <div class="meta-field">
+                    <span class="meta-label">
+                      <span class="lang-vi">ĐỊA ĐIỂM</span><span class="lang-sep"> / </span><span class="lang-en">LOCATION</span><span class="lang-zh">项目地点</span>
+                    </span>
+                    <div class="meta-value js-meta-location" contenteditable="true" spellcheck="false">LOT B-6, VO VAN TAN STREET, NHON TRACH TEXTILE INDUSTRIAL PARK, NHON TRACH WARD, DONG NAI CITY, VIET NAM</div>
+                  </div>
+                  <div class="meta-field">
+                    <span class="meta-label">
+                      <span class="lang-vi">CHỦ ĐẦU TƯ</span><span class="lang-sep"> / </span><span class="lang-en">CLIENTS</span><span class="lang-zh">业主</span>
+                    </span>
+                    <div class="meta-value js-meta-client" contenteditable="true" spellcheck="false">CTP NHON TRACH LIMITED LIABILITY COMPANY</div>
+                  </div>
+                  <div class="meta-date-inline">
+                    <span class="meta-label">
+                      <span class="lang-vi">NGÀY PHÁT HÀNH:</span><span class="lang-sep"> / </span><span class="lang-en">ISSUE DATE:</span><span class="lang-zh">发布日期：</span>
+                    </span>
+                    <div class="meta-value cover-date-val js-meta-date" contenteditable="true" spellcheck="false">DECEMBER 2026</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="cover-bottom-bar-row">
+                <img class="cover-iso-badge" data-asset="isoBadge" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="QR Code &amp; Bureau Veritas ISO">
+                <div class="cover-bottom-tagline">
+                  <div class="tag-main"><span class="t-red">TOGETHER</span><span class="t-navy">WE BUILD THE BETTER FUTURE</span></div>
+                  <div class="tag-sub">www.cbcons.com.vn &middot; 02, No.66 Street, An Khanh Ward, Ho Chi Minh City</div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="cover-edge-bar"><div class="e-red"></div><div class="e-navy"></div></div>
+        </section>
+      </div>
+
+      <!-- PAGES 2+: CONTENT SHEET -->
+      <div class="sheet-container">
+        <table class="print-wrapper">
+          <thead>
+            <tr>
+              <td>
+                <div class="print-header-space">&nbsp;</div>
+                <div class="cbc-lh-header screen-only-lh">
+                  <img class="lh-logo" data-asset="cbcLogo" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="CBC Logo">
+                  <div class="cbc-lh-contact">
+                    <div><strong>A:</strong> 02, No.66 Street, An Khanh Ward,</div>
+                    <div>Ho Chi Minh City, Viet Nam</div>
+                    <div><strong>P:</strong> (+84) 28 3517 3187/ 89</div>
+                    <div><strong>M:</strong> info@cbcons.com.vn</div>
+                    <div class="lh-web">www.cbcons.com.vn</div>
+                  </div>
+                </div>
+              </td>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="doc-content-cell">
+                <div class="dossier-body" id="sub-docBody">
+                  <div class="subcon-doc-header">
+                    <h2 class="subcon-title-vi lang-vi">DANH SÁCH NHÀ CUNG CẤP VÀ NHÀ THẦU PHỤ</h2>
+                    <div class="subcon-title-en lang-en">LIST OF SUPPLIERS AND SUBCONTRACTORS</div>
+                    <div class="subcon-title-zh lang-zh">供应商及分包商名单</div>
+                  </div>
+
+                  <div class="subcon-meta-grid">
+                    <div class="subcon-meta-row">
+                      <span class="subcon-meta-label">
+                        <span class="lang-vi">DỰ ÁN:</span><span class="lang-sep"> / </span><span class="lang-en">PROJECT:</span><span class="lang-zh">项目：</span>
+                      </span>
+                      <div class="subcon-meta-val js-meta-project" contenteditable="true" spellcheck="false">PROJECT OF CTP NHON TRACH LIMITED LIABILITY COMPANY – PHASE 1</div>
+                    </div>
+                    <div class="subcon-meta-row">
+                      <span class="subcon-meta-label">
+                        <span class="lang-vi">GÓI THẦU:</span><span class="lang-sep"> / </span><span class="lang-en">PACKAGE:</span><span class="lang-zh">标段：</span>
+                      </span>
+                      <div class="subcon-meta-val js-meta-package" contenteditable="true" spellcheck="false">DESIGN AND BUILD FOR MAIN CONTRACTOR WORKS PACKAGE</div>
+                    </div>
+                    <div class="subcon-meta-row">
+                      <span class="subcon-meta-label">
+                        <span class="lang-vi">ĐỊA ĐIỂM:</span><span class="lang-sep"> / </span><span class="lang-en">LOCATION:</span><span class="lang-zh">地点：</span>
+                      </span>
+                      <div class="subcon-meta-val js-meta-location" contenteditable="true" spellcheck="false">LOT B-6, VO VAN TAN STREET, NHON TRACH TEXTILE INDUSTRIAL PARK, NHON TRACH WARD, DONG NAI CITY, VIET NAM</div>
+                    </div>
+                    <div class="subcon-meta-row">
+                      <span class="subcon-meta-label">
+                        <span class="lang-vi">CHỦ ĐẦU TƯ:</span><span class="lang-sep"> / </span><span class="lang-en">CLIENTS:</span><span class="lang-zh">业主：</span>
+                      </span>
+                      <div class="subcon-meta-val js-meta-client" contenteditable="true" spellcheck="false">CTP NHON TRACH LIMITED LIABILITY COMPANY</div>
+                    </div>
+                  </div>
+
+                  <div class="subcon-action-bar no-print">
+                    <div class="subcon-kpis">
+                      <span class="subcon-kpi-chip">
+                        <span class="lang-vi">Hạng mục: </span><span class="lang-en">Work Categories: </span><span class="lang-zh">工程类别：</span>
+                        <span id="kpiCats">24</span>
+                      </span>
+                      <span class="subcon-kpi-chip">
+                        <span class="lang-vi">Nhà cung cấp / NTP: </span><span class="lang-en">Suppliers / Subcon: </span><span class="lang-zh">供应商/分包商：</span>
+                        <span id="kpiRows">55</span>
+                      </span>
+                    </div>
+                    <div class="subcon-btns">
+                      <button type="button" class="mini-btn" id="btnAddCategory">＋ Thêm hạng mục</button>
+                      <button type="button" class="mini-btn" id="btnExportCsv">⬇ Xuất CSV (Excel)</button>
+                      <button type="button" class="mini-btn" id="btnExportJson">⬇ Xuất JSON</button>
+                      <button type="button" class="mini-btn danger" id="btnResetTable">↺ Khôi phục gốc</button>
+                    </div>
+                  </div>
+
+                  <div class="subcon-hint no-print">
+                    <span class="lang-vi"><strong>Mẹo chỉnh sửa:</strong> Bấm trực tiếp vào bất kỳ ô nào để sửa. Khi <strong>xóa hết nội dung tên nhà cung cấp/nhà thầu phụ</strong> rồi nhấn Enter hoặc bấm ra ngoài (hoặc bấm nút <strong>×</strong>), <strong>hàng đó sẽ tự động bị xóa và STT tự đánh số lại</strong>. Mọi thay đổi tự động lưu cục bộ.</span>
+                    <span class="lang-en"><strong>Edit tip:</strong> Click any cell to edit inline. If you <strong>clear all text in a supplier/subcontractor name</strong> and press Enter or blur (or click <strong>×</strong>), <strong>the row is automatically deleted and numbering updates</strong>. Changes auto-save locally.</span>
+                    <span class="lang-zh"><strong>编辑提示：</strong> 点击任意单元格即可直接编辑。<strong>清空供应商/分包商名称</strong>后按回车或点击外部（或点击 <strong>×</strong>），<strong>该行将自动删除并重新编号</strong>。所有更改自动本地保存。</span>
+                  </div>
+
+                  <div class="subcon-table-wrap">
+                    <table class="subcon-table" id="subconTable">
+                      <colgroup>
+                        <col class="col-work">
+                        <col class="col-no">
+                        <col class="col-name">
+                        <col class="col-eval">
+                        <col class="col-act">
+                      </colgroup>
+                      <thead>
+                        <tr>
+                          <th>
+                            <div class="lang-en">Work</div>
+                            <div class="lang-vi">Hạng mục</div>
+                            <div class="lang-zh">工程类别</div>
+                          </th>
+                          <th>
+                            <div class="lang-en">No.</div>
+                            <div class="lang-vi">Stt</div>
+                            <div class="lang-zh">序号</div>
+                          </th>
+                          <th>
+                            <div class="lang-en">Suppliers / Subcontractors</div>
+                            <div class="lang-vi">Nhà cung cấp / Nhà thầu phụ</div>
+                            <div class="lang-zh">供应商 / 分包商</div>
+                          </th>
+                          <th>
+                            <div class="lang-en">Evaluation</div>
+                            <div class="lang-vi">Đánh giá</div>
+                            <div class="lang-zh">评价</div>
+                          </th>
+                          <th class="col-act-th no-print">
+                            <span title="Thao tác">⚙</span>
+                          </th>
+                        </tr>
+                      </thead>
+                      <tbody id="subconTbody"></tbody>
+                    </table>
+                  </div>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- Hidden File Inputs -->
+<input type="file" id="clientLogoInput" accept="image/*" style="display:none">
+<input type="file" id="coverImgInput" accept="image/*" style="display:none">
+
+<!-- Project & Logo Modal -->
+<div class="modal-backdrop no-print" id="projectModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h3 id="modalTitle">⚙ Thông tin Dự án &amp; Logo Chủ đầu tư (Đồng bộ)</h3>
+      <button type="button" class="modal-close" id="btnCloseProjectModal" aria-label="Đóng">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="modal-logo-row">
+        <div class="modal-logo-preview"><img id="modalClientLogoPreview" data-asset="clientLogo" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="Logo CĐT"></div>
+        <div class="modal-logo-actions">
+          <div style="font-size:12.5px;font-weight:700;color:#0f172a;">Logo Chủ đầu tư (Đồng bộ Bìa &amp; Thanh công cụ)</div>
+          <div style="font-size:11.5px;color:#64748b;">Hỗ trợ PNG nền trong suốt, SVG, JPG. Tự động lưu cục bộ.</div>
+          <div class="btn-row">
+            <button type="button" class="mini-btn" id="btnModalUploadLogo">⬆ Tải logo mới</button>
+            <button type="button" class="mini-btn" id="btnModalResetLogo">↺ Logo mặc định</button>
+          </div>
+        </div>
+      </div>
+      <div class="modal-logo-row">
+        <div class="modal-logo-preview" style="padding:2px;overflow:hidden;"><img id="modalCoverImgPreview" data-asset="coverArch" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="Ảnh bìa" style="width:100%;height:100%;object-fit:cover;border-radius:4px;"></div>
+        <div class="modal-logo-actions">
+          <div style="font-size:12.5px;font-weight:700;color:#0f172a;">Ảnh công trình trang bìa (Khung hình học chéo CBC)</div>
+          <div style="font-size:11.5px;color:#64748b;">Tự động nén nhẹ khi tải lên để lưu cục bộ.</div>
+          <div class="btn-row">
+            <button type="button" class="mini-btn" id="btnModalUploadCoverImg">🖼 Đổi ảnh bìa</button>
+            <button type="button" class="mini-btn" id="btnModalResetCoverImg">↺ Ảnh mặc định</button>
+          </div>
+        </div>
+      </div>
+      <div class="form-grid">
+        <div class="form-field"><label for="mProject">Tên dự án (PROJECT)</label><input type="text" id="mProject"></div>
+        <div class="form-field"><label for="mPackage">Gói thầu (PACKAGE)</label><input type="text" id="mPackage"></div>
+        <div class="form-field"><label for="mLocation">Địa điểm (LOCATION)</label><textarea id="mLocation" rows="2"></textarea></div>
+        <div class="form-field"><label for="mClient">Chủ đầu tư (CLIENTS)</label><input type="text" id="mClient"></div>
+        <div class="form-field"><label for="mDate">Ngày phát hành (ISSUE DATE)</label><input type="text" id="mDate"></div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button type="button" class="mini-btn danger" id="btnResetProjectMeta">↺ Khôi phục mặc định</button>
+      <button type="button" class="icon-btn primary" id="btnSaveProjectModal">✓ Lưu &amp; Đồng bộ</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add Category Modal -->
+<div class="mini-modal-backdrop no-print" id="catModal" role="dialog" aria-modal="true">
+  <div class="mini-modal-box">
+    <div class="modal-head">
+      <h3>＋ Thêm Hạng mục mới</h3>
+      <button type="button" class="modal-close" id="btnCloseCatModal" aria-label="Đóng">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-field"><label for="newCatVi">Tên Tiếng Việt (VI)</label><input type="text" id="newCatVi" placeholder="VD: Hệ thống PCCC"></div>
+        <div class="form-field"><label for="newCatEn">Tên Tiếng Anh (EN)</label><input type="text" id="newCatEn" placeholder="e.g., Fire Protection"></div>
+        <div class="form-field"><label for="newCatZh">Tên Tiếng Trung (ZH)</label><input type="text" id="newCatZh" placeholder="例：消防系统"></div>
+        <div class="form-field"><label for="newCatSupplier">Nhà cung cấp / Nhà thầu phụ đầu tiên</label><input type="text" id="newCatSupplier" placeholder="VD: Công ty ABC"></div>
+        <div class="form-field"><label for="newCatEval">Đánh giá (Evaluation)</label><input type="text" id="newCatEval" value="Good"></div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button type="button" class="mini-btn" id="btnCancelCatModal">Hủy</button>
+      <button type="button" class="icon-btn primary" id="btnConfirmAddCat">✓ Thêm vào bảng</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast no-print" id="toast"></div>
+
+<script>
+(function() {
+  const SHARED_ASSETS = {"cbcLogo":"../assets/cbcLogo.webp","isoBadge":"../assets/isoBadge.webp","coverArch":"../assets/coverArch.webp","clientLogo":"../assets/sub01_clientLogo.svg"};
+  const DEFAULT_DATA = [{"id": "cat-01", "work_vi": "Cọc", "work_en": "Pile", "work_zh": "桩基工程", "items": [{"id": "r-01", "name": "Việt Thái An", "eval": "Good"}, {"id": "r-02", "name": "VGSI", "eval": "Good"}, {"id": "r-03", "name": "Hwantai", "eval": "Good"}, {"id": "r-04", "name": "Thế Giới Nhà", "eval": "Good"}]}, {"id": "cat-02", "work_vi": "Bê tông", "work_en": "Concrete", "work_zh": "混凝土", "items": [{"id": "r-05", "name": "Bách Lợi", "eval": "Good"}, {"id": "r-06", "name": "Long Thành", "eval": "Good"}, {"id": "r-07", "name": "Thế Giới Nhà", "eval": "Good"}]}, {"id": "cat-03", "work_vi": "Thép cốt bê tông", "work_en": "Rebar", "work_zh": "钢筋", "items": [{"id": "r-08", "name": "Viết Hải", "eval": "Good"}, {"id": "r-09", "name": "Quang Tiến", "eval": "Good"}]}, {"id": "cat-04", "work_vi": "Sàn nâng tự động", "work_en": "Dock Leveler", "work_zh": "装卸平台", "items": [{"id": "r-10", "name": "Skylink", "eval": "Good"}, {"id": "r-11", "name": "Hormann", "eval": "Good"}]}, {"id": "cat-05", "work_vi": "Công tác ốp lát", "work_en": "Tiling works", "work_zh": "贴砖工程", "items": [{"id": "r-12", "name": "Prime", "eval": "Good"}, {"id": "r-13", "name": "Taicera", "eval": "Good"}, {"id": "r-14", "name": "Viglacera", "eval": "Good"}]}, {"id": "cat-06", "work_vi": "Sơn", "work_en": "Paint", "work_zh": "油漆涂料", "items": [{"id": "r-15", "name": "Smile", "eval": "Good"}, {"id": "r-16", "name": "Thiên Hà Phát", "eval": "Good"}]}, {"id": "cat-07", "work_vi": "Thang máy tải hàng", "work_en": "Cargo Lift", "work_zh": "载货电梯", "items": [{"id": "r-17", "name": "Kone", "eval": "Good"}, {"id": "r-18", "name": "Bách Khoa", "eval": "Good"}]}, {"id": "cat-08", "work_vi": "Kết cấu thép", "work_en": "Steel structure works", "work_zh": "钢结构工程", "items": [{"id": "r-19", "name": "BMB Steel", "eval": "Good"}]}, {"id": "cat-09", "work_vi": "Nhà thầu phụ Cơ điện (MEPF)", "work_en": "Sub contractor for MEPF", "work_zh": "机电及消防分包商 (MEPF)", "items": [{"id": "r-20", "name": "Arotek Trading Joint Stock Company", "eval": "Good"}, {"id": "r-21", "name": "P.E Electrical Corporation", "eval": "Good"}, {"id": "r-22", "name": "Viet Hung Thinh Electromechanics Company Limited", "eval": "Good"}, {"id": "r-23", "name": "PXP Electric Company Limited", "eval": "Good"}, {"id": "r-24", "name": "Hoan Thien Producing Trading Engineering Company Limited", "eval": "Good"}, {"id": "r-25", "name": "Baduong Technology Company Limited", "eval": "Good"}, {"id": "r-26", "name": "Nhat Nguyen Installation Services Trading Company Limited", "eval": "Good"}]}, {"id": "cat-10", "work_vi": "Máy biến áp", "work_en": "Transformer", "work_zh": "变压器", "items": [{"id": "r-27", "name": "Electrical Equipment Joint Stock Company (Thibidi)", "eval": "Good"}, {"id": "r-28", "name": "Thu Duc Electro Mechanical Joint Stock Company (EMC)", "eval": "Good"}]}, {"id": "cat-11", "work_vi": "Máy phát điện", "work_en": "Genset", "work_zh": "发电机组", "items": [{"id": "r-29", "name": "HQC Industry Joint Stock Company (AGG)", "eval": "Good"}, {"id": "r-30", "name": "HACO Power Generator Company Limited (Haco)", "eval": "Good"}]}, {"id": "cat-12", "work_vi": "Tủ điện", "work_en": "Electrical Panel", "work_zh": "配电柜", "items": [{"id": "r-31", "name": "Southeast Asia Electrical Trading Joint Stock Company (Seae)", "eval": "Good"}, {"id": "r-32", "name": "Duy Hao Engineering Co., Ltd (Duy Hao)", "eval": "Good"}]}, {"id": "cat-13", "work_vi": "Cáp điện", "work_en": "Cable", "work_zh": "电缆", "items": [{"id": "r-33", "name": "Vinh Thinh Cable Co., Ltd (Vinh Thinh)", "eval": "Good"}, {"id": "r-34", "name": "Vietnam Electric Cable Corporation (Cadivi)", "eval": "Good"}, {"id": "r-35", "name": "Thinh Phat Cables Joint Stock Company (Thinh Phat)", "eval": "Good"}]}, {"id": "cat-14", "work_vi": "Thang máng cáp", "work_en": "Cable Ladder", "work_zh": "电缆桥架", "items": [{"id": "r-36", "name": "Southeast Asia Electrical Trading Joint Stock Company (Seae)", "eval": "Good"}, {"id": "r-37", "name": "Duy Hao Engineering Co., Ltd (Duy Hao)", "eval": "Good"}]}, {"id": "cat-15", "work_vi": "Đèn chiếu sáng", "work_en": "Lighting", "work_zh": "照明灯具", "items": [{"id": "r-38", "name": "Minh Hung Long Manufacturing And Trading Co., Ltd (Paragon)", "eval": "Good"}, {"id": "r-39", "name": "T.M.C Electrical Equipment Co., Ltd (Duhal)", "eval": "Good"}, {"id": "r-40", "name": "Thai Son Nam Trading Co.,Ltd. (Panasonic)", "eval": "Good"}]}, {"id": "cat-16", "work_vi": "Công tắc, ổ cắm", "work_en": "Switch, Socket", "work_zh": "开关、插座", "items": [{"id": "r-41", "name": "Thai Son Nam Trading Co.,Ltd. (Panasonic)", "eval": "Good"}]}, {"id": "cat-17", "work_vi": "Điều hòa không khí", "work_en": "Air conditioning", "work_zh": "空调系统", "items": [{"id": "r-42", "name": "Daikin Vietnam (Daikin)", "eval": "Good"}]}, {"id": "cat-18", "work_vi": "Máy bơm", "work_en": "Pump", "work_zh": "水泵", "items": [{"id": "r-43", "name": "Agiza Vietnam Co., Ltd (Ebara)", "eval": "Good"}, {"id": "r-44", "name": "Thuy Loc Engineering Services Trading company., LTD (Speroni)", "eval": "Good"}]}, {"id": "cat-19", "work_vi": "Quạt thông gió", "work_en": "Fan", "work_zh": "风机", "items": [{"id": "r-45", "name": "Phuong Linh Electromechanical Group., JSC (Phuong Linh)", "eval": "Good"}, {"id": "r-46", "name": "System Fan Global Group Joint Stock Company (System Fan)", "eval": "Good"}]}, {"id": "cat-20", "work_vi": "Bảo ôn ống gió, đường ống", "work_en": "Insulation for ducting, piping", "work_zh": "风管及管道保温", "items": [{"id": "r-47", "name": "Hoang Dat Refrigeration Mechanical Development., JSC (Superlon)", "eval": "Good"}]}, {"id": "cat-21", "work_vi": "Van", "work_en": "Valve", "work_zh": "阀门", "items": [{"id": "r-48", "name": "Tan Sang Trading And Technical Service Company Limited (Tasa)", "eval": "Good"}, {"id": "r-49", "name": "Shin Yi Valves Corp (Shin Yi)", "eval": "Good"}]}, {"id": "cat-22", "work_vi": "Đường ống", "work_en": "Piping", "work_zh": "管道", "items": [{"id": "r-50", "name": "De Nhat Plastic Chemical Co., Ltd (De Nhat)", "eval": "Good"}, {"id": "r-51", "name": "Tien Phong Plastic South Joint Stock Company (Tien Phong)", "eval": "Good"}]}, {"id": "cat-23", "work_vi": "Thiết bị vệ sinh", "work_en": "Sanitary equipment", "work_zh": "卫浴设备", "items": [{"id": "r-52", "name": "LIXIL Vietnam Corporation (Inax)", "eval": "Good"}, {"id": "r-53", "name": "Rigel Technology (Indochina) LLC (Rigel)", "eval": "Good"}]}, {"id": "cat-24", "work_vi": "Phễu thu sàn", "work_en": "Floor drain", "work_zh": "地漏", "items": [{"id": "r-54", "name": "Ngoc Thao Mech. & IT Co., Ltd (Ngoc Thao)", "eval": "Good"}, {"id": "r-55", "name": "BKK Global", "eval": "Good"}]}];
+
+  const META_KEY = "cbc_ctp_subcon_meta_v1";
+  const DATA_KEY = "cbc_ctp_subcon_data_v1";
+  const LANG_KEY = "cbc_ctp_subcon_lang_v1";
+
+  const DEFAULT_META = {
+    project: "PROJECT OF CTP NHON TRACH LIMITED LIABILITY COMPANY – PHASE 1",
+    package: "DESIGN AND BUILD FOR MAIN CONTRACTOR WORKS PACKAGE",
+    location: "LOT B-6, VO VAN TAN STREET, NHON TRACH TEXTILE INDUSTRIAL PARK, NHON TRACH WARD, DONG NAI CITY, VIET NAM",
+    client: "CTP NHON TRACH LIMITED LIABILITY COMPANY",
+    date: "DECEMBER 2026",
+    logo: "",
+    coverImg: ""
+  };
+
+  let projectMeta = Object.assign({}, DEFAULT_META);
+  let tableData = JSON.parse(JSON.stringify(DEFAULT_DATA));
+  let searchFilter = "";
+
+  // Hydrate initial assets
+  document.querySelectorAll("[data-asset]").forEach(el => {
+    const uri = SHARED_ASSETS[el.dataset.asset];
+    if (!uri) return;
+    if (el.tagName.toLowerCase() === "image") el.setAttribute("href", uri);
+    else el.src = uri;
+    el.setAttribute("data-hydrated", "1");
+  });
+
+  function showToast(msg) {
+    const el = document.getElementById("toast");
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(window.__toastTimer);
+    window.__toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
+  }
+
+  function escHtml(s) {
+    return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+
+  function cloneDefaultData() {
+    return JSON.parse(JSON.stringify(DEFAULT_DATA));
+  }
+
+  function loadState() {
+    try {
+      const mRaw = localStorage.getItem(META_KEY);
+      if (mRaw) {
+        const parsed = JSON.parse(mRaw);
+        if (parsed && typeof parsed === "object") projectMeta = Object.assign({}, DEFAULT_META, parsed);
+      }
+    } catch (e) {}
+    try {
+      const dRaw = localStorage.getItem(DATA_KEY);
+      if (dRaw) {
+        const parsed = JSON.parse(dRaw);
+        if (Array.isArray(parsed)) tableData = parsed;
+      }
+    } catch (e) {}
+    try {
+      const l = localStorage.getItem(LANG_KEY);
+      if (l && ["bi", "bizh", "vi", "en", "zh"].includes(l)) setLanguage(l, true);
+    } catch (e) {}
+  }
+
+  function saveMeta() {
+    try { localStorage.setItem(META_KEY, JSON.stringify(projectMeta)); } catch (e) {}
+  }
+  function saveData() {
+    try { localStorage.setItem(DATA_KEY, JSON.stringify(tableData)); } catch (e) {}
+  }
+
+  // Evaluation translator helper
+  function translateEval(val, lang) {
+    const v = String(val || "").trim();
+    const low = v.toLowerCase();
+    const map = {
+      good: { vi: "Tốt", en: "Good", zh: "良好" },
+      "tốt": { vi: "Tốt", en: "Good", zh: "良好" },
+      "良好": { vi: "Tốt", en: "Good", zh: "良好" },
+      excellent: { vi: "Xuất sắc", en: "Excellent", zh: "优秀" },
+      "xuất sắc": { vi: "Xuất sắc", en: "Excellent", zh: "优秀" },
+      "优秀": { vi: "Xuất sắc", en: "Excellent", zh: "优秀" },
+      fair: { vi: "Khá", en: "Fair", zh: "良好/尚可" },
+      "khá": { vi: "Khá", en: "Fair", zh: "良好/尚可" },
+      "尚可": { vi: "Khá", en: "Fair", zh: "良好/尚可" },
+      average: { vi: "Trung bình", en: "Average", zh: "一般" },
+      "trung bình": { vi: "Trung bình", en: "Average", zh: "一般" },
+      "一般": { vi: "Trung bình", en: "Average", zh: "一般" },
+      pass: { vi: "Đạt", en: "Pass", zh: "合格" },
+      "đạt": { vi: "Đạt", en: "Pass", zh: "合格" },
+      "合格": { vi: "Đạt", en: "Pass", zh: "合格" },
+      pending: { vi: "Chờ đánh giá", en: "Pending", zh: "待评估" },
+      "chờ đánh giá": { vi: "Chờ đánh giá", en: "Pending", zh: "待评估" },
+      "待评估": { vi: "Chờ đánh giá", en: "Pending", zh: "待评估" }
+    };
+    if (map[low]) return map[low][lang] || v;
+    return v;
+  }
+
+  function evalClass(val) {
+    const low = String(val || "").trim().toLowerCase();
+    if (["fair", "khá", "average", "trung bình", "pending", "chờ đánh giá", "尚可", "一般", "待评估"].includes(low)) return "eval-badge-fair";
+    if (["poor", "kém", "fail", "không đạt", "不合格", "差"].includes(low)) return "eval-badge-poor";
+    return "eval-badge-good";
+  }
+
+  function getActiveLang() {
+    const b = document.body.classList;
+    if (b.contains("mode-bizh")) return "bizh";
+    if (b.contains("mode-vi")) return "vi";
+    if (b.contains("mode-en")) return "en";
+    if (b.contains("mode-zh")) return "zh";
+    return "bi";
+  }
+
+  function setLanguage(mode, silent) {
+    document.body.classList.remove("mode-bi", "mode-bizh", "mode-vi", "mode-en", "mode-zh");
+    document.body.classList.add("mode-" + mode);
+    document.querySelectorAll("[data-lang]").forEach(btn => {
+      btn.classList.toggle("active", btn.dataset.lang === mode);
+    });
+    try { localStorage.setItem(LANG_KEY, mode); } catch (e) {}
+    renderTable();
+    updateTopbarTitle();
+    if (!silent) {
+      const names = {
+        bi: "Song ngữ Việt + Anh",
+        bizh: "Song ngữ Việt + Trung",
+        vi: "Tiếng Việt",
+        en: "English",
+        zh: "中文 (Tiếng Trung)"
+      };
+      showToast("Đã chuyển ngôn ngữ: " + (names[mode] || mode));
+    }
+  }
+
+  function renderEvalHtml(evalVal) {
+    const vi = translateEval(evalVal, "vi");
+    const en = translateEval(evalVal, "en");
+    const zh = translateEval(evalVal, "zh");
+    return `<span class="lang-en">${escHtml(en)}</span>`
+      + `<span class="lang-vi">${escHtml(vi)}</span>`
+      + `<span class="lang-zh">${escHtml(zh)}</span>`;
+  }
+
+  // Clean editable text extraction
+  function getCleanText(el) {
+    return (el.textContent || "").replace(/\u00a0/g, " ").replace(/\s+/g, " ").trim();
+  }
+
+  function renderToc() {
+    const toc = document.getElementById("tocList");
+    const totalRows = tableData.reduce((s, c) => s + c.items.length, 0);
+    document.getElementById("kpiCats").textContent = tableData.length;
+    document.getElementById("kpiRows").textContent = totalRows;
+    document.getElementById("sidebarCatBadge").textContent = tableData.length;
+    document.getElementById("sidebarPageChip").textContent = totalRows + " dòng";
+    document.getElementById("sidebarTotalSub").textContent = `${tableData.length} hạng mục · ${totalRows} đơn vị`;
+
+    toc.innerHTML = tableData.map((cat, idx) => {
+      const vi = escHtml(cat.work_vi);
+      const en = escHtml(cat.work_en);
+      const zh = escHtml(cat.work_zh);
+      return `<a href="#${cat.id}" class="toc-link toc-l1">
+        <span><span class="lang-vi">${idx + 1}. ${vi}</span><span class="lang-en">${idx + 1}. ${en}</span><span class="lang-zh">${idx + 1}. ${zh}</span></span>
+        <span class="toc-count">${cat.items.length}</span>
+      </a>`;
+    }).join("");
+
+    toc.querySelectorAll(".toc-link").forEach(link => {
+      link.addEventListener("click", () => {
+        if (window.innerWidth <= 960) document.getElementById("sidebar").classList.remove("mobile-open");
+      });
+    });
+  }
+
+  function renderTable() {
+    const tbody = document.getElementById("subconTbody");
+    const q = searchFilter.trim().toLowerCase();
+    const lang = getActiveLang();
+
+    const rowsHtml = [];
+    let visibleCount = 0;
+
+    tableData.forEach((cat, cIdx) => {
+      const catMatches = !q ||
+        (cat.work_vi || "").toLowerCase().includes(q) ||
+        (cat.work_en || "").toLowerCase().includes(q) ||
+        (cat.work_zh || "").toLowerCase().includes(q);
+
+      const items = q
+        ? cat.items.filter(it => catMatches || (it.name || "").toLowerCase().includes(q) || (it.eval || "").toLowerCase().includes(q))
+        : cat.items;
+
+      if (items.length === 0) return;
+
+      const span = items.length;
+      items.forEach((item, rIdx) => {
+        visibleCount++;
+        const realIdx = cat.items.findIndex(x => x.id === item.id);
+        const seqNo = realIdx >= 0 ? realIdx + 1 : rIdx + 1;
+        const evalRaw = item.eval || "Good";
+        const evalDisp = lang === "vi" ? translateEval(evalRaw, "vi")
+          : lang === "en" ? translateEval(evalRaw, "en")
+          : lang === "zh" ? translateEval(evalRaw, "zh")
+          : lang === "bizh" ? `${translateEval(evalRaw, "vi")} / ${translateEval(evalRaw, "zh")}`
+          : `${translateEval(evalRaw, "en")} / ${translateEval(evalRaw, "vi")}`;
+
+        let workTd = "";
+        if (rIdx === 0) {
+          workTd = `<td class="cell-work" rowspan="${span}" id="${cat.id}">
+            <div class="editable-cell lang-en" contenteditable="true" spellcheck="false" data-cat="${cat.id}" data-field="work_en">${escHtml(cat.work_en)}</div>
+            <div class="editable-cell work-sub-label lang-vi" contenteditable="true" spellcheck="false" data-cat="${cat.id}" data-field="work_vi">${escHtml(cat.work_vi)}</div>
+            <div class="editable-cell work-sub-label lang-zh" contenteditable="true" spellcheck="false" data-cat="${cat.id}" data-field="work_zh">${escHtml(cat.work_zh)}</div>
+            <div class="work-actions no-print">
+              <button type="button" class="mini-icon-btn js-add-row" data-cat="${cat.id}" title="Thêm nhà cung cấp vào hạng mục này">＋</button>
+              <button type="button" class="mini-icon-btn del js-del-cat" data-cat="${cat.id}" title="Xóa cả hạng mục này">🗑</button>
+            </div>
+          </td>`;
+        }
+
+        rowsHtml.push(`<tr data-cat="${cat.id}" data-row="${item.id}">
+          ${workTd}
+          <td class="cell-no">${seqNo}</td>
+          <td class="cell-name">
+            <div class="editable-cell js-edit-name" contenteditable="true" spellcheck="false" data-cat="${cat.id}" data-row="${item.id}">${escHtml(item.name)}</div>
+          </td>
+          <td class="cell-eval ${evalClass(evalRaw)}">
+            <div class="editable-cell js-edit-eval" contenteditable="true" spellcheck="false" data-cat="${cat.id}" data-row="${item.id}" title="Nhập: Good / Tốt / 良好 / Fair / Khá...">${escHtml(evalDisp)}</div>
+          </td>
+          <td class="cell-act no-print">
+            <button type="button" class="mini-icon-btn del js-del-row" data-cat="${cat.id}" data-row="${item.id}" title="Xóa hàng này (STT tự nhảy lại)">×</button>
+          </td>
+        </tr>`);
+      });
+    });
+
+    if (rowsHtml.length === 0) {
+      rowsHtml.push(`<tr><td colspan="5" style="text-align:center;padding:18px;color:#64748b;">Không tìm thấy kết quả phù hợp.</td></tr>`);
+    }
+
+    tbody.innerHTML = rowsHtml.join("");
+    renderToc();
+    bindTableEvents();
+
+    const searchCount = document.getElementById("searchCount");
+    searchCount.textContent = q ? `${visibleCount} dòng` : "";
+  }
+
+  function deleteRow(catId, rowId, reason) {
+    const cIdx = tableData.findIndex(c => c.id === catId);
+    if (cIdx < 0) return;
+    const cat = tableData[cIdx];
+    const rIdx = cat.items.findIndex(r => r.id === rowId);
+    if (rIdx < 0) return;
+
+    cat.items.splice(rIdx, 1);
+    let removedCat = false;
+    if (cat.items.length === 0) {
+      tableData.splice(cIdx, 1);
+      removedCat = true;
+    }
+    saveData();
+    renderTable();
+    showToast(removedCat
+      ? (reason || "Đã xóa hàng cuối & hạng mục trống")
+      : (reason || "Đã xóa hàng và tự động cập nhật lại STT"));
+  }
+
+  function bindTableEvents() {
+    const tbody = document.getElementById("subconTbody");
+
+    // Inline edit: Work category names (VI/EN/ZH)
+    tbody.querySelectorAll("[data-field^='work_']").forEach(el => {
+      el.addEventListener("blur", () => {
+        const cat = tableData.find(c => c.id === el.dataset.cat);
+        if (!cat) return;
+        const val = getCleanText(el);
+        const f = el.dataset.field;
+        if (cat[f] !== val) {
+          cat[f] = val || cat[f];
+          saveData();
+          renderToc();
+        }
+      });
+      el.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") { e.preventDefault(); el.blur(); }
+      });
+    });
+
+    // Inline edit: Supplier / Subcontractor name — AUTO-DELETE ROW WHEN CLEARED!
+    tbody.querySelectorAll(".js-edit-name").forEach(el => {
+      el.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          el.blur();
+        }
+      });
+      el.addEventListener("blur", () => {
+        const catId = el.dataset.cat;
+        const rowId = el.dataset.row;
+        const cat = tableData.find(c => c.id === catId);
+        if (!cat) return;
+        const row = cat.items.find(r => r.id === rowId);
+        if (!row) return;
+
+        const clean = getCleanText(el);
+        if (!clean) {
+          // Auto-delete empty row and renumber!
+          deleteRow(catId, rowId, "Đã xóa hàng trống và tự động đánh số lại");
+          return;
+        }
+        if (row.name !== clean) {
+          row.name = clean;
+          saveData();
+        }
+      });
+    });
+
+    // Inline edit: Evaluation
+    tbody.querySelectorAll(".js-edit-eval").forEach(el => {
+      el.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") { e.preventDefault(); el.blur(); }
+      });
+      el.addEventListener("blur", () => {
+        const cat = tableData.find(c => c.id === el.dataset.cat);
+        if (!cat) return;
+        const row = cat.items.find(r => r.id === el.dataset.row);
+        if (!row) return;
+        const clean = getCleanText(el);
+        if (clean) {
+          // If user typed a combined string like "Good / Tốt", keep first token for smart translation
+          const primary = clean.split("/")[0].trim();
+          row.eval = primary || clean;
+          saveData();
+          renderTable();
+        }
+      });
+    });
+
+    // 1-click delete row button
+    tbody.querySelectorAll(".js-del-row").forEach(btn => {
+      btn.addEventListener("click", () => {
+        deleteRow(btn.dataset.cat, btn.dataset.row);
+      });
+    });
+
+    // 1-click add row to category
+    tbody.querySelectorAll(".js-add-row").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const cat = tableData.find(c => c.id === btn.dataset.cat);
+        if (!cat) return;
+        const newId = "r-" + Date.now() + "-" + Math.floor(Math.random() * 1000);
+        cat.items.push({ id: newId, name: "Nhà cung cấp mới", eval: "Good" });
+        saveData();
+        renderTable();
+        const target = document.querySelector(`.js-edit-name[data-row="${newId}"]`);
+        if (target) {
+          target.focus();
+          // Select text for easy overwrite
+          try {
+            const range = document.createRange();
+            range.selectNodeContents(target);
+            const sel = window.getSelection();
+            sel.removeAllRanges();
+            sel.addRange(range);
+          } catch (_) {}
+        }
+        showToast("Đã thêm hàng mới (xóa nội dung để tự động xóa hàng)");
+      });
+    });
+
+    // Delete entire category
+    tbody.querySelectorAll(".js-del-cat").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const idx = tableData.findIndex(c => c.id === btn.dataset.cat);
+        if (idx < 0) return;
+        tableData.splice(idx, 1);
+        saveData();
+        renderTable();
+        showToast("Đã xóa hạng mục");
+      });
+    });
+  }
+
+  // ---- Language & View Mode ----
+  document.querySelectorAll("[data-lang]").forEach(btn => {
+    btn.addEventListener("click", () => setLanguage(btn.dataset.lang, false));
+  });
+  document.querySelectorAll("[data-view]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll("[data-view]").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      document.body.classList.remove("view-a4", "view-full");
+      document.body.classList.add("view-" + btn.dataset.view);
+    });
+  });
+
+  // ---- Sidebar Toggle ----
+  const sidebar = document.getElementById("sidebar");
+  document.getElementById("btnToggleSidebar").addEventListener("click", () => {
+    if (window.innerWidth <= 960) sidebar.classList.toggle("mobile-open");
+    else {
+      sidebar.classList.toggle("collapsed");
+      document.body.classList.toggle("sidebar-collapsed");
+    }
+  });
+
+  // ---- Live Search Filter ----
+  const searchInput = document.getElementById("searchInput");
+  searchInput.addEventListener("input", () => {
+    searchFilter = searchInput.value;
+    renderTable();
+  });
+  document.getElementById("btnSearchNext").addEventListener("click", () => searchInput.focus());
+  document.getElementById("btnSearchPrev").addEventListener("click", () => {
+    searchInput.value = "";
+    searchFilter = "";
+    renderTable();
+  });
+
+  // ---- Print ----
+  document.getElementById("btnPrint").addEventListener("click", () => {
+    if (typeof window.__cbcCanPrint === "function" && !window.__cbcCanPrint()) {
+      showToast("Chỉ Admin mới có quyền in / xuất PDF hồ sơ này");
+      return;
+    }
+    if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+    window.focus();
+    setTimeout(() => window.print(), 60);
+  });
+
+  // ---- Export CSV (Excel UTF-8 BOM) & JSON ----
+  document.getElementById("btnExportCsv").addEventListener("click", () => {
+    const lang = getActiveLang();
+    const lines = [["Work (EN)", "Hạng mục (VI)", "工程类别 (ZH)", "No./STT", "Suppliers / Subcontractors", "Evaluation"].map(v => `"${String(v).replace(/"/g, '""')}"`).join(",")];
+    tableData.forEach(cat => {
+      cat.items.forEach((it, idx) => {
+        const ev = lang === "zh" ? translateEval(it.eval, "zh") : lang === "vi" ? translateEval(it.eval, "vi") : it.eval;
+        lines.push([cat.work_en, cat.work_vi, cat.work_zh, idx + 1, it.name, ev].map(v => `"${String(v || "").replace(/"/g, '""')}"`).join(","));
+      });
+    });
+    const blob = new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "CBC_Suppliers_Subcontractors_List.csv";
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast("Đã xuất file CSV (mở trực tiếp bằng Excel)");
+  });
+
+  document.getElementById("btnExportJson").addEventListener("click", () => {
+    const payload = {
+      meta: projectMeta,
+      exportedAt: new Date().toISOString(),
+      categories: tableData
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "CBC_Suppliers_Subcontractors_List.json";
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast("Đã xuất dữ liệu JSON");
+  });
+
+  document.getElementById("btnResetTable").addEventListener("click", () => {
+    tableData = cloneDefaultData();
+    saveData();
+    searchFilter = "";
+    searchInput.value = "";
+    renderTable();
+    showToast("Đã khôi phục toàn bộ 24 hạng mục & 55 nhà cung cấp gốc");
+  });
+
+  // ---- Add Category Modal ----
+  const catModal = document.getElementById("catModal");
+  const openCatModal = () => {
+    document.getElementById("newCatVi").value = "";
+    document.getElementById("newCatEn").value = "";
+    document.getElementById("newCatZh").value = "";
+    document.getElementById("newCatSupplier").value = "";
+    document.getElementById("newCatEval").value = "Good";
+    catModal.classList.add("open");
+  };
+  const closeCatModal = () => catModal.classList.remove("open");
+  document.getElementById("btnAddCategory").addEventListener("click", openCatModal);
+  document.getElementById("btnCloseCatModal").addEventListener("click", closeCatModal);
+  document.getElementById("btnCancelCatModal").addEventListener("click", closeCatModal);
+  catModal.addEventListener("click", (e) => { if (e.target === catModal) closeCatModal(); });
+  document.getElementById("btnConfirmAddCat").addEventListener("click", () => {
+    const vi = document.getElementById("newCatVi").value.trim();
+    const en = document.getElementById("newCatEn").value.trim();
+    const zh = document.getElementById("newCatZh").value.trim();
+    const sup = document.getElementById("newCatSupplier").value.trim();
+    const ev = document.getElementById("newCatEval").value.trim() || "Good";
+    if (!vi && !en && !zh) {
+      showToast("Vui lòng nhập tên hạng mục");
+      return;
+    }
+    const newCatId = "cat-" + Date.now();
+    tableData.push({
+      id: newCatId,
+      work_vi: vi || en || zh,
+      work_en: en || vi || zh,
+      work_zh: zh || en || vi,
+      items: [{ id: "r-" + Date.now(), name: sup || "Nhà cung cấp mới", eval: ev }]
+    });
+    saveData();
+    closeCatModal();
+    renderTable();
+    showToast("Đã thêm hạng mục mới");
+  });
+
+  // ---- Editable Project Metadata & Logo Modal ----
+  const DEFAULT_LOGO = SHARED_ASSETS.clientLogo;
+  const DEFAULT_COVER_IMG = SHARED_ASSETS.coverArch;
+  const topbarClientLogo = document.getElementById("topbarClientLogo");
+  const modalClientLogoPreview = document.getElementById("modalClientLogoPreview");
+  const modalCoverImgPreview = document.getElementById("modalCoverImgPreview");
+  const topbarProjectTitle = document.getElementById("topbarProjectTitle");
+  const clientLogoInput = document.getElementById("clientLogoInput");
+  const coverImgInput = document.getElementById("coverImgInput");
+  const projectModal = document.getElementById("projectModal");
+
+  function updateTopbarTitle() {
+    const pName = (projectMeta.project || "CBC").trim();
+    const lang = getActiveLang();
+    const titleLabel = lang === "zh" ? "供应商及分包商名单"
+      : lang === "en" ? "List of Suppliers & Subcontractors"
+      : "Danh sách NCC & Nhà thầu phụ";
+    topbarProjectTitle.textContent = pName + " — " + titleLabel;
+    document.title = "CBC Hồ Sơ Số — " + pName + " (" + titleLabel + ")";
+  }
+
+  function applyProjectMeta(sourceEl) {
+    document.querySelectorAll(".js-meta-project").forEach(el => { if (el !== sourceEl) el.textContent = projectMeta.project; });
+    document.querySelectorAll(".js-meta-package").forEach(el => { if (el !== sourceEl) el.textContent = projectMeta.package; });
+    document.querySelectorAll(".js-meta-location").forEach(el => { if (el !== sourceEl) el.textContent = projectMeta.location; });
+    document.querySelectorAll(".js-meta-client").forEach(el => { if (el !== sourceEl) el.textContent = projectMeta.client; });
+    document.querySelectorAll(".js-meta-date").forEach(el => { if (el !== sourceEl) el.textContent = projectMeta.date; });
+
+    const logoSrc = projectMeta.logo || DEFAULT_LOGO;
+    document.querySelectorAll(".js-cover-client-logo").forEach(img => { img.src = logoSrc; });
+    topbarClientLogo.src = logoSrc;
+    modalClientLogoPreview.src = logoSrc;
+
+    const covSrc = projectMeta.coverImg || DEFAULT_COVER_IMG;
+    document.querySelectorAll(".cover-arch-asset").forEach(el => { el.setAttribute("href", covSrc); });
+    modalCoverImgPreview.src = covSrc;
+
+    updateTopbarTitle();
+  }
+
+  function bindInlineMeta(selector, key) {
+    document.querySelectorAll(selector).forEach(el => {
+      el.addEventListener("input", () => {
+        projectMeta[key] = el.textContent.trim();
+        saveMeta();
+        applyProjectMeta(el);
+      });
+      el.addEventListener("blur", () => {
+        projectMeta[key] = el.textContent.trim();
+        saveMeta();
+        applyProjectMeta(null);
+      });
+    });
+  }
+  bindInlineMeta(".js-meta-project", "project");
+  bindInlineMeta(".js-meta-package", "package");
+  bindInlineMeta(".js-meta-location", "location");
+  bindInlineMeta(".js-meta-client", "client");
+  bindInlineMeta(".js-meta-date", "date");
+
+  function compressUploadImage(file, maxW, mime, quality, cb) {
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      const img = new Image();
+      img.onload = () => {
+        const scale = img.width > maxW ? (maxW / img.width) : 1;
+        const w = Math.max(1, Math.round(img.width * scale));
+        const h = Math.max(1, Math.round(img.height * scale));
+        const c = document.createElement("canvas");
+        c.width = w; c.height = h;
+        c.getContext("2d").drawImage(img, 0, 0, w, h);
+        try { cb(c.toDataURL(mime, quality)); } catch (_) { cb(ev.target.result); }
+      };
+      img.onerror = () => cb(ev.target.result);
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  document.querySelectorAll(".js-client-logo-dropzone").forEach(dz => {
+    dz.addEventListener("click", () => clientLogoInput.click());
+  });
+  document.getElementById("btnModalUploadLogo").addEventListener("click", () => clientLogoInput.click());
+  clientLogoInput.addEventListener("change", (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    compressUploadImage(file, 360, "image/png", 0.9, (dataUrl) => {
+      projectMeta.logo = dataUrl;
+      saveMeta();
+      applyProjectMeta(null);
+      showToast("Đã cập nhật & đồng bộ Logo Chủ đầu tư");
+    });
+    clientLogoInput.value = "";
+  });
+  document.getElementById("btnModalResetLogo").addEventListener("click", () => {
+    projectMeta.logo = "";
+    saveMeta();
+    applyProjectMeta(null);
+    showToast("Đã khôi phục logo mặc định");
+  });
+
+  document.getElementById("btnModalUploadCoverImg").addEventListener("click", () => coverImgInput.click());
+  coverImgInput.addEventListener("change", (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    compressUploadImage(file, 1200, "image/jpeg", 0.78, (dataUrl) => {
+      projectMeta.coverImg = dataUrl;
+      saveMeta();
+      applyProjectMeta(null);
+      showToast("Đã cập nhật ảnh bìa");
+    });
+    coverImgInput.value = "";
+  });
+  document.getElementById("btnModalResetCoverImg").addEventListener("click", () => {
+    projectMeta.coverImg = "";
+    saveMeta();
+    applyProjectMeta(null);
+    showToast("Đã khôi phục ảnh bìa mặc định");
+  });
+
+  function openProjectModal() {
+    document.getElementById("mProject").value = projectMeta.project;
+    document.getElementById("mPackage").value = projectMeta.package;
+    document.getElementById("mLocation").value = projectMeta.location;
+    document.getElementById("mClient").value = projectMeta.client;
+    document.getElementById("mDate").value = projectMeta.date;
+    modalClientLogoPreview.src = projectMeta.logo || DEFAULT_LOGO;
+    modalCoverImgPreview.src = projectMeta.coverImg || DEFAULT_COVER_IMG;
+    projectModal.classList.add("open");
+  }
+  function closeProjectModal() { projectModal.classList.remove("open"); }
+
+  document.getElementById("btnOpenProjectModal").addEventListener("click", openProjectModal);
+  document.getElementById("btnCloseProjectModal").addEventListener("click", closeProjectModal);
+  projectModal.addEventListener("click", (e) => { if (e.target === projectModal) closeProjectModal(); });
+  document.getElementById("btnSaveProjectModal").addEventListener("click", () => {
+    projectMeta.project = document.getElementById("mProject").value.trim() || DEFAULT_META.project;
+    projectMeta.package = document.getElementById("mPackage").value.trim() || DEFAULT_META.package;
+    projectMeta.location = document.getElementById("mLocation").value.trim() || DEFAULT_META.location;
+    projectMeta.client = document.getElementById("mClient").value.trim() || DEFAULT_META.client;
+    projectMeta.date = document.getElementById("mDate").value.trim() || DEFAULT_META.date;
+    saveMeta();
+    applyProjectMeta(null);
+    closeProjectModal();
+    showToast("Đã lưu & đồng bộ thông tin dự án");
+  });
+  document.getElementById("btnResetProjectMeta").addEventListener("click", () => {
+    projectMeta = Object.assign({}, DEFAULT_META);
+    saveMeta();
+    applyProjectMeta(null);
+    openProjectModal();
+    showToast("Đã khôi phục thông tin dự án gốc");
+  });
+
+  // ---- Host Dashboard Bridge (CBC Tender Dashboard Integration) ----
+  let _hostProjectSlug = "";
+  let _hostIsAdmin = !(window.parent && window.parent !== window);
+  function _applyAdminPrintState() {
+    document.body.classList.toggle("cbc-viewer-mode", !_hostIsAdmin);
+    document.querySelectorAll(".editable-cell, .js-meta-project, .js-meta-package, .js-meta-location, .js-meta-client, .js-meta-date").forEach(function(el) {
+      el.setAttribute("contenteditable", _hostIsAdmin ? "true" : "false");
+    });
+  }
+  window.__cbcCanPrint = function() { return !!_hostIsAdmin; };
+  _applyAdminPrintState();
+
+  window.addEventListener("keydown", function(e) {
+    if ((e.ctrlKey || e.metaKey) && (e.key === "p" || e.key === "P")) {
+      if (!_hostIsAdmin) {
+        e.preventDefault();
+        showToast("Chỉ Admin mới có quyền in / xuất PDF hồ sơ này");
+      }
+    }
+  });
+  function _slugSuffix() {
+    return _hostProjectSlug ? ("_" + _hostProjectSlug) : "";
+  }
+
+  const _origSaveMeta = saveMeta;
+  saveMeta = function() {
+    try { localStorage.setItem(META_KEY + _slugSuffix(), JSON.stringify(projectMeta)); } catch (e) {}
+    if (!_hostProjectSlug) _origSaveMeta();
+  };
+
+  const _origSaveData = saveData;
+  saveData = function() {
+    try { localStorage.setItem(DATA_KEY + _slugSuffix(), JSON.stringify(tableData)); } catch (e) {}
+    if (!_hostProjectSlug) _origSaveData();
+    try {
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({
+          type: "cbc-sub01-state-changed",
+          projectSlug: _hostProjectSlug,
+          sub01State: { meta: projectMeta, data: tableData, lang: getActiveLang() }
+        }, "*");
+      }
+    } catch (e) {}
+  };
+
+  function syncHostMetaFromDashboard(meta) {
+    if (!meta || typeof meta !== "object") return;
+    if (typeof meta.isAdmin === "boolean") {
+      _hostIsAdmin = meta.isAdmin;
+      _applyAdminPrintState();
+    }
+    const newSlug = meta.projectSlug ? String(meta.projectSlug) : "";
+    const slugChanged = newSlug !== _hostProjectSlug;
+    _hostProjectSlug = newSlug;
+
+    // Load per-project saved tableData if slug changed
+    if (slugChanged) {
+      let loadedData = null;
+      if (meta.sub01Data && Array.isArray(meta.sub01Data.data) && meta.sub01Data.data.length) {
+        loadedData = JSON.parse(JSON.stringify(meta.sub01Data.data));
+      } else {
+        try {
+          const raw = localStorage.getItem(DATA_KEY + _slugSuffix());
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed)) loadedData = parsed;
+          }
+        } catch (e) {}
+      }
+      tableData = loadedData || cloneDefaultData();
+      if (meta.sub01Data && meta.sub01Data.lang && ["bi", "bizh", "vi", "en", "zh"].includes(meta.sub01Data.lang)) {
+        setLanguage(meta.sub01Data.lang, true);
+      }
+    }
+
+    // Check if user saved custom meta for this project slug
+    let customMeta = null;
+    try {
+      const mRaw = localStorage.getItem(META_KEY + _slugSuffix());
+      if (mRaw) {
+        const parsed = JSON.parse(mRaw);
+        if (parsed && typeof parsed === "object") customMeta = parsed;
+      }
+    } catch (e) {}
+
+    // Always sync authoritative host fields when provided
+    const nextMeta = Object.assign({}, DEFAULT_META, customMeta || {});
+    if (meta.project) nextMeta.project = String(meta.project).trim();
+    if (meta.package) nextMeta.package = String(meta.package).trim();
+    if (meta.location) nextMeta.location = String(meta.location).trim();
+    if (meta.client) nextMeta.client = String(meta.client).trim();
+    if (meta.date) nextMeta.date = String(meta.date).trim();
+    if (meta.clientLogo) nextMeta.logo = String(meta.clientLogo);
+    projectMeta = nextMeta;
+
+    applyProjectMeta(null);
+    if (slugChanged) renderTable();
+  }
+
+  window.cbcHostBridge = {
+    syncHostMeta: syncHostMetaFromDashboard,
+    printActive: function() {
+      if (!_hostIsAdmin) { showToast("Chỉ Admin mới có quyền in / xuất PDF hồ sơ này"); return; }
+      if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+      window.focus();
+      setTimeout(function() { window.print(); }, 60);
+    },
+    getState: function() { return { meta: projectMeta, data: tableData, lang: getActiveLang() }; }
+  };
+
+  window.addEventListener("message", function(ev) {
+    const d = ev && ev.data;
+    if (!d || typeof d !== "object") return;
+    if (d.type === "cbc-host-sync" && d.meta) {
+      syncHostMetaFromDashboard(d.meta);
+    } else if (d.type === "cbc-host-print") {
+      if (!_hostIsAdmin) { showToast("Chỉ Admin mới có quyền in / xuất PDF hồ sơ này"); return; }
+      window.print();
+    }
+  });
+
+  const _origRenderTable = renderTable;
+  renderTable = function() {
+    _origRenderTable();
+    _applyAdminPrintState();
+  };
+
+  // ---- Init ----
+  loadState();
+  applyProjectMeta(null);
+  renderTable();
+  try {
+    if (window.parent && window.parent !== window) {
+      window.parent.postMessage({ type: "cbc-dossier-ready", frameName: "narrativeSub01Frame" }, "*");
+    }
+  } catch (e) {}
+})();
+</script>
+</body>
+</html>

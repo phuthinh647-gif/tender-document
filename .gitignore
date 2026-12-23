@@ -1,0 +1,15 @@
+# OS & Editor temporary files
+.DS_Store
+Thumbs.db
+desktop.ini
+*.tmp
+*.bak
+*.swp
+*.log
+
+# Local environment & Vercel CLI
+.env
+.env.local
+.env.*.local
+.vercel/
+node_modules/

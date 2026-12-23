@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 80" width="260" height="80">
+  <rect x="4" y="8" width="64" height="64" rx="12" fill="#003c73"/>
+  <rect x="4" y="56" width="64" height="16" rx="0" fill="#e6302e" opacity="0.92"/>
+  <text x="36" y="45" font-family="Arial, sans-serif" font-size="24" font-weight="800" fill="#ffffff" text-anchor="middle" letter-spacing="1">CTP</text>
+  <text x="82" y="34" font-family="Arial, sans-serif" font-size="18" font-weight="800" fill="#003c73" letter-spacing="0.4">CTP NHON TRACH</text>
+  <text x="82" y="54" font-family="Arial, sans-serif" font-size="11.5" font-weight="600" fill="#475569" letter-spacing="0.3">LIMITED LIABILITY COMPANY</text>
+  <text x="82" y="68" font-family="Arial, sans-serif" font-size="9.5" fill="#94a3b8">Phase 1 · Click to upload logo</text>
+</svg>
