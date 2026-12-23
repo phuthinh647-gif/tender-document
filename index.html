@@ -1042,7 +1042,9 @@
       body[data-print-mode="mob"] .print-show { display: block !important; }
       body[data-print-mode="mob"] .print-break-before { page-break-before: auto; break-before: auto; }
       body[data-print-mode="mob"] .holiday-hatch { background-image: none !important; background-color: rgba(254, 226, 226, 0.55) !important; }
-      body[data-print-mode="mob"] .rainy-hatch { background-image: none !important; background-color: rgba(224, 242, 254, 0.45) !important; }
+      body[data-print-mode="mob"] .rainy-hatch { background-image: none !important; }
+      body[data-print-mode="mob"] #ganttContainer .rainy-hatch,
+      body[data-print-mode="mob"] .mx-zero-rainy { background-color: rgba(224, 242, 254, 0.45) !important; }
       body[data-print-mode="mob"] .custom-scroll,
       body[data-print-mode="mob"] .overflow-x-auto { overflow: visible !important; }
       body[data-print-mode="mob"] .print-repeat-header { display: table-header-group !important; }
@@ -1129,7 +1131,172 @@
         page-break-after: always !important;
         break-after: page !important;
       }
-      body[data-print-mode="mob"] #tab-matrix > div {
+      body[data-print-mode="mob"] #tab-matrix.has-print-pages > .matrix-screen-card {
+        display: none !important;
+      }
+      body[data-print-mode="mob"] #tab-matrix.has-print-pages > #matrixPrintPages {
+        display: block !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+      body[data-print-mode="mob"] .matrix-print-page {
+        display: flex !important;
+        flex-direction: column !important;
+        height: 222mm !important;
+        max-height: 222mm !important;
+        box-sizing: border-box !important;
+        padding: 8px 10px 9px 10px !important;
+        background: #ffffff !important;
+        border: 1px solid #cbd5e1 !important;
+        border-radius: 10px !important;
+        overflow: hidden !important;
+        page-break-after: always !important;
+        break-after: page !important;
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+      }
+      body[data-print-mode="mob"] .matrix-print-page:last-child {
+        page-break-after: auto !important;
+        break-after: auto !important;
+      }
+      body[data-print-mode="mob"] .matrix-print-head {
+        flex: 0 0 auto !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: space-between !important;
+        gap: 10px !important;
+        margin-bottom: 6px !important;
+      }
+      body[data-print-mode="mob"] .matrix-print-head h3 {
+        font-size: 13px !important;
+        font-weight: 800 !important;
+        color: #0b1f3a !important;
+        line-height: 1.25 !important;
+        margin: 0 !important;
+      }
+      body[data-print-mode="mob"] .matrix-print-badge {
+        font-size: 9.5px !important;
+        font-weight: 700 !important;
+        color: #1e40af !important;
+        background: #eff6ff !important;
+        border: 1px solid #bfdbfe !important;
+        border-radius: 999px !important;
+        padding: 2px 9px !important;
+        white-space: nowrap !important;
+      }
+      body[data-print-mode="mob"] .matrix-print-table-wrap {
+        flex: 1 1 auto !important;
+        min-height: 0 !important;
+        display: flex !important;
+        flex-direction: column !important;
+        border: 1px solid #cbd5e1 !important;
+        border-radius: 8px !important;
+        overflow: hidden !important;
+      }
+      body[data-print-mode="mob"] table.matrix-print-table {
+        width: 100% !important;
+        height: var(--mx-table-h, 100%) !important;
+        border-collapse: collapse !important;
+        table-layout: fixed !important;
+      }
+      body[data-print-mode="mob"] table.matrix-print-table thead tr {
+        background: linear-gradient(90deg, #0b2459 0%, #1d4ed8 100%) !important;
+        color: #ffffff !important;
+        height: 30px !important;
+      }
+      body[data-print-mode="mob"] table.matrix-print-table th {
+        padding: 3px 2px !important;
+        border-right: 1px solid rgba(255, 255, 255, 0.16) !important;
+        border-bottom: 1px solid #0b2459 !important;
+        text-align: center !important;
+        vertical-align: middle !important;
+        line-height: 1.15 !important;
+      }
+      body[data-print-mode="mob"] table.matrix-print-table th:first-child,
+      body[data-print-mode="mob"] table.matrix-print-table td:first-child {
+        width: var(--mx-col1-w, 185px) !important;
+        text-align: left !important;
+        padding-left: 8px !important;
+        padding-right: 6px !important;
+      }
+      body[data-print-mode="mob"] table.matrix-print-table th .mx-wk {
+        font-size: var(--mx-fs-th, 9px) !important;
+        font-weight: 700 !important;
+      }
+      body[data-print-mode="mob"] table.matrix-print-table th .mx-dt {
+        font-size: var(--mx-fs-th-sub, 7.8px) !important;
+        color: #bae6fd !important;
+        font-weight: 500 !important;
+      }
+      body[data-print-mode="mob"] table.matrix-print-table th.mx-hol-th {
+        background: #be123c !important;
+      }
+      body[data-print-mode="mob"] table.matrix-print-table td {
+        padding: var(--mx-pad-y, 3px) 2px !important;
+        border-right: 1px solid #e2e8f0 !important;
+        border-bottom: 1px solid #e2e8f0 !important;
+        vertical-align: middle !important;
+        text-align: center !important;
+        word-wrap: break-word !important;
+        overflow-wrap: break-word !important;
+      }
+      body[data-print-mode="mob"] table.matrix-print-table tbody tr:last-child td {
+        border-bottom: none !important;
+      }
+      body[data-print-mode="mob"] table.matrix-print-table tr.mx-summary-row {
+        height: 26px !important;
+      }
+      body[data-print-mode="mob"] table.matrix-print-table tr.mx-summary-row td {
+        padding: 3.5px 2px !important;
+        font-weight: 800 !important;
+        font-size: var(--mx-fs-num, 9.8px) !important;
+      }
+      body[data-print-mode="mob"] table.matrix-print-table tr.mx-summary-row td:first-child {
+        font-size: var(--mx-fs-sub, 9px) !important;
+        padding-left: 8px !important;
+      }
+      body[data-print-mode="mob"] table.matrix-print-table tr.mx-cont-row {
+        height: 20px !important;
+      }
+      body[data-print-mode="mob"] table.matrix-print-table tr.mx-cont-row td {
+        padding: 2px 8px !important;
+        font-size: 8.5px !important;
+        font-weight: 700 !important;
+        font-style: italic !important;
+        text-align: left !important;
+      }
+      body[data-print-mode="mob"] table.matrix-print-table .mx-role-vi {
+        font-size: var(--mx-fs-title, 10px) !important;
+        font-weight: 700 !important;
+        color: #0f172a !important;
+        line-height: 1.22 !important;
+      }
+      body[data-print-mode="mob"] table.matrix-print-table .mx-role-en {
+        font-size: var(--mx-fs-sub, 8.8px) !important;
+        font-weight: 600 !important;
+        line-height: 1.2 !important;
+        margin-top: 1px !important;
+      }
+      body[data-print-mode="mob"] table.matrix-print-table .mx-role-grp {
+        font-size: var(--mx-fs-grp, 8px) !important;
+        color: #64748b !important;
+        line-height: 1.15 !important;
+        margin-top: 1px !important;
+        white-space: nowrap !important;
+        overflow: hidden !important;
+        text-overflow: ellipsis !important;
+      }
+      body[data-print-mode="mob"] table.matrix-print-table .mx-val {
+        font-size: var(--mx-fs-num, 9.8px) !important;
+        font-weight: 700 !important;
+        font-variant-numeric: tabular-nums !important;
+        line-height: 1 !important;
+      }
+      body[data-print-mode="mob"] table.matrix-print-table .mx-val-zero {
+        color: #94a3b8 !important;
+        font-weight: 500 !important;
+      }
+      body[data-print-mode="mob"] #tab-matrix > .matrix-screen-card {
         padding: 8px 10px !important;
         border-radius: 10px !important;
       }
@@ -2839,7 +3006,7 @@
 
     <!-- ==================== TAB 2: INTERACTIVE MATRIX & HEATMAP ==================== -->
     <section id="tab-matrix" class="tab-panel hidden space-y-4 print-show print-break-before">
-      <div class="bg-white rounded-xl p-4 sm:p-5 shadow-sm border border-slate-200/80">
+      <div class="matrix-screen-card bg-white rounded-xl p-4 sm:p-5 shadow-sm border border-slate-200/80">
         <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 mb-4">
           <div>
             <h3 data-i18n="matrixTitle" class="text-base font-bold text-slate-900">Bảng Chi Tiết Huy Động Nhân Lực / Manpower Detail</h3>
@@ -2861,6 +3028,8 @@
           <table id="matrixTable" class="w-full text-left border-collapse text-xs"></table>
         </div>
       </div>
+      <!-- Bản in A3 tự động chia đều 2 trang khi tăng/giảm dòng (chỉ hiện khi In PDF) -->
+      <div id="matrixPrintPages" class="hidden"></div>
     </section>
 
     <!-- ==================== TAB 3: EQUIPMENT GANTT CHART ==================== -->
@@ -12990,6 +13159,190 @@ CREATE POLICY "Admin Write" ON tender_projects FOR ALL TO authenticated USING (t
       }
     }
 
+    function buildBalancedMatrixPrintPages() {
+      const tabMatrix = document.getElementById('tab-matrix');
+      const host = document.getElementById('matrixPrintPages');
+      if (!tabMatrix || !host) return;
+      try {
+        if (document.activeElement && document.activeElement.classList && document.activeElement.classList.contains('matrix-input')) {
+          document.activeElement.blur();
+        }
+        const periods = generatePeriods();
+        const metrics = computeMetrics(periods);
+        const maxStaffCell = Math.max(1, ...(state.staffRoles || []).flatMap(r => r.values || []));
+        const maxWorkerCell = Math.max(1, ...(state.workerTrades || []).flatMap(w => w.values || []));
+
+        const allRows = [];
+        allRows.push({ kind: 'summaryA', label: t('matrixRowStaff'), totals: metrics.staffTotals });
+        (state.staffRoles || []).forEach(role => allRows.push({ kind: 'staff', role }));
+        const summaryBIndex = allRows.length;
+        allRows.push({ kind: 'summaryB', label: t('matrixRowWorkers'), totals: metrics.workerTotals });
+        (state.workerTrades || []).forEach(trade => allRows.push({ kind: 'worker', trade }));
+
+        const N = allRows.length;
+        if (!N) {
+          host.innerHTML = '';
+          tabMatrix.classList.remove('has-print-pages');
+          return;
+        }
+
+        // Quy tắc chia trang thông minh:
+        // - <= 10 dòng: gói gọn sắc nét trên 1 trang A3 đầy đặn
+        // - 11..44 dòng: luôn giãn đều đúng 2 trang A3 cân đối khi tăng/giảm dòng (không bao giờ rơi 1-2 dòng lẻ)
+        // - > 44 dòng: chia đều 3+ trang để không bị cắt dòng
+        const pageCount = N <= 10 ? 1 : (N <= 44 ? 2 : Math.ceil(N / 22));
+        let chunks = [];
+        if (pageCount === 1) {
+          chunks = [allRows.slice()];
+        } else if (pageCount === 2) {
+          let splitIdx = Math.ceil(N / 2);
+          // Tránh để dòng tiêu đề mục B nằm trơ trọi ở cuối Trang 1
+          if (summaryBIndex === splitIdx - 1) {
+            splitIdx = summaryBIndex;
+          } else if (Math.abs(summaryBIndex - splitIdx) <= 1 && summaryBIndex >= 4 && (N - summaryBIndex) >= 4) {
+            // Nếu ranh giới mục A/B ngay sát điểm giữa (±1 dòng), tách đúng tại mục B cho đẹp bố cục
+            splitIdx = summaryBIndex;
+          }
+          chunks = [allRows.slice(0, splitIdx), allRows.slice(splitIdx)];
+        } else {
+          let start = 0;
+          for (let p = 0; p < pageCount; p++) {
+            const remPages = pageCount - p;
+            let count = Math.ceil((N - start) / remPages);
+            let end = Math.min(N, start + count);
+            if (p < pageCount - 1 && summaryBIndex === end - 1 && end - start > 2) {
+              end = summaryBIndex;
+            }
+            chunks.push(allRows.slice(start, end));
+            start = end;
+          }
+        }
+
+        // Thêm thanh phụ tiếp nối mảnh nếu 1 khối (A hoặc B) vắt sang trang kế tiếp
+        const finalChunks = chunks.map((chunk, pageIdx) => {
+          if (pageIdx === 0 || !chunk.length) return chunk;
+          const first = chunk[0];
+          if (first.kind === 'staff') {
+            return [{ kind: 'contA', label: `${t('matrixRowStaff')} (tiếp theo / cont.)` }, ...chunk];
+          }
+          if (first.kind === 'worker') {
+            return [{ kind: 'contB', label: `${t('matrixRowWorkers')} (tiếp theo / cont.)` }, ...chunk];
+          }
+          return chunk;
+        });
+
+        const maxRowsPerPage = Math.max(...finalChunks.map(c => c.length));
+        const col1W = periods.length > 26 ? '160px' : (periods.length > 20 ? '186px' : '212px');
+
+        // Tự động chỉnh cỡ chữ & padding đồng nhất giữa các trang theo mật độ dòng
+        let fsTitle = '10px', fsSub = '8.8px', fsGrp = '8px', fsNum = '9.8px', fsTh = '8.8px', fsThSub = '7.6px', padY = '3.5px';
+        if (maxRowsPerPage <= 10) {
+          fsTitle = '11px'; fsSub = '9.5px'; fsGrp = '8.5px'; fsNum = '10.6px'; fsTh = '9.2px'; fsThSub = '8px'; padY = '5px';
+        } else if (maxRowsPerPage <= 13) {
+          fsTitle = '10px'; fsSub = '8.8px'; fsGrp = '8px'; fsNum = '9.8px'; fsTh = '8.8px'; fsThSub = '7.6px'; padY = '3.5px';
+        } else if (maxRowsPerPage <= 17) {
+          fsTitle = '9px'; fsSub = '8px'; fsGrp = '7.4px'; fsNum = '9px'; fsTh = '8.4px'; fsThSub = '7.2px'; padY = '2.2px';
+        } else {
+          fsTitle = '8.2px'; fsSub = '7.4px'; fsGrp = '6.8px'; fsNum = '8.2px'; fsTh = '7.8px'; fsThSub = '6.8px'; padY = '1.3px';
+        }
+
+        // Giãn đều chiều cao bảng theo trang A3 (khống chế chiều cao tối đa hợp lý nếu quá ít dòng để tránh bị thưa quá mức)
+        const tableH = maxRowsPerPage >= 8 ? '100%' : `${Math.min(204, maxRowsPerPage * 26 + 18)}mm`;
+        const cssVars = `--mx-col1-w:${col1W};--mx-fs-title:${fsTitle};--mx-fs-sub:${fsSub};--mx-fs-grp:${fsGrp};--mx-fs-num:${fsNum};--mx-fs-th:${fsTh};--mx-fs-th-sub:${fsThSub};--mx-pad-y:${padY};--mx-table-h:${tableH};`;
+
+        const theadHtml = `
+          <thead>
+            <tr>
+              <th>${t('matrixColRole')}</th>
+              ${periods.map(p => `
+                <th class="${p.isHoliday ? 'mx-hol-th' : ''}">
+                  <div class="mx-wk">${p.weekLabel}</div>
+                  <div class="mx-dt">${p.dateLabel}</div>
+                </th>
+              `).join('')}
+            </tr>
+          </thead>
+        `;
+
+        const renderRowHtml = (item) => {
+          if (item.kind === 'summaryA') {
+            return `
+              <tr class="mx-summary-row" style="background:#e0f2fe !important; color:#0c4a6e !important;">
+                <td>${item.label}</td>
+                ${item.totals.map((v, i) => `<td class="${periods[i].isHoliday ? 'holiday-hatch' : ''}" style="${periods[i].isHoliday ? 'color:#be123c !important;' : ''}">${v}</td>`).join('')}
+              </tr>
+            `;
+          }
+          if (item.kind === 'summaryB') {
+            return `
+              <tr class="mx-summary-row" style="background:#fef3c7 !important; color:#78350f !important;">
+                <td>${item.label}</td>
+                ${item.totals.map((v, i) => `<td class="${periods[i].isHoliday ? 'holiday-hatch' : ''}" style="${periods[i].isHoliday ? 'color:#be123c !important;' : ''}">${v}</td>`).join('')}
+              </tr>
+            `;
+          }
+          if (item.kind === 'contA') {
+            return `<tr class="mx-cont-row" style="background:#f0f9ff !important; color:#0369a1 !important;"><td colspan="${periods.length + 1}">${item.label}</td></tr>`;
+          }
+          if (item.kind === 'contB') {
+            return `<tr class="mx-cont-row" style="background:#fffbeb !important; color:#b45309 !important;"><td colspan="${periods.length + 1}">${item.label}</td></tr>`;
+          }
+          const isStaff = item.kind === 'staff';
+          const obj = isStaff ? item.role : item.trade;
+          const parts = roleNameParts(obj);
+          const maxCell = isStaff ? maxStaffCell : maxWorkerCell;
+          const vals = Array.isArray(obj.values) ? obj.values : [];
+          return `
+            <tr>
+              <td>
+                <div class="mx-role-vi">${escapeHtml(parts[0])}</div>
+                ${parts[1] ? `<div class="mx-role-en" style="color:${isStaff ? '#0369a1' : '#b45309'};">${escapeHtml(parts[1])}</div>` : ''}
+                ${isStaff && obj.group ? `<div class="mx-role-grp">${escapeHtml(roleGroupDisplay(obj.group))}</div>` : ''}
+              </td>
+              ${periods.map((p, pIdx) => {
+                const val = Number(vals[pIdx] || 0);
+                const heatStyle = p.isHoliday ? '' : getHeatColor(val, maxCell, isStaff);
+                const zeroRainyCls = (!p.isHoliday && p.isRainy && val === 0) ? 'mx-zero-rainy' : '';
+                return `<td class="${p.isHoliday ? 'holiday-hatch' : zeroRainyCls}" style="${heatStyle}"><span class="mx-val ${val === 0 ? 'mx-val-zero' : ''}">${val}</span></td>`;
+              }).join('')}
+            </tr>
+          `;
+        };
+
+        const totalPages = finalChunks.length;
+        const baseTitle = t('matrixTitle') || 'Bảng Chi Tiết Huy Động Nhân Lực / Manpower Detail';
+        host.innerHTML = finalChunks.map((chunk, idx) => {
+          const dataRowCount = chunk.filter(r => r.kind === 'staff' || r.kind === 'worker').length;
+          const pageTitle = idx === 0 ? baseTitle : `${baseTitle} (Tiếp theo / Cont.)`;
+          const badge = totalPages > 1
+            ? `Trang ${idx + 1}/${totalPages} • ${dataRowCount} vị trí`
+            : `${dataRowCount} vị trí nhân sự`;
+          return `
+            <div class="matrix-print-page" style="${cssVars}">
+              <div class="matrix-print-head">
+                <h3>${escapeHtml(pageTitle)}</h3>
+                <span class="matrix-print-badge">${escapeHtml(badge)}</span>
+              </div>
+              <div class="matrix-print-table-wrap">
+                <table class="matrix-print-table">
+                  ${theadHtml}
+                  <tbody>
+                    ${chunk.map(renderRowHtml).join('')}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        tabMatrix.classList.add('has-print-pages');
+      } catch (err) {
+        console.warn('[Matrix Print] Balanced pagination fallback:', err);
+        host.innerHTML = '';
+        tabMatrix.classList.remove('has-print-pages');
+      }
+    }
+
     function prepareForPrint() {
       const mode = document.body.dataset.printMode;
       if (mode === 'org' || mode === 'timeline' || mode === 'schedule-pdf' || mode === 'iso' || mode === 'none') return;
@@ -13013,9 +13366,14 @@ CREATE POLICY "Admin Write" ON tender_projects FOR ALL TO authenticated USING (t
 
       captureChartPrintSnapshot(manpowerChartInstance, 'manpowerChartPrintImg', 1480, 475);
       captureChartPrintSnapshot(equipHistChartInstance, 'equipHistChartPrintImg', 1480, 230);
+      buildBalancedMatrixPrintPages();
     }
     function restoreAfterPrint() {
       if (!_isPreparedForPrint) return;
+      const tabMatrix = document.getElementById('tab-matrix');
+      const host = document.getElementById('matrixPrintPages');
+      if (host) host.innerHTML = '';
+      if (tabMatrix) tabMatrix.classList.remove('has-print-pages');
       const targetId = _prePrintActiveTabId || 'tab-overview';
       document.querySelectorAll('.tab-panel').forEach(el => {
         if (el.id === targetId) el.classList.remove('hidden');
