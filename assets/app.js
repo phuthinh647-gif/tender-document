@@ -1063,6 +1063,47 @@
 
     let isAdmin = false;
     let adminAccessToken = '';
+    let adminRefreshToken = '';
+    let adminTokenExpiresAt = 0;
+    let _isSavingToCloud = false;
+
+    async function ensureValidAdminToken(forceRefresh = false) {
+      const cfg = getActiveCloudConfig();
+      if (!cfg.supabaseUrl || !cfg.supabaseAnonKey) return false;
+      if (!adminAccessToken) return false;
+      const nearExpiry = adminTokenExpiresAt > 0 && Date.now() >= adminTokenExpiresAt;
+      if (!forceRefresh && !nearExpiry) return true;
+      if (!adminRefreshToken) return !forceRefresh;
+      try {
+        const ctrl = new AbortController();
+        const tm = setTimeout(() => ctrl.abort(), 12000);
+        const res = await fetch(`${cfg.supabaseUrl}/auth/v1/token?grant_type=refresh_token`, {
+          method: 'POST',
+          headers: { apikey: cfg.supabaseAnonKey, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ refresh_token: adminRefreshToken }),
+          signal: ctrl.signal
+        });
+        clearTimeout(tm);
+        if (res.ok) {
+          const data = await res.json();
+          if (data && data.access_token) {
+            adminAccessToken = data.access_token;
+            if (data.refresh_token) adminRefreshToken = data.refresh_token;
+            adminTokenExpiresAt = Date.now() + Math.max(60, (Number(data.expires_in) || 3600) - 90) * 1000;
+            return true;
+          }
+        }
+      } catch (e) {
+        console.warn('[Cloud Auth] Refresh token failed:', e);
+      }
+      return false;
+    }
+
+    function fetchWithTimeout(url, opts = {}, timeoutMs = 45000) {
+      const ctrl = new AbortController();
+      const tm = setTimeout(() => ctrl.abort(), timeoutMs);
+      return fetch(url, { ...opts, signal: ctrl.signal }).finally(() => clearTimeout(tm));
+    }
 
     // =========================================================================
     // NHIỀU DỰ ÁN: mỗi dự án một slug, link dạng ?p=ma-du-an
@@ -2506,26 +2547,45 @@
     }
 
     async function saveToSupabase() {
+      if (_isSavingToCloud) {
+        showToast('Đang lưu lên Cloud, vui lòng chờ giây lát...');
+        return;
+      }
+      // Luôn lưu dự phòng cục bộ trước để không bao giờ mất dữ liệu đang nhập
+      try { if (typeof saveStateLocal === 'function') saveStateLocal(); } catch (e) {}
+      try { if (typeof saveToIndexedDB === 'function') saveToIndexedDB(); } catch (e) {}
+
       const cfg = getActiveCloudConfig();
       if (!cfg.supabaseUrl || !cfg.supabaseAnonKey) {
-        showToast('Chưa điền Supabase URL/Key trong tab Cấu hình');
+        showToast('Chưa điền Supabase URL/Key trong Phân hệ 9 → Cài đặt Cloud!', true);
         return;
       }
       if (!adminAccessToken) {
-        showToast('Cần đăng nhập tài khoản Supabase Admin để lưu lên Web');
+        showToast('Phiên Admin Cloud chưa đăng nhập — vui lòng đăng nhập tài khoản Supabase Admin để Lưu Cloud (dữ liệu đã được lưu tạm trên máy).', true);
+        const m = document.getElementById('adminLoginModal');
+        if (m) { m.classList.remove('hidden'); m.classList.add('flex'); }
         return;
       }
+
+      // Tự động gia hạn JWT nếu sắp hết hạn (tránh lỗi 401 sau 15–60 phút làm việc)
+      await ensureValidAdminToken(false);
+
       const slug = currentSlug;
-      // 1) Kiểm tra dự án đã tồn tại chưa để cảnh báo ghi đè
+      // 1) Kiểm tra dự án đã tồn tại chưa để cảnh báo ghi đè (timeout 10s, không chặn quá lâu)
       let exists = null, lastUpdated = '';
       try {
-        const chk = await fetch(`${cfg.supabaseUrl}/rest/v1/tender_projects?slug=eq.${encodeURIComponent(slug)}&select=slug,updated_at`, { cache: 'no-store', headers: cloudAuthHeaders(cfg, adminAccessToken) });
+        const chk = await fetchWithTimeout(
+          `${cfg.supabaseUrl}/rest/v1/tender_projects?slug=eq.${encodeURIComponent(slug)}&select=slug,updated_at`,
+          { cache: 'no-store', headers: cloudAuthHeaders(cfg, adminAccessToken) },
+          10000
+        );
         if (chk.ok) {
           const rows = await chk.json();
           exists = Array.isArray(rows) && rows.length > 0;
           if (exists) lastUpdated = rows[0].updated_at || '';
         }
       } catch (e) {}
+
       let msg;
       if (exists === false) {
         msg = `Tạo dự án MỚI trên Web với mã "${slug}"?\n\nLink xem: ${projectLink(slug)}`;
@@ -2538,43 +2598,101 @@
         }
       }
       if (!(await axConfirm(msg, 'Lưu & Xuất bản lên Cloud'))) return;
-      // 2) Ghi lên Cloud
+
+      // 2) Ghi lên Cloud (có trạng thái Đang lưu, tự retry 401 sau khi refresh token, và báo lỗi cụ thể)
+      _isSavingToCloud = true;
+      const saveBtn = document.getElementById('axQuickSaveBtn');
+      const prevBtnHtml = saveBtn ? saveBtn.innerHTML : '';
+      if (saveBtn) {
+        saveBtn.disabled = true;
+        saveBtn.style.opacity = '0.7';
+        saveBtn.innerHTML = '<span>Đang lưu...</span>';
+      }
+
       try {
         const savePayload = serializeUnifiedPayload({ forCloud: true, slug });
         const saveTs = new Date().toISOString();
-        const res = await fetch(`${cfg.supabaseUrl}/rest/v1/tender_projects?on_conflict=slug`, {
-          method: 'POST',
-          headers: { ...cloudAuthHeaders(cfg, adminAccessToken), 'Content-Type': 'application/json', Prefer: 'resolution=merge-duplicates' },
-          body: JSON.stringify({ slug, data: savePayload, updated_at: saveTs })
-        });
+        const bodyStr = JSON.stringify({ slug, data: savePayload, updated_at: saveTs });
+        const payloadKb = Math.max(1, Math.round(bodyStr.length / 1024));
+
+        const postMain = () => fetchWithTimeout(
+          `${cfg.supabaseUrl}/rest/v1/tender_projects?on_conflict=slug`,
+          {
+            method: 'POST',
+            headers: { ...cloudAuthHeaders(cfg, adminAccessToken), 'Content-Type': 'application/json', Prefer: 'resolution=merge-duplicates' },
+            body: bodyStr
+          },
+          45000
+        );
+
+        let res = await postMain();
+        if (res.status === 401) {
+          const refreshed = await ensureValidAdminToken(true);
+          if (refreshed) res = await postMain();
+        }
+
         if (res.ok) {
           putCachedCloudRow(slug, saveTs, savePayload);
           loadedSlug = slug;
           projectStatus = 'ok';
           explicitSlug = true;
           setUrlSlug(slug);
-          const [cttRes, orgRes, modRes] = await Promise.all([
+          const settled = await Promise.allSettled([
             saveCttToCloud(slug, null, false),
             saveOrgFileToCloud(slug),
             saveModuleFilesToCloud(slug)
           ]);
-          const extras = [];
-          if (orgRes && orgRes.isStaticVercel) extras.push('Sơ đồ tĩnh Vercel (0 KB Supabase)'); else if (orgRes && orgRes.ok && !orgRes.skipped && orgRes.kb) extras.push(`Sơ đồ WebP ${orgRes.kb} KB`);
+          const cttRes = settled[0].status === 'fulfilled' ? settled[0].value : null;
+          const orgRes = settled[1].status === 'fulfilled' ? settled[1].value : null;
+          const modRes = settled[2].status === 'fulfilled' ? settled[2].value : null;
+          const extras = [`${payloadKb} KB`];
+          if (orgRes && orgRes.isStaticVercel) extras.push('Sơ đồ tĩnh Vercel');
+          else if (orgRes && orgRes.ok && !orgRes.skipped && orgRes.kb) extras.push(`Sơ đồ WebP ${orgRes.kb} KB`);
           if (modRes && modRes.saved && modRes.saved.length) extras.push(`Tài liệu tách (${modRes.saved.join(', ')})`);
           if (cttRes && cttRes.summary) extras.push('Mục 5 WebP');
-          showToast(extras.length
-            ? `Đã lưu dự án "${slug}" (${extras.join(' + ')}) lên Cloud!`
-            : `Đã lưu & xuất bản dự án "${slug}" lên Web!`);
-          await saveGlossaryToCloud();
-          await fetchCloudProjectList();
+          showToast(`Đã lưu dự án "${slug}" (${extras.join(' + ')}) lên Cloud!`);
+          try { await saveGlossaryToCloud(); } catch (e) {}
+          try { await fetchCloudProjectList(); } catch (e) {}
           renderAll();
         } else {
-          const errTxt = await res.text();
-          showToast('Lỗi lưu Cloud: ' + (res.status === 401 || res.status === 403 ? 'Không có quyền Admin' : res.status));
-          console.error(errTxt);
+          const errTxt = await res.text().catch(() => '');
+          let detail = '';
+          try {
+            const j = JSON.parse(errTxt);
+            detail = j.message || j.error_description || j.hint || j.details || '';
+          } catch (e) {
+            detail = errTxt.slice(0, 120);
+          }
+          console.error('[Cloud Save Failed]', res.status, `payload=${payloadKb}KB`, errTxt);
+          if (res.status === 401 || res.status === 403) {
+            showToast(`Lỗi lưu Cloud (${res.status}): Phiên Admin hết hạn hoặc không có quyền ghi — vui lòng đăng nhập lại Admin (dữ liệu đã lưu tạm trên máy).`, true);
+            const m = document.getElementById('adminLoginModal');
+            if (m) { m.classList.remove('hidden'); m.classList.add('flex'); }
+          } else if (res.status === 413) {
+            showToast(`Lỗi lưu Cloud (413): Dữ liệu quá lớn (${(payloadKb / 1024).toFixed(1)} MB). Hãy dùng "Đóng gói Vercel" cho ảnh/PDF nặng.`, true);
+          } else if (res.status === 504 || res.status === 502 || res.status === 503) {
+            showToast(`Lỗi lưu Cloud (${res.status}): Máy chủ Supabase quá tải/timeout (${payloadKb} KB). Dữ liệu đã lưu tạm trên máy, hãy thử lại sau vài giây.`, true);
+          } else {
+            showToast(`Lỗi lưu Cloud (${res.status}): ${detail || 'Không xác định'} (${payloadKb} KB)`, true);
+          }
         }
       } catch (e) {
-        showToast('Không thể kết nối máy chủ Supabase');
+        const isTimeout = e && (e.name === 'AbortError' || /abort/i.test(String(e.message || '')));
+        console.error('[Cloud Save Exception]', e);
+        showToast(
+          isTimeout
+            ? 'Lưu Cloud quá thời gian chờ (45s) — mạng chậm hoặc gói dữ liệu lớn. Dữ liệu đã lưu tạm trên máy, vui lòng thử lại!'
+            : `Lỗi khi lưu Cloud: ${(e && e.message) ? e.message : 'Không thể kết nối máy chủ Supabase'} (đã lưu tạm trên máy).`,
+          true
+        );
+      } finally {
+        _isSavingToCloud = false;
+        if (saveBtn) {
+          saveBtn.disabled = false;
+          saveBtn.style.opacity = '';
+          saveBtn.innerHTML = prevBtnHtml;
+          if (typeof lucide !== 'undefined') lucide.createIcons();
+        }
       }
     }
 
@@ -4490,11 +4608,17 @@
         const qtyDisplay = eq.qtyLabel || String(eq.qty);
 
         html += `
-          <tr class="print-avoid-break border-b border-slate-100 hover:bg-slate-50/80 text-xs">
+          <tr data-eq-row-id="${eq.id}" class="print-avoid-break border-b border-slate-100 hover:bg-slate-50/80 text-xs transition-colors">
             <td class="w-[34%] px-3 py-1.5 border-r border-slate-200 align-middle">
               <div class="flex items-center justify-between gap-2">
                 <div class="flex items-center gap-2 min-w-0">
-                  <span class="w-5 h-5 rounded-md flex items-center justify-center text-[10px] font-bold shrink-0" style="background:${cat.bg}; color:${cat.text}">${idx + 1}</span>
+                  <div class="flex flex-col items-center gap-0.5 shrink-0">
+                    <span class="w-5 h-5 rounded-md flex items-center justify-center text-[10px] font-bold shrink-0" style="background:${cat.bg}; color:${cat.text}">${idx + 1}</span>
+                    <div class="admin-only no-print ${!isAdmin ? 'hidden' : ''} inline-flex items-center gap-0.5">
+                      <button type="button" onclick="moveEquipmentRow('${eq.id}', -1)" ${idx === 0 ? 'disabled' : ''} class="px-0.5 py-0.5 rounded text-[9px] leading-none text-slate-400 hover:text-sky-700 hover:bg-sky-100 disabled:opacity-25 disabled:pointer-events-none cursor-pointer" title="Di chuyển lên">▲</button>
+                      <button type="button" onclick="moveEquipmentRow('${eq.id}', 1)" ${idx === filtered.length - 1 ? 'disabled' : ''} class="px-0.5 py-0.5 rounded text-[9px] leading-none text-slate-400 hover:text-sky-700 hover:bg-sky-100 disabled:opacity-25 disabled:pointer-events-none cursor-pointer" title="Di chuyển xuống">▼</button>
+                    </div>
+                  </div>
                   <img src="${getEquipImageSrc(eq)}" alt="${escapeHtml(eqNamePlain(eq))}"
                     class="w-12 h-9 object-contain rounded-md bg-white border border-slate-200 p-0.5 shrink-0 shadow-sm" />
                   <div class="min-w-0">
@@ -4537,6 +4661,46 @@
 
       html += `</tbody></table>`;
       container.innerHTML = html;
+    }
+
+    function moveEquipmentRow(eqId, delta) {
+      if (typeof requireAdminAccess === 'function' && !requireAdminAccess()) return;
+      if (!state || !Array.isArray(state.equipment) || state.equipment.length < 2) return;
+
+      const catFilter = document.getElementById('equipCategoryFilter')?.value || 'all';
+      const searchQ = (document.getElementById('equipSearchInput')?.value || '').trim().toLowerCase();
+
+      const filtered = state.equipment.filter(eq => {
+        if (catFilter !== 'all' && eq.category !== catFilter) return false;
+        if (searchQ && ![eq.name, eqNameEn(eq), eqNameZh(eq)].some(n => (n || '').toLowerCase().includes(searchQ))) return false;
+        return true;
+      });
+
+      const visIdx = filtered.findIndex(eq => eq.id === eqId);
+      const targetVisIdx = visIdx + Number(delta || 0);
+      if (visIdx < 0 || targetVisIdx < 0 || targetVisIdx >= filtered.length) return;
+
+      const targetId = filtered[targetVisIdx].id;
+      const idxA = state.equipment.findIndex(eq => eq.id === eqId);
+      const idxB = state.equipment.findIndex(eq => eq.id === targetId);
+      if (idxA < 0 || idxB < 0 || idxA === idxB) return;
+
+      const tmp = state.equipment[idxA];
+      state.equipment[idxA] = state.equipment[idxB];
+      state.equipment[idxB] = tmp;
+
+      if (typeof saveStateLocal === 'function') {
+        try { saveStateLocal(); } catch (e) {}
+      }
+      if (typeof renderMobAll === 'function') renderMobAll();
+
+      setTimeout(() => {
+        const movedRow = document.querySelector(`tr[data-eq-row-id="${eqId}"]`);
+        if (movedRow) {
+          movedRow.classList.add('bg-sky-100/70');
+          setTimeout(() => movedRow.classList.remove('bg-sky-100/70'), 900);
+        }
+      }, 20);
     }
 
     // =========================================================================
@@ -5959,6 +6123,8 @@
       if (isAdmin) {
         isAdmin = false;
         adminAccessToken = '';
+        adminRefreshToken = '';
+        adminTokenExpiresAt = 0;
         renderAll();
         showToast('Đã chuyển sang chế độ Chỉ xem (Viewer)');
       } else {
@@ -5992,6 +6158,8 @@
           const data = await res.json();
           if (res.ok && data.access_token) {
             adminAccessToken = data.access_token;
+            adminRefreshToken = data.refresh_token || '';
+            adminTokenExpiresAt = Date.now() + Math.max(60, (Number(data.expires_in) || 3600) - 90) * 1000;
             isAdmin = true;
             closeAdminModal();
             renderAll();
@@ -6278,6 +6446,8 @@
     function lockAdminMode() {
       isAdmin = false;
       adminAccessToken = '';
+      adminRefreshToken = '';
+      adminTokenExpiresAt = 0;
       isAdminAuthenticated = false;
       selectingStandardJdForPersonId = null;
       const setupSec = document.getElementById('folder-setup');
