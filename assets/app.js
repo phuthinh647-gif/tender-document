@@ -2795,11 +2795,18 @@
         else if (base === 'industrial_8m') state = getIndustrial8MTemplate();
         else state = getMegaPlant14MTemplate();
         if (name) state.project.name = name;
+        if (base !== 'current' && typeof appState !== 'undefined' && appState) {
+          if (!appState.project) appState.project = {};
+          appState.project.tvgs = 'TƯ VẤN GIÁM SÁT DỰ ÁN';
+        }
+        if (typeof syncSettingsAToB === 'function') {
+          syncSettingsAToB({ fromState: true, includeLogos: true, notify: false });
+        }
         currentSlug = slug; loadedSlug = ''; explicitSlug = true; projectStatus = 'notfound';
         setUrlSlug(slug);
         closeNewProjectModal();
         renderAll();
-        showToast(`Đã tạo dự án "${slug}" trong bộ nhớ — bấm Lưu lên Web để xuất bản`);
+        showToast(`Đã tạo dự án "${slug}" & đồng bộ thông tin sang Mục B — bấm Lưu lên Web để xuất bản`);
       });
     }
 
@@ -4716,9 +4723,12 @@
       if (v === 'th_hung_yen') state = getTHHungYenTemplate();
       else if (v === 'industrial_8m') state = getIndustrial8MTemplate();
       else state = getMegaPlant14MTemplate();
+      if (typeof syncSettingsAToB === 'function') {
+        syncSettingsAToB({ fromState: true, includeLogos: true, notify: false });
+      }
       loadedSlug = '';
       renderAll();
-      showToast('Đã chuyển sang mẫu dự án mới!');
+      showToast('Đã chuyển sang mẫu dự án mới & đồng bộ sang Mục B!');
     });
 
     // Matrix inline edit & delete delegation
@@ -10685,6 +10695,7 @@ Trả về JSON object dạng: {"task_id": {"Ten_Cot": "R"|"A"|"C"|"I"}}`;
       if (!appState.hf) appState.hf = {};
 
       const readVal = (id, fallback) => {
+        if (options.fromState) return fallback || '';
         const el = document.getElementById(id);
         return el ? el.value : (fallback || '');
       };
@@ -10700,6 +10711,15 @@ Trả về JSON object dạng: {"task_id": {"Ten_Cot": "R"|"A"|"C"|"I"}}`;
       state.project.location = pLoc;
       state.project.contractor = pCon;
       state.project.client = pCli;
+
+      if (options.fromState) {
+        const setA = (id, val) => { const el = document.getElementById(id); if (el) el.value = val || ''; };
+        setA('cfgProjectName', pName);
+        setA('cfgPackageName', pPkg);
+        setA('cfgProjectLocation', pLoc);
+        setA('cfgContractor', pCon);
+        setA('cfgClient', pCli);
+      }
 
       appState.project.name = pName;
       appState.project.code = pPkg;
