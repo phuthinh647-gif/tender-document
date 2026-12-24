@@ -11861,7 +11861,7 @@ Trả về JSON array: [{"id":"ID vị trí","jdDuties":"Nhiệm vụ trích xu�
         return `<div style="white-space:pre-line;">${escapeHtml(s)}</div>`;
       };
 
-      const raciDeptColW = cols.length > 0 ? (66 / cols.length).toFixed(2) : '10';
+      const raciDeptColW = cols.length > 0 ? (68 / cols.length).toFixed(2) : '10';
       const raciCellStyle = (val) => {
         const v = String(val || '').trim().toUpperCase();
         if (v === 'A') return 'background:#ffe4e6 !important; color:#be123c; font-weight:800; text-align:center; vertical-align:middle;';
@@ -11874,26 +11874,34 @@ Trả về JSON array: [{"id":"ID vị trí","jdDuties":"Nhiệm vụ trích xu�
       const buildJdTableHtml = (rowsSlice, pageLabel) => `
         <div class="print-section-break print-jd-page">
           <table class="print-data-table print-jd-table" style="table-layout:fixed; width:100%;">
+            <colgroup>
+              <col style="width:2.8%;" />
+              <col style="width:7.2%;" />
+              <col style="width:10%;" />
+              <col style="width:23%;" />
+              <col style="width:34%;" />
+              <col style="width:23%;" />
+            </colgroup>
             <thead>
               <tr class="print-spacer-row"><th colspan="6" style="text-align:left; font-size:11pt !important; font-weight:800 !important; color:#1e3a8a !important;">${tOrg('printPart2')}${pageLabel ? ` <span style="font-weight:600; font-size:9pt; color:#64748b;">(${pageLabel})</span>` : ''}</th></tr>
               <tr style="background:#e2e8f0;">
-                <th style="width:3%; text-align:center;">STT</th>
-                <th style="width:8%;">Bộ phận</th>
-                <th style="width:11%;">Chức danh &amp; Họ tên</th>
-                <th style="width:22%;">1. Chức năng</th>
-                <th style="width:32%;">2. Nhiệm vụ &amp; Trách nhiệm</th>
-                <th style="width:24%;">3. Quyền hạn</th>
+                <th style="text-align:center; padding-left:2px !important; padding-right:2px !important;">STT</th>
+                <th>Bộ phận</th>
+                <th>Chức danh &amp; Họ tên</th>
+                <th>1. Chức năng</th>
+                <th>2. Nhiệm vụ &amp; Trách nhiệm</th>
+                <th>3. Quyền hạn</th>
               </tr>
             </thead>
             <tbody>
               ${rowsSlice.map(item => `
                 <tr data-jd-idx="${item.idx}" class="${item.compact ? 'jd-row-compact' : ''}">
-                  <td style="text-align:center; font-weight:700; color:#334155;">${item.idx + 1}</td>
+                  <td style="text-align:center; font-weight:700; color:#334155; padding-left:2px !important; padding-right:2px !important;">${item.idx + 1}</td>
                   <td style="font-weight:700; color:#0f172a;">${escapeHtml(item.p.department)}</td>
                   <td>
                     <div style="font-weight:800; color:#1e3a8a;">${escapeHtml(item.p.title)}</div>
                     <div style="font-weight:600; color:#0f172a; margin-top:1px;">${escapeHtml(item.p.name)}</div>
-                    ${item.p.phone ? `<div style="font-size:7.8pt; color:#475569; margin-top:1px;">${escapeHtml(item.p.phone)}</div>` : ''}
+                    ${item.p.phone ? `<div style="font-size:7.6pt; color:#475569; margin-top:1px;">${escapeHtml(item.p.phone)}</div>` : ''}
                   </td>
                   <td>${formatPrintJdText(item.p.jdFunc)}</td>
                   <td>${formatPrintJdText(item.p.jdDuties)}</td>
@@ -11931,13 +11939,19 @@ Trả về JSON array: [{"id":"ID vị trí","jdDuties":"Nhiệm vụ trích xu�
                 <!-- PHẦN 3: QUY TRÌNH PHỐI HỢP GIỮA CÁC BỘ PHẬN TẠI CÔNG TRƯỜNG -->
                 <div class="print-section-break">
                   <table class="print-data-table" style="table-layout:fixed; width:100%;">
+                    <colgroup>
+                      <col style="width:5%;" />
+                      <col style="width:19%;" />
+                      <col style="width:13%;" />
+                      <col style="width:63%;" />
+                    </colgroup>
                     <thead>
                       <tr class="print-spacer-row"><th colspan="4" style="text-align:left; font-size:11pt !important; font-weight:800 !important; color:#1e3a8a !important;">${tOrg('printPart3')}</th></tr>
                       <tr style="background:#e2e8f0;">
-                        <th style="width:6%; text-align:center;">Mã QT</th>
-                        <th style="width:20%;">Tên quy trình phối hợp</th>
-                        <th style="width:14%;">Bộ phận chủ trì</th>
-                        <th style="width:60%;">Các bước phối hợp thực hiện</th>
+                        <th style="text-align:center;">Mã QT</th>
+                        <th>Tên quy trình phối hợp</th>
+                        <th>Bộ phận chủ trì</th>
+                        <th>Các bước phối hợp thực hiện</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -11956,12 +11970,17 @@ Trả về JSON array: [{"id":"ID vị trí","jdDuties":"Nhiệm vụ trích xu�
                 <!-- PHẦN 4: MA TRẬN PHỐI HỢP RACI -->
                 <div class="print-section-break">
                   <table class="print-data-table" style="table-layout:fixed; width:100%;">
+                    <colgroup>
+                      <col style="width:5%;" />
+                      <col style="width:27%;" />
+                      ${cols.map(() => `<col style="width:${raciDeptColW}%;" />`).join('')}
+                    </colgroup>
                     <thead>
                       <tr class="print-spacer-row"><th colspan="${cols.length + 2}" style="text-align:left; font-size:11pt !important; font-weight:800 !important; color:#1e3a8a !important;">${tOrg('printPart4')}</th></tr>
                       <tr style="background:#e2e8f0;">
-                        <th style="width:6%; text-align:center;">Mã</th>
-                        <th style="width:28%;">Đầu việc / Quy trình phối hợp</th>
-                        ${cols.map(c => `<th style="width:${raciDeptColW}%; text-align:center;">${escapeHtml(c)}</th>`).join('')}
+                        <th style="text-align:center;">Mã</th>
+                        <th>Đầu việc / Quy trình phối hợp</th>
+                        ${cols.map(c => `<th style="text-align:center;">${escapeHtml(c)}</th>`).join('')}
                       </tr>
                     </thead>
                     <tbody>
