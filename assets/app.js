@@ -12031,12 +12031,13 @@ Trả về JSON array: [{"id":"ID vị trí","jdDuties":"Nhiệm vụ trích xu�
             probeWrap.appendChild(probeStyle);
             document.body.appendChild(probeWrap);
 
+            const probeTbl = probeWrap.querySelector('table.print-jd-table');
             const mmToPx = probeWrap.getBoundingClientRect().width / 396;
-            const theadPx = probeWrap.querySelector('thead')?.getBoundingClientRect().height || (16 * mmToPx);
-            // Khổ A3 ngang: 297mm - 20mm lề - hdrMm - 15mm footer - 4mm dư an toàn
-            const availBodyPx = Math.max(220, (297 - 20 - hdrMm - 15 - 4) * mmToPx - theadPx);
+            const theadPx = probeTbl?.querySelector(':scope > thead')?.getBoundingClientRect().height || (16 * mmToPx);
+            // Khổ A3 ngang: 297mm - 20mm lề (@page) - hdrMm - 15mm footer - 8mm dư an toàn chống tràn trang
+            const availBodyPx = Math.max(220, (297 - 20 - hdrMm - 15 - 8) * mmToPx - theadPx);
 
-            const rowHeights = Array.from(probeWrap.querySelectorAll('tbody tr')).map(tr => tr.getBoundingClientRect().height);
+            const rowHeights = Array.from(probeTbl ? probeTbl.querySelectorAll(':scope > tbody > tr') : []).map(tr => tr.getBoundingClientRect().height);
             document.body.removeChild(probeWrap);
 
             // Đánh dấu thu gọn nhẹ cho các dòng quá cao (> 88% chiều cao trang) để không bị cắt đáy
@@ -12058,8 +12059,9 @@ Trả về JSON array: [{"id":"ID vị trí","jdDuties":"Nhiệm vụ trích xu�
               }
             }
 
+            let pages = [jdItems];
             if (minPages > 1) {
-              // Chia đều n dòng thành minPages trang bằng quy hoạch động (minimize chiều cao trang cao nhất, tránh trang cuối lẻ 1 dòng)
+              // Chia đều n dòng thành minPages trang bằng quy hoạch động (minimize chiều cao trang cao nhất)
               const n = rowHeights.length;
               const pref = new Array(n + 1).fill(0);
               for (let i = 0; i < n; i++) pref[i + 1] = pref[i] + rowHeights[i];
@@ -12082,21 +12084,20 @@ Trả về JSON array: [{"id":"ID vị trí","jdDuties":"Nhiệm vụ trích xu�
                 }
               }
 
-              const pages = [];
+              const builtPages = [];
               if (dp[minPages][n] < INF) {
                 let cur = n;
                 for (let p = minPages; p >= 1; p--) {
                   const prev = split[p][cur];
-                  pages.unshift(jdItems.slice(prev, cur));
+                  builtPages.unshift(jdItems.slice(prev, cur));
                   cur = prev;
                 }
               } else {
-                // Fallback greedy nếu có dòng quá lớn
                 let curPage = [], curH = 0;
                 jdItems.forEach((it, idx) => {
                   const h = rowHeights[idx];
                   if (curPage.length && curH + h > availBodyPx) {
-                    pages.push(curPage);
+                    builtPages.push(curPage);
                     curPage = [it];
                     curH = h;
                   } else {
@@ -12104,15 +12105,74 @@ Trả về JSON array: [{"id":"ID vị trí","jdDuties":"Nhiệm vụ trích xu�
                     curH += h;
                   }
                 });
-                if (curPage.length) pages.push(curPage);
+                if (curPage.length) builtPages.push(curPage);
               }
-
-              if (pages.length > 1) {
-                jdHost.innerHTML = pages.map((slice, pIdx) =>
-                  buildJdTableHtml(slice, `Trang ${pIdx + 1}/${pages.length}`)
-                ).join('');
-              }
+              if (builtPages.length > 0) pages = builtPages;
             }
+
+            // Render lại các trang Phần 2 và phân bố chiều cao đều khít hết trang A3 (không còn khoảng trắng dưới đáy & không tràn trang)
+            jdHost.innerHTML = pages.map((slice, pIdx) =>
+              buildJdTableHtml(slice, pages.length > 1 ? `Trang ${pIdx + 1}/${pages.length}` : '')
+            ).join('');
+
+            const targetBodyMm = Math.max(120, availBodyPx / mmToPx);
+            const renderedPages = Array.from(jdHost.querySelectorAll('.print-jd-page'));
+            renderedPages.forEach((pgEl, pIdx) => {
+              const slice = pages[pIdx] || [];
+              const tbl = pgEl.querySelector('table.print-jd-table');
+              if (!slice.length || !tbl) return;
+              const sumNaturalPx = slice.reduce((acc, it) => acc + (rowHeights[it.idx] || 0), 0);
+              const sumNaturalMm = sumNaturalPx / mmToPx;
+              if (sumNaturalMm > 0 && sumNaturalMm < targetBodyMm) {
+                const extraMm = targetBodyMm - sumNaturalMm;
+                const extraPerRowMm = extraMm / slice.length;
+                const trs = Array.from(tbl.querySelectorAll(':scope > tbody > tr'));
+                trs.forEach((tr, rIdx) => {
+                  const it = slice[rIdx];
+                  if (!it) return;
+                  const baseMm = (rowHeights[it.idx] || 0) / mmToPx;
+                  const finalRowMm = (baseMm + extraPerRowMm).toFixed(2) + 'mm';
+                  tr.style.height = finalRowMm;
+                  if (tr.firstElementChild) tr.firstElementChild.style.height = finalRowMm;
+                });
+              }
+            });
+
+            // Phân bố đều chiều cao trang cho Phần 3 (Quy trình) & Phần 4 (RACI) nếu nằm gọn trong 1 trang A3
+            const allOrgTables = Array.from(printEl.querySelectorAll('table.print-data-table:not(.print-jd-table)'));
+            allOrgTables.forEach((tbl) => {
+              const bodyRows = Array.from(tbl.querySelectorAll(':scope > tbody > tr'));
+              if (bodyRows.length < 2) return;
+              const pWrap = document.createElement('div');
+              pWrap.style.cssText = 'position:fixed; left:-99999px; top:0; width:396mm; visibility:hidden; pointer-events:none; font-family:Inter,Arial,sans-serif;';
+              pWrap.className = 'probe-jd';
+              const cloned = tbl.cloneNode(true);
+              pWrap.appendChild(cloned);
+              const st = document.createElement('style');
+              st.textContent = '.probe-jd table{border-collapse:collapse;width:100%;table-layout:fixed;}.probe-jd th,.probe-jd td{border:1px solid #94a3b8;padding:4.5px 6.5px;font-size:8.5pt;line-height:1.35;vertical-align:top;}';
+              pWrap.appendChild(st);
+              document.body.appendChild(pWrap);
+              const thH = cloned.querySelector(':scope > thead')?.getBoundingClientRect().height || (16 * mmToPx);
+              const rHs = Array.from(cloned.querySelectorAll(':scope > tbody > tr')).map(r => r.getBoundingClientRect().height);
+              document.body.removeChild(pWrap);
+              const availPx = Math.max(200, (297 - 20 - hdrMm - 15 - 8) * mmToPx - thH);
+              const sumPx = rHs.reduce((a, b) => a + b, 0);
+              if (sumPx > 0 && sumPx < availPx) {
+                const extraMm = (availPx - sumPx) / mmToPx;
+                if (extraMm > 4) {
+                  const stretchIndices = bodyRows.map((tr, i) => (tr.children.length === 1 && tr.children[0].colSpan > 1) ? -1 : i).filter(i => i >= 0);
+                  if (stretchIndices.length > 0) {
+                    const addPerRowMm = extraMm / stretchIndices.length;
+                    stretchIndices.forEach(i => {
+                      const tr = bodyRows[i];
+                      const finalH = ((rHs[i] / mmToPx) + addPerRowMm).toFixed(2) + 'mm';
+                      tr.style.height = finalH;
+                      if (tr.firstElementChild) tr.firstElementChild.style.height = finalH;
+                    });
+                  }
+                }
+              }
+            });
           }
         } catch (e) {
           console.warn('Balanced JD print pagination fallback:', e);
