@@ -86,6 +86,61 @@
 
     const EQUIP_IMAGES = {"dump_truck":"assets/equip/dump_truck.jpg","tamper":"assets/equip/tamper.png","plate_compactor":"assets/equip/plate_compactor.png","excavator":"assets/equip/excavator.png","bulldozer":"assets/equip/bulldozer.png","roller":"assets/equip/roller.jpg","water_pump":"assets/equip/water_pump.jpg","crane_truck":"assets/equip/crane_truck.jpg","kato_crane":"assets/equip/kato_crane.jpg","boomlift":"assets/equip/boomlift.jpg","concrete_pump":"assets/equip/concrete_pump.jpg","rebar_bender":"assets/equip/rebar_bender.jpg","rebar_cutter":"assets/equip/rebar_cutter.jpg","level":"assets/equip/level.jpg","mixer":"assets/equip/mixer.jpg","hand_cutter":"assets/equip/hand_cutter.jpg","vibrator":"assets/equip/vibrator.png","trowel":"assets/equip/trowel.png","welder":"assets/equip/welder.jpg","pile_driver":"assets/equip/pile_driver.jpg","floor_saw":"assets/equip/floor_saw.jpg","scarifier":"assets/equip/scarifier.jpg","total_station":"assets/equip/total_station.jpg","generator":"assets/equip/generator.jpg"};
     const CATEGORY_DEFAULT_IMG = { earthwork: 'excavator', infra: 'roller', lifting: 'kato_crane', concrete: 'concrete_pump', mepf: 'boomlift', survey: 'total_station' };
+    const _warmedPrintImgUrls = new Set();
+    function warmEquipImagesCache() {
+      if (typeof state === 'undefined' || !state || !Array.isArray(state.equipment)) return;
+      state.equipment.forEach(eq => {
+        const src = getEquipImageSrc(eq);
+        if (!src || _warmedPrintImgUrls.has(src)) return;
+        _warmedPrintImgUrls.add(src);
+        const im = new Image();
+        im.decoding = 'sync';
+        im.src = src;
+      });
+    }
+
+    async function preloadAndDecodePrintImages(rootEl, timeoutMs = 4000) {
+      if (!rootEl) return;
+      const imgs = Array.from(rootEl.querySelectorAll('img')).filter(im => {
+        const attrSrc = (im.getAttribute('src') || '').trim();
+        return attrSrc && attrSrc !== '#' && !attrSrc.startsWith('about:');
+      });
+      if (!imgs.length) return;
+
+      // 1) Ép tải & giải mã trước mọi URL duy nhất vào bộ nhớ trình duyệt (kể cả ảnh nằm trong khối display:none)
+      const uniqueSrcs = Array.from(new Set(imgs.map(im => im.src).filter(Boolean)));
+      await Promise.all(uniqueSrcs.map(src => new Promise(resolve => {
+        let done = false;
+        const finish = () => { if (!done) { done = true; resolve(); } };
+        const tm = setTimeout(finish, timeoutMs);
+        const pre = new Image();
+        pre.decoding = 'sync';
+        const onReady = () => {
+          if (typeof pre.decode === 'function') {
+            pre.decode().catch(() => {}).finally(() => { clearTimeout(tm); finish(); });
+          } else {
+            clearTimeout(tm); finish();
+          }
+        };
+        pre.onload = onReady;
+        pre.onerror = () => { clearTimeout(tm); finish(); };
+        pre.src = src;
+        if (pre.complete && pre.naturalWidth > 0) onReady();
+      })));
+
+      // 2) Ép eager/sync trên các thẻ <img> trong DOM và decode các ảnh đã sẵn sàng
+      await Promise.all(imgs.map(im => {
+        try { im.loading = 'eager'; im.decoding = 'sync'; } catch (e) {}
+        if (im.complete && im.naturalWidth > 0 && typeof im.decode === 'function') {
+          return Promise.race([
+            im.decode().catch(() => {}),
+            new Promise(r => setTimeout(r, 800))
+          ]);
+        }
+        return Promise.resolve();
+      }));
+    }
+
     function getEquipImageSrc(eq) {
       if (eq && eq.customImg) return eq.customImg;
       const key = (eq && eq.imgKey) || CATEGORY_DEFAULT_IMG[(eq && eq.category)] || 'excavator';
@@ -3561,6 +3616,7 @@
       renderMatrixTable(periods, metrics);
       renderEquipmentHistogram(periods, metrics);
       renderEquipmentGantt(periods);
+      warmEquipImagesCache();
       renderConfigForm(periods);
 
       if (window.lucide) window.lucide.createIcons();
@@ -4619,7 +4675,7 @@
                       <button type="button" onclick="moveEquipmentRow('${eq.id}', 1)" ${idx === filtered.length - 1 ? 'disabled' : ''} class="px-0.5 py-0.5 rounded text-[9px] leading-none text-slate-400 hover:text-sky-700 hover:bg-sky-100 disabled:opacity-25 disabled:pointer-events-none cursor-pointer" title="Di chuyển xuống">▼</button>
                     </div>
                   </div>
-                  <img src="${getEquipImageSrc(eq)}" alt="${escapeHtml(eqNamePlain(eq))}"
+                  <img src="${getEquipImageSrc(eq)}" alt="${escapeHtml(eqNamePlain(eq))}" loading="eager" decoding="sync"
                     class="w-12 h-9 object-contain rounded-md bg-white border border-slate-200 p-0.5 shrink-0 shadow-sm" />
                   <div class="min-w-0">
                     <div class="font-semibold text-slate-800 leading-snug break-words" title="${escapeHtml(eqNamePlain(eq))}">${escapeHtml(eqNameParts(eq)[0])}</div>
@@ -5981,7 +6037,7 @@
                 <div style="display:flex; align-items:center; justify-content:space-between; gap:6px;">
                   <div style="display:flex; align-items:center; gap:6px; min-width:0; flex:1;">
                     <span style="width:19px; height:19px; border-radius:5px; display:inline-flex; align-items:center; justify-content:center; font-size:9px; font-weight:700; flex-shrink:0; background:${cat.bg}; color:${cat.text};">${idx + 1}</span>
-                    <img src="${getEquipImageSrc(eq)}" alt="${escapeHtml(eqNamePlain(eq))}" class="gt-thumb" />
+                    <img src="${getEquipImageSrc(eq)}" alt="${escapeHtml(eqNamePlain(eq))}" loading="eager" decoding="sync" class="gt-thumb" />
                     <div style="min-width:0; flex:1;">
                       <div class="gt-name-vi">${escapeHtml(parts[0])}</div>
                       ${parts[1] ? `<div class="gt-name-en">${escapeHtml(parts[1])}</div>` : ''}
@@ -6118,12 +6174,15 @@
       restoreAfterPrint();
       try { if (typeof gsap !== 'undefined' && gsap.globalTimeline) gsap.globalTimeline.resume(); } catch (e) {}
     });
-    document.getElementById('btnPrint').addEventListener('click', () => {
+    async function triggerMobPrint() {
       document.body.dataset.printMode = 'mob';
       prepareForPrint();
-      requestAnimationFrame(() => {
-        window.print();
-      });
+      const mobRoot = document.getElementById('module-mob-shell') || document.body;
+      await preloadAndDecodePrintImages(mobRoot);
+      requestAnimationFrame(() => setTimeout(() => window.print(), 100));
+    }
+    document.getElementById('btnPrint').addEventListener('click', () => {
+      triggerMobPrint();
     });
 
 
@@ -12376,18 +12435,9 @@ Trả về JSON array: [{"id":"ID vị trí","jdDuties":"Nhiệm vụ trích xu�
             const diff = Math.max(imgRatio / frameRatio, frameRatio / imgRatio) - 1;
             if (diff > 0.06) pImg.classList.add('fit-contain');
           }
-          if (!pImg.complete) {
-            await new Promise(resolve => {
-              pImg.onload = resolve;
-              pImg.onerror = resolve;
-              setTimeout(resolve, 4000);
-            });
-          }
-          if (typeof pImg.decode === 'function') {
-            try { await pImg.decode(); } catch (e) {}
-          }
         }));
       }
+      await preloadAndDecodePrintImages(printEl);
       const cleanupOrgPrint = () => {
         if (printEl) printEl.innerHTML = '';
         window.removeEventListener('afterprint', cleanupOrgPrint);
@@ -12400,6 +12450,9 @@ Trả về JSON array: [{"id":"ID vị trí","jdDuties":"Nhiệm vụ trích xu�
         if (typeof activeModule !== 'undefined' && activeModule === 'org') {
           e.preventDefault();
           prepareAndPrint();
+        } else if (typeof activeModule !== 'undefined' && activeModule === 'mob' && typeof triggerMobPrint === 'function') {
+          e.preventDefault();
+          triggerMobPrint();
         } else if (typeof activeModule !== 'undefined' && activeModule === 'schedule' && typeof activeScheduleSubTab !== 'undefined' && activeScheduleSubTab === 'timeline' && typeof printScheduleTl3 === 'function') {
           e.preventDefault();
           printScheduleTl3();
@@ -14660,7 +14713,7 @@ Trả về JSON array: [{"id":"ID vị trí","jdDuties":"Nhiệm vụ trích xu�
         }
 
         const _isoSt = document.getElementById('cbcDynamicIsoPageStyle'); if (_isoSt) _isoSt.remove();
-        await Promise.all(Array.from(container.querySelectorAll('img')).map(im => (typeof im.decode === 'function' ? im.decode().catch(() => {}) : Promise.resolve())));
+        await preloadAndDecodePrintImages(container);
         const prevMode = document.body.dataset.printMode || 'mob';
         document.body.dataset.printMode = 'schedule-pdf';
         const cleanup = () => {
@@ -15168,7 +15221,7 @@ Trả về JSON array: [{"id":"ID vị trí","jdDuties":"Nhiệm vụ trích xu�
       return state.scheduleTimeline3;
     }
 
-    function printScheduleTl3() {
+    async function printScheduleTl3() {
       const _st = document.getElementById('cbcDynamicIsoPageStyle'); if (_st) _st.remove();
       const prevMode = document.body.dataset.printMode || 'mob';
       document.body.dataset.printMode = 'timeline';
@@ -15176,8 +15229,9 @@ Trả về JSON array: [{"id":"ID vị trí","jdDuties":"Nhiệm vụ trích xu�
         document.body.dataset.printMode = prevMode;
         window.removeEventListener('afterprint', restore);
       };
+      await preloadAndDecodePrintImages(document.getElementById('scheduleTl3Pane') || document.body);
       window.addEventListener('afterprint', restore);
-      requestAnimationFrame(() => window.print());
+      requestAnimationFrame(() => setTimeout(() => window.print(), 80));
     }
 
     function switchScheduleSubTab(subTab) {
@@ -17685,7 +17739,7 @@ Trả về JSON array: [{"id":"ID vị trí","jdDuties":"Nhiệm vụ trích xu�
         setTimeout(() => isoBlobUrls.forEach(u => { try { URL.revokeObjectURL(u); } catch (e) {} }), 1500);
         window.removeEventListener('afterprint', restore);
       };
-      await Promise.all(Array.from(container.querySelectorAll('img')).map(im => (typeof im.decode === 'function' ? im.decode().catch(() => {}) : Promise.resolve())));
+      await preloadAndDecodePrintImages(container);
       window.addEventListener('afterprint', restore);
       requestAnimationFrame(() => setTimeout(() => window.print(), 120));
     }
