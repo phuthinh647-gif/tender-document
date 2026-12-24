@@ -4112,7 +4112,7 @@
                 ${axisColsHtml}
               </div>
             </div>
-            <div>
+            <div class="ms-tl-rows-wrap">
               ${rowsHtml}
             </div>
           </div>
@@ -6076,22 +6076,20 @@
     function fitMilestonesToSinglePrintPage() {
       const sec = document.getElementById('mobMilestoneSection');
       if (!sec) return;
+      // Bố cục in 1 trang A3 đã dùng flex/grid 216mm tự giãn đều khi thêm/bớt mốc (không dùng zoom làm nhỏ trang)
       sec.style.zoom = '';
-      // Đo chiều cao thực tế khối Các mốc tiến độ chính trên khổ ngang A3 (~1510px) so với vùng in 1 trang (~745px)
-      const prevW = sec.style.width;
-      const rect = sec.getBoundingClientRect();
-      // Khi có nhiều mốc (> 9 mốc hoặc thẻ song ngữ dài), tự co zoom gọn khít đúng 1 trang A3 (không tràn trang trắng)
-      const maxOnePagePx = 735;
-      if (rect.height > maxOnePagePx) {
-        const scale = Math.max(0.62, Math.min(1, maxOnePagePx / rect.height));
-        sec.style.zoom = scale.toFixed(3);
-      }
-      if (prevW) sec.style.width = prevW;
+      const count = (state && Array.isArray(state.milestones)) ? state.milestones.length : 0;
+      const tracks = sec.querySelectorAll('.ms-tl-track');
+      const trackH = count >= 13 ? '17px' : (count >= 11 ? '20px' : (count <= 6 ? '28px' : '24px'));
+      tracks.forEach(tr => tr.style.setProperty('height', trackH, 'important'));
     }
     function restoreAfterPrint() {
       if (!_isPreparedForPrint) return;
       const msSec = document.getElementById('mobMilestoneSection');
-      if (msSec) msSec.style.zoom = '';
+      if (msSec) {
+        msSec.style.zoom = '';
+        msSec.querySelectorAll('.ms-tl-track').forEach(tr => tr.style.removeProperty('height'));
+      }
       const tabMatrix = document.getElementById('tab-matrix');
       const host = document.getElementById('matrixPrintPages');
       if (host) host.innerHTML = '';

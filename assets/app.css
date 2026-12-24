@@ -1045,24 +1045,85 @@
       }
       body[data-print-mode="mob"] .print-avoid-break { break-inside: avoid; page-break-inside: avoid; }
       body[data-print-mode="mob"] #mobMilestoneSection {
-        padding: 8px 12px !important;
+        height: 216mm !important;
+        max-height: 216mm !important;
+        padding: 10px 14px !important;
         margin-bottom: 0 !important;
+        display: flex !important;
+        flex-direction: column !important;
+        box-sizing: border-box !important;
+        overflow: hidden !important;
         break-inside: avoid !important;
         page-break-inside: avoid !important;
       }
-      body[data-print-mode="mob"] #mobMilestoneSection > div:first-child { margin-bottom: 6px !important; }
-      body[data-print-mode="mob"] #milestoneRibbon { display: flex !important; flex-direction: column !important; gap: 8px !important; }
+      body[data-print-mode="mob"] #mobMilestoneSection > div:first-child { flex: 0 0 auto !important; margin-bottom: 8px !important; }
+      body[data-print-mode="mob"] #milestoneRibbon {
+        flex: 1 1 auto !important;
+        min-height: 0 !important;
+        display: flex !important;
+        flex-direction: column !important;
+        justify-content: space-between !important;
+        gap: 10px !important;
+      }
       body[data-print-mode="mob"] #milestoneRibbon > * + * { margin-top: 0 !important; }
-      body[data-print-mode="mob"] #milestoneRibbon > div:first-child { padding: 8px 10px !important; }
-      body[data-print-mode="mob"] #milestoneRibbon .ms-tl-row { padding-top: 3px !important; padding-bottom: 3px !important; }
-      body[data-print-mode="mob"] #milestoneRibbon .ms-tl-track { height: 22px !important; }
-      body[data-print-mode="mob"] #milestoneRibbon .min-w-\[820px\] { min-width: 0 !important; width: 100% !important; }
-      body[data-print-mode="mob"] .print-ms-grid { display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 6px !important; }
-      body[data-print-mode="mob"] .print-ms-grid.ms-grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; }
-      body[data-print-mode="mob"] .print-ms-grid > div { break-inside: avoid !important; page-break-inside: avoid !important; padding: 6px 8px !important; }
+      body[data-print-mode="mob"] #milestoneRibbon > div:first-child {
+        flex: 1.18 1 0 !important;
+        min-height: 0 !important;
+        padding: 10px 12px !important;
+        display: flex !important;
+        flex-direction: column !important;
+        overflow: hidden !important;
+      }
+      body[data-print-mode="mob"] #milestoneRibbon .min-w-\[820px\] {
+        min-width: 0 !important;
+        width: 100% !important;
+        flex: 1 1 auto !important;
+        min-height: 0 !important;
+        display: flex !important;
+        flex-direction: column !important;
+      }
+      body[data-print-mode="mob"] #milestoneRibbon .ms-tl-rows-wrap {
+        flex: 1 1 auto !important;
+        min-height: 0 !important;
+        display: flex !important;
+        flex-direction: column !important;
+        justify-content: space-between !important;
+      }
+      body[data-print-mode="mob"] #milestoneRibbon .ms-tl-row {
+        flex: 1 1 0 !important;
+        min-height: 0 !important;
+        padding-top: 2px !important;
+        padding-bottom: 2px !important;
+      }
+      body[data-print-mode="mob"] #milestoneRibbon .ms-tl-track { height: 24px !important; }
+      body[data-print-mode="mob"] .print-ms-grid {
+        flex: 1 1 0 !important;
+        min-height: 0 !important;
+        display: grid !important;
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+        grid-auto-rows: 1fr !important;
+        gap: 8px !important;
+        align-items: stretch !important;
+      }
+      body[data-print-mode="mob"] .print-ms-grid.ms-grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; gap: 6px !important; }
+      body[data-print-mode="mob"] .print-ms-grid > div {
+        break-inside: avoid !important;
+        page-break-inside: avoid !important;
+        padding: 8px 10px !important;
+        display: flex !important;
+        align-items: center !important;
+        height: 100% !important;
+      }
       body[data-print-mode="mob"] .print-ms-grid > div .text-xs,
-      body[data-print-mode="mob"] .print-ms-grid > div .sm\:text-sm { font-size: 11px !important; line-height: 1.25 !important; }
-      body[data-print-mode="mob"] #milestoneRibbon > div:last-child { padding-top: 2px !important; font-size: 10px !important; }
+      body[data-print-mode="mob"] .print-ms-grid > div .sm\:text-sm { font-size: 11.5px !important; line-height: 1.3 !important; }
+      body[data-print-mode="mob"] .print-ms-grid.ms-grid-4 > div .text-xs,
+      body[data-print-mode="mob"] .print-ms-grid.ms-grid-4 > div .sm\:text-sm { font-size: 10.5px !important; line-height: 1.22 !important; }
+      body[data-print-mode="mob"] #milestoneRibbon > div:last-child {
+        flex: 0 0 auto !important;
+        padding-top: 5px !important;
+        border-top: 1px solid #e2e8f0 !important;
+        font-size: 10.5px !important;
+      }
       body[data-print-mode="mob"] #tab-overview {
         page-break-before: always !important;
         break-before: page !important;
