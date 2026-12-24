@@ -9128,8 +9128,16 @@ Trả về JSON array thuần túy, mỗi phần tử gồm:
       const deptOptions = appState.departments.map(d => `<option value="${escapeHtml(d.name)}">${escapeHtml(d.name)}</option>`).join('');
 
       tbody.innerHTML = filtered.map((p, idx) => `
-        <tr class="hover:bg-slate-50/80">
-          <td class="py-2 px-3 text-slate-400 font-semibold">${idx + 1}</td>
+        <tr data-dir-person-id="${p.id}" class="hover:bg-slate-50/80 transition-colors">
+          <td class="py-2 px-2 text-center align-middle">
+            <div class="inline-flex flex-col items-center gap-0.5">
+              <span class="text-xs font-bold text-slate-500 leading-none">${idx + 1}</span>
+              <div class="admin-only inline-flex items-center gap-0.5 mt-0.5">
+                <button type="button" onclick="movePersonnelRow('${p.id}', -1)" ${idx === 0 ? 'disabled' : ''} class="px-1 py-0.5 rounded text-[10px] leading-none text-slate-400 hover:text-blue-700 hover:bg-blue-100/80 disabled:opacity-25 disabled:pointer-events-none cursor-pointer" title="Di chuyển lên">▲</button>
+                <button type="button" onclick="movePersonnelRow('${p.id}', 1)" ${idx === filtered.length - 1 ? 'disabled' : ''} class="px-1 py-0.5 rounded text-[10px] leading-none text-slate-400 hover:text-blue-700 hover:bg-blue-100/80 disabled:opacity-25 disabled:pointer-events-none cursor-pointer" title="Di chuyển xuống">▼</button>
+              </div>
+            </div>
+          </td>
           <td class="py-2 px-2 text-center">
             <button onclick="toggleKeyPerson('${p.id}')" class="p-1.5 rounded-lg ${p.isKey ? 'bg-amber-100 text-amber-600' : 'bg-slate-100 text-slate-300 hover:text-amber-500'}" title="Đánh dấu Nhân sự Key">
               <i data-lucide="star" class="w-3.5 h-3.5 ${p.isKey ? 'fill-amber-500' : ''}"></i>
@@ -9171,6 +9179,56 @@ Trả về JSON array thuần túy, mỗi phần tử gồm:
         if (selects[idx]) selects[idx].value = p.department;
       });
       if (typeof lucide !== 'undefined') lucide.createIcons();
+    }
+
+    function movePersonnelRow(personId, delta) {
+      if (!requireAdminAccess()) return;
+      if (!Array.isArray(appState.personnel) || appState.personnel.length < 2) return;
+
+      const deptFilter = document.getElementById('dir-dept-filter');
+      const q = normalizeVNName(document.getElementById('dir-search-input')?.value || '');
+      const selectedDept = deptFilter?.value || '';
+      const keyOnly = document.getElementById('dir-key-only')?.checked || false;
+
+      const filtered = appState.personnel.filter(p => {
+        if (selectedDept && p.department !== selectedDept) return false;
+        if (keyOnly && !p.isKey) return false;
+        if (q) {
+          const hay = normalizeVNName(`${p.name} ${p.title} ${p.department} ${p.phone} ${p.email} ${p.cert}`);
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      const visIdx = filtered.findIndex(p => p.id === personId);
+      const targetVisIdx = visIdx + Number(delta || 0);
+      if (visIdx < 0 || targetVisIdx < 0 || targetVisIdx >= filtered.length) return;
+
+      const targetId = filtered[targetVisIdx].id;
+      const idxA = appState.personnel.findIndex(p => p.id === personId);
+      const idxB = appState.personnel.findIndex(p => p.id === targetId);
+      if (idxA < 0 || idxB < 0 || idxA === idxB) return;
+
+      const tmp = appState.personnel[idxA];
+      appState.personnel[idxA] = appState.personnel[idxB];
+      appState.personnel[idxB] = tmp;
+
+      saveToIndexedDB();
+      renderPersonnelDirectory();
+      renderAnalyticsFolder();
+      renderJdFolder();
+      if (typeof renderExtractedPersonnelList === 'function') renderExtractedPersonnelList();
+      if (typeof syncStaffRolesFromOrgPersonnel === 'function' && syncStaffRolesFromOrgPersonnel()) {
+        if (typeof renderMobAll === 'function') renderMobAll();
+      }
+
+      setTimeout(() => {
+        const movedRow = document.querySelector(`tr[data-dir-person-id="${personId}"]`);
+        if (movedRow) {
+          movedRow.classList.add('bg-blue-100/70');
+          setTimeout(() => movedRow.classList.remove('bg-blue-100/70'), 900);
+        }
+      }, 20);
     }
 
     function cleanJunkPersonnelRows() {
