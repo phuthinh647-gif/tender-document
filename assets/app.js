@@ -11840,50 +11840,75 @@ Trả về JSON array: [{"id":"ID vị trí","jdDuties":"Nhiệm vụ trích xu�
       const valLocation = (cov.location || '').trim() || p.location || '';
       const issueDate = (cov.issueDate || '').trim() || p.date || '';
 
+      const lblClient = lang === 'en' ? 'Client:' : (lang === 'zh' ? '业主单位:' : 'Chủ đầu tư / Client:');
+      const lblContractor = lang === 'en' ? 'Contractor:' : (lang === 'zh' ? '总承包商:' : 'Nhà thầu / Contractor:');
+      const lblPackage = lang === 'en' ? 'Package:' : (lang === 'zh' ? '合同标段:' : 'Gói thầu / Package:');
+      const lblLocation = lang === 'en' ? 'Location:' : (lang === 'zh' ? '项目地点:' : 'Địa điểm / Location:');
+
       return `
         <div class="print-cover-page">
-          <div class="print-cover-box" style="border:2px solid #0b1f3a; border-radius:16px; background:linear-gradient(135deg,#f8fafc 0%,#ffffff 55%,#f0f9ff 100%); padding:16px 24px 12px 24px; display:flex; flex-direction:column; justify-content:space-between; position:relative; overflow:hidden; box-sizing:border-box;">
-            <div style="position:absolute; top:0; left:0; right:0; height:7px; background:linear-gradient(90deg,#0b1f3a 0%,#0ea5e9 55%,#f59e0b 100%);"></div>
+          <div class="print-cover-box relative flex-1 rounded-2xl border-2 border-[#0b1f3a] bg-gradient-to-br from-slate-50 via-white to-sky-50/70 p-8 flex flex-col justify-between overflow-hidden" style="border:2px solid #0b1f3a; border-radius:16px; background:linear-gradient(135deg,#f8fafc 0%,#ffffff 55%,rgba(240,249,255,0.7) 100%); padding:32px; display:flex; flex-direction:column; justify-content:space-between; position:relative; overflow:hidden; box-sizing:border-box;">
+            <!-- Decorative Engineering Accent Bars (đồng bộ 100% với bìa Phân hệ 3) -->
+            <div style="position:absolute; top:0; left:0; right:0; height:10px; background:linear-gradient(90deg,#0b1f3a 0%,#0ea5e9 55%,#fbbf24 100%);"></div>
+            <div style="position:absolute; right:-80px; bottom:-80px; width:320px; height:320px; border-radius:9999px; background:rgba(14,165,233,0.05); border:1px solid rgba(186,230,253,0.6); pointer-events:none;"></div>
+            <div style="position:absolute; left:-64px; top:96px; width:224px; height:224px; border-radius:9999px; background:rgba(251,191,36,0.05); border:1px solid rgba(253,230,138,0.6); pointer-events:none;"></div>
 
-            <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; border-bottom:1px solid #cbd5e1; padding-bottom:10px; flex:0 0 auto;">
-              <div style="display:inline-flex; align-items:center; gap:8px; background:#0b1f3a; color:#fde68a; padding:6px 14px; border-radius:999px; font-size:8.5pt; font-weight:800; letter-spacing:0.06em; text-transform:uppercase;">
-                <span style="width:7px; height:7px; border-radius:50%; background:#fbbf24; display:inline-block;"></span>
+            <!-- Top Dossier Tag & Doc Code -->
+            <div style="position:relative; z-index:10; display:flex; justify-content:space-between; align-items:center; gap:16px; border-bottom:1px solid #e2e8f0; padding-bottom:16px; flex:0 0 auto;">
+              <div style="display:inline-flex; align-items:center; gap:10px; background:#0b1f3a; color:#fcd34d; padding:6px 16px; border-radius:9999px; font-size:12px; font-weight:800; letter-spacing:0.1em; text-transform:uppercase;">
+                <span style="width:8px; height:8px; border-radius:9999px; background:#fbbf24; display:inline-block;"></span>
                 <span>${escapeHtml(tagText)}</span>
               </div>
-              <div style="font-family:monospace; font-size:8.5pt; font-weight:700; color:#334155; background:#ffffff; border:1px solid #cbd5e1; padding:5px 12px; border-radius:8px;">
+              <div style="font-family:'JetBrains Mono',monospace; font-size:12px; font-weight:700; color:#475569; background:#ffffff; border:1px solid #cbd5e1; padding:6px 14px; border-radius:8px;">
                 ${escapeHtml(docCode)}
               </div>
             </div>
 
-            <div style="text-align:center; padding:44px 12px 24px 12px; flex:1 1 auto; display:flex; flex-direction:column; align-items:center; justify-content:center;">
-              <div style="display:inline-block; background:#fef3c7; border:1px solid #fcd34d; color:#78350f; font-size:8pt; font-weight:800; letter-spacing:0.08em; padding:4px 12px; border-radius:6px; text-transform:uppercase; margin-bottom:10px;">
+            <!-- Center Main Title & Bilingual Subtitle -->
+            <div style="position:relative; z-index:10; margin:auto 0; padding:16px 0; text-align:center; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:16px;">
+              <div style="display:inline-block; background:#fef3c7; border:1px solid #fcd34d; color:#78350f; font-size:12px; font-weight:800; letter-spacing:0.1em; padding:4px 16px; border-radius:6px; text-transform:uppercase;">
                 ${escapeHtml(badgeText)}
               </div>
-              <div style="font-size:23pt; font-weight:900; color:#0b1f3a; text-transform:uppercase; line-height:1.2; letter-spacing:0.02em;">
-                ${escapeHtml(mainTitle)}
+              <div style="display:flex; flex-direction:column; gap:8px;">
+                <h1 style="margin:0; font-size:36px; font-weight:900; color:#0b1f3a; text-transform:uppercase; line-height:1.2; letter-spacing:0.025em;">
+                  ${escapeHtml(mainTitle)}
+                </h1>
+                ${subTitle ? `<h2 style="margin:0; font-size:24px; font-weight:800; color:#0369a1; text-transform:uppercase; line-height:1.3; letter-spacing:0.025em;">${escapeHtml(subTitle)}</h2>` : ''}
               </div>
-              ${subTitle ? `<div style="font-size:14.5pt; font-weight:800; color:#0369a1; text-transform:uppercase; margin-top:6px; line-height:1.25;">${escapeHtml(subTitle)}</div>` : ''}
-              <div style="width:110px; height:4px; border-radius:999px; background:linear-gradient(90deg,#f59e0b,#0b1f3a,#0ea5e9); margin:14px auto;"></div>
-              <div style="max-width:760px; margin:0 auto; font-size:10pt; color:#475569; font-weight:500; line-height:1.45;">
+              <div style="width:128px; height:6px; border-radius:9999px; background:linear-gradient(90deg,#fbbf24 0%,#0b1f3a 50%,#0ea5e9 100%); margin:0 auto;"></div>
+              <p style="margin:0 auto; max-width:896px; font-size:14px; color:#475569; font-weight:500; line-height:1.6;">
                 ${escapeHtml(descText)}
-              </div>
+              </p>
             </div>
 
-            <div style="display:grid; grid-template-columns:1.45fr 1fr; gap:14px; border-top:1px solid #cbd5e1; padding-top:8px; margin-top:auto; font-size:9pt; flex:0 0 auto;">
-              <div style="background:#ffffff; border:1px solid #e2e8f0; border-radius:12px; padding:10px 14px; line-height:1.6;">
-                <div><strong style="color:#64748b; display:inline-block; width:135px;">Chủ đầu tư / Client:</strong> <strong style="color:#0f172a;">${escapeHtml(valClient)}</strong></div>
-                <div><strong style="color:#64748b; display:inline-block; width:135px;">Nhà thầu / Contractor:</strong> <strong style="color:#0b1f3a;">${escapeHtml(valContractor)}</strong></div>
-                <div><strong style="color:#64748b; display:inline-block; width:135px;">Gói thầu / Package:</strong> <span style="color:#1e293b; font-weight:600;">${escapeHtml(valPackage)}</span></div>
-                <div><strong style="color:#64748b; display:inline-block; width:135px;">Địa điểm / Location:</strong> <span style="color:#1e293b; font-weight:600;">${escapeHtml(valLocation)}</span></div>
+            <!-- Bottom Project Metadata & Approval Table -->
+            <div style="position:relative; z-index:10; display:grid; grid-template-columns:7fr 5fr; gap:16px; border-top:1px solid #e2e8f0; padding-top:12px; font-size:12px; flex:0 0 auto;">
+              <div style="background:#ffffff; border:1px solid #e2e8f0; border-radius:12px; padding:14px; display:flex; flex-direction:column; gap:6px; text-align:left;">
+                <div style="display:flex; gap:8px;">
+                  <span style="font-weight:700; color:#64748b; width:144px; flex-shrink:0;">${escapeHtml(lblClient)}</span>
+                  <span style="font-weight:800; color:#0f172a;">${escapeHtml(valClient)}</span>
+                </div>
+                <div style="display:flex; gap:8px;">
+                  <span style="font-weight:700; color:#64748b; width:144px; flex-shrink:0;">${escapeHtml(lblContractor)}</span>
+                  <span style="font-weight:800; color:#0b1f3a;">${escapeHtml(valContractor)}</span>
+                </div>
+                <div style="display:flex; gap:8px;">
+                  <span style="font-weight:700; color:#64748b; width:144px; flex-shrink:0;">${escapeHtml(lblPackage)}</span>
+                  <span style="font-weight:600; color:#1e293b;">${escapeHtml(valPackage)}</span>
+                </div>
+                <div style="display:flex; gap:8px;">
+                  <span style="font-weight:700; color:#64748b; width:144px; flex-shrink:0;">${escapeHtml(lblLocation)}</span>
+                  <span style="font-weight:600; color:#1e293b;">${escapeHtml(valLocation)}</span>
+                </div>
               </div>
-              <div style="background:#ffffff; border:1px solid #e2e8f0; border-radius:12px; padding:10px 14px; display:grid; grid-template-columns:1fr 1fr; gap:10px; text-align:center;">
+              <div style="background:#ffffff; border:1px solid #e2e8f0; border-radius:12px; padding:14px; display:grid; grid-template-columns:1fr 1fr; gap:12px; text-align:center;">
                 <div style="border-right:1px solid #e2e8f0; padding-right:8px; display:flex; flex-direction:column; justify-content:space-between;">
-                  <div style="font-size:8pt; font-weight:800; color:#334155; text-transform:uppercase;">ĐẠI DIỆN NHÀ THẦU<br/><span style="font-weight:500; color:#64748b; font-size:7.5pt;">CONTRACTOR</span></div>
-                  <div style="font-size:8pt; color:#64748b; padding-top:14px;">Ngày lập / Date: ${escapeHtml(issueDate)}</div>
+                  <div style="font-size:11px; font-weight:700; color:#334155; text-transform:uppercase;">ĐẠI DIỆN NHÀ THẦU<br/><span style="font-weight:400; color:#64748b; font-size:10px;">CONTRACTOR</span></div>
+                  <div style="font-size:11px; color:#64748b; padding-top:24px;">Ngày lập / Date: ${escapeHtml(issueDate || '—')}</div>
                 </div>
                 <div style="display:flex; flex-direction:column; justify-content:space-between;">
-                  <div style="font-size:8pt; font-weight:800; color:#334155; text-transform:uppercase;">CHỦ ĐẦU TƯ / TVGS<br/><span style="font-weight:500; color:#64748b; font-size:7.5pt;">CLIENT / CONSULTANT</span></div>
-                  <div style="font-size:8pt; color:#94a3b8; padding-top:14px;">Phê duyệt / Approved</div>
+                  <div style="font-size:11px; font-weight:700; color:#334155; text-transform:uppercase;">CHỦ ĐẦU TƯ / TVGS<br/><span style="font-weight:400; color:#64748b; font-size:10px;">CLIENT / CONSULTANT</span></div>
+                  <div style="font-size:11px; color:#94a3b8; padding-top:24px;">Phê duyệt / Approved</div>
                 </div>
               </div>
             </div>

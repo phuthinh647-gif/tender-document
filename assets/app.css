@@ -1608,13 +1608,14 @@
       body[data-print-mode="org"] .print-cover-page {
         display: flex !important;
         flex-direction: column !important;
-        height: calc(100vh - var(--print-hdr-h) - var(--print-ftr-h) - 22mm);
-        max-height: calc(100vh - var(--print-hdr-h) - var(--print-ftr-h) - 22mm);
-        box-sizing: border-box;
-        overflow: hidden;
+        justify-content: space-between !important;
+        height: 224mm !important;
+        max-height: 224mm !important;
+        box-sizing: border-box !important;
+        overflow: hidden !important;
         page-break-after: always !important;
         break-after: page !important;
-        padding-top: 0 !important;
+        padding: 3mm 0 2mm 0 !important;
       }
       body[data-print-mode="org"] .print-cover-box { flex: 1 1 auto !important; height: auto !important; min-height: 0 !important; max-height: none !important; }
       body[data-print-mode="org"] .print-page-one {
