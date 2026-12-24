@@ -11848,6 +11848,65 @@ Trả về JSON array: [{"id":"ID vị trí","jdDuties":"Nhiệm vụ trích xu�
 
       const coverPageHtml = buildPrintCoverHtml(coverOnly);
 
+      const formatPrintJdText = (raw) => {
+        const s = String(raw || '').trim();
+        if (!s) return '';
+        const enIdx = s.search(/(?:^|\n)\s*\[EN\]/i);
+        if (enIdx >= 0) {
+          const viPart = s.slice(0, enIdx).trim();
+          const enPart = s.slice(enIdx).trim();
+          return (viPart ? `<div style="white-space:pre-line;">${escapeHtml(viPart)}</div>` : '')
+            + `<div class="jd-en-block" style="white-space:pre-line;">${escapeHtml(enPart)}</div>`;
+        }
+        return `<div style="white-space:pre-line;">${escapeHtml(s)}</div>`;
+      };
+
+      const raciDeptColW = cols.length > 0 ? (66 / cols.length).toFixed(2) : '10';
+      const raciCellStyle = (val) => {
+        const v = String(val || '').trim().toUpperCase();
+        if (v === 'A') return 'background:#ffe4e6 !important; color:#be123c; font-weight:800; text-align:center; vertical-align:middle;';
+        if (v === 'R') return 'background:#dbeafe !important; color:#1d4ed8; font-weight:800; text-align:center; vertical-align:middle;';
+        if (v === 'C') return 'background:#fef3c7 !important; color:#b45309; font-weight:800; text-align:center; vertical-align:middle;';
+        if (v === 'I') return 'background:#f1f5f9 !important; color:#475569; font-weight:700; text-align:center; vertical-align:middle;';
+        return 'text-align:center; vertical-align:middle;';
+      };
+
+      const buildJdTableHtml = (rowsSlice, pageLabel) => `
+        <div class="print-section-break print-jd-page">
+          <table class="print-data-table print-jd-table" style="table-layout:fixed; width:100%;">
+            <thead>
+              <tr class="print-spacer-row"><th colspan="6" style="text-align:left; font-size:11pt !important; font-weight:800 !important; color:#1e3a8a !important;">${tOrg('printPart2')}${pageLabel ? ` <span style="font-weight:600; font-size:9pt; color:#64748b;">(${pageLabel})</span>` : ''}</th></tr>
+              <tr style="background:#e2e8f0;">
+                <th style="width:3%; text-align:center;">STT</th>
+                <th style="width:8%;">Bộ phận</th>
+                <th style="width:11%;">Chức danh &amp; Họ tên</th>
+                <th style="width:22%;">1. Chức năng</th>
+                <th style="width:32%;">2. Nhiệm vụ &amp; Trách nhiệm</th>
+                <th style="width:24%;">3. Quyền hạn</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${rowsSlice.map(item => `
+                <tr data-jd-idx="${item.idx}" class="${item.compact ? 'jd-row-compact' : ''}">
+                  <td style="text-align:center; font-weight:700; color:#334155;">${item.idx + 1}</td>
+                  <td style="font-weight:700; color:#0f172a;">${escapeHtml(item.p.department)}</td>
+                  <td>
+                    <div style="font-weight:800; color:#1e3a8a;">${escapeHtml(item.p.title)}</div>
+                    <div style="font-weight:600; color:#0f172a; margin-top:1px;">${escapeHtml(item.p.name)}</div>
+                    ${item.p.phone ? `<div style="font-size:7.8pt; color:#475569; margin-top:1px;">${escapeHtml(item.p.phone)}</div>` : ''}
+                  </td>
+                  <td>${formatPrintJdText(item.p.jdFunc)}</td>
+                  <td>${formatPrintJdText(item.p.jdDuties)}</td>
+                  <td>${formatPrintJdText(item.p.jdAuth)}</td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>
+      `;
+
+      const jdItems = appState.personnel.map((p, idx) => ({ p, idx, compact: false }));
+
       printEl.innerHTML = `
         ${fixedFooterHtml}
         <table class="print-master-layout">
@@ -11864,49 +11923,21 @@ Trả về JSON array: [{"id":"ID vị trí","jdDuties":"Nhiệm vụ trích xu�
                 ${coverOnly ? '' : `
                 ${orgPagesHtml}
 
-                <!-- PHẦN 2: BẢNG TRÁCH NHIỆM & QUYỀN HẠN -->
-                <div class="print-section-break">
-                  <table class="print-data-table">
-                    <thead>
-                      <tr class="print-spacer-row"><th colspan="6" style="text-align:left; font-size:11pt !important; font-weight:800 !important; color:#1e3a8a !important;">${tOrg('printPart2')}</th></tr>
-                      <tr style="background:#f1f5f9;">
-                        <th style="width:32px;">STT</th>
-                        <th style="width:130px;">Bộ phận</th>
-                        <th style="width:165px;">Chức danh & Họ tên</th>
-                        <th style="width:190px;">1. Chức năng</th>
-                        <th>2. Nhiệm vụ & Trách nhiệm</th>
-                        <th style="width:195px;">3. Quyền hạn</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      ${appState.personnel.map((p, i) => `
-                        <tr>
-                          <td style="text-align:center;">${i + 1}</td>
-                          <td style="font-weight:600;">${escapeHtml(p.department)}</td>
-                          <td>
-                            <div style="font-weight:700;">${escapeHtml(p.title)}</div>
-                            <div>${escapeHtml(p.name)}</div>
-                            ${p.phone ? `<div style="font-size:8pt; color:#475569;">${escapeHtml(p.phone)}</div>` : ''}
-                          </td>
-                          <td style="white-space:pre-line;">${escapeHtml(p.jdFunc || '')}</td>
-                          <td style="white-space:pre-line;">${escapeHtml(p.jdDuties || '')}</td>
-                          <td style="white-space:pre-line;">${escapeHtml(p.jdAuth || '')}</td>
-                        </tr>
-                      `).join('')}
-                    </tbody>
-                  </table>
+                <!-- PHẦN 2: BẢNG TRÁCH NHIỆM & QUYỀN HẠN (TỰ CHIA TRANG CÂN ĐỐI) -->
+                <div id="print-jd-pages-host">
+                  ${buildJdTableHtml(jdItems, '')}
                 </div>
 
                 <!-- PHẦN 3: QUY TRÌNH PHỐI HỢP GIỮA CÁC BỘ PHẬN TẠI CÔNG TRƯỜNG -->
                 <div class="print-section-break">
-                  <table class="print-data-table">
+                  <table class="print-data-table" style="table-layout:fixed; width:100%;">
                     <thead>
                       <tr class="print-spacer-row"><th colspan="4" style="text-align:left; font-size:11pt !important; font-weight:800 !important; color:#1e3a8a !important;">${tOrg('printPart3')}</th></tr>
-                      <tr style="background:#f1f5f9;">
-                        <th style="width:65px; text-align:center;">Mã QT</th>
-                        <th style="width:230px;">Tên quy trình phối hợp</th>
-                        <th style="width:165px;">Bộ phận chủ trì</th>
-                        <th>Các bước phối hợp thực hiện</th>
+                      <tr style="background:#e2e8f0;">
+                        <th style="width:6%; text-align:center;">Mã QT</th>
+                        <th style="width:20%;">Tên quy trình phối hợp</th>
+                        <th style="width:14%;">Bộ phận chủ trì</th>
+                        <th style="width:60%;">Các bước phối hợp thực hiện</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -11924,21 +11955,21 @@ Trả về JSON array: [{"id":"ID vị trí","jdDuties":"Nhiệm vụ trích xu�
 
                 <!-- PHẦN 4: MA TRẬN PHỐI HỢP RACI -->
                 <div class="print-section-break">
-                  <table class="print-data-table">
+                  <table class="print-data-table" style="table-layout:fixed; width:100%;">
                     <thead>
                       <tr class="print-spacer-row"><th colspan="${cols.length + 2}" style="text-align:left; font-size:11pt !important; font-weight:800 !important; color:#1e3a8a !important;">${tOrg('printPart4')}</th></tr>
-                      <tr style="background:#f1f5f9;">
-                        <th style="width:55px;">Mã</th>
-                        <th>Đầu việc / Quy trình phối hợp</th>
-                        ${cols.map(c => `<th style="text-align:center;">${escapeHtml(c)}</th>`).join('')}
+                      <tr style="background:#e2e8f0;">
+                        <th style="width:6%; text-align:center;">Mã</th>
+                        <th style="width:28%;">Đầu việc / Quy trình phối hợp</th>
+                        ${cols.map(c => `<th style="width:${raciDeptColW}%; text-align:center;">${escapeHtml(c)}</th>`).join('')}
                       </tr>
                     </thead>
                     <tbody>
                       ${appState.raciTasks.map(t => `
                         <tr>
-                          <td>${escapeHtml(t.group || '')}</td>
-                          <td>${escapeHtml(t.name)}</td>
-                          ${cols.map(c => `<td style="text-align:center; font-weight:700;">${escapeHtml(t.assignments?.[c] || '')}</td>`).join('')}
+                          <td style="text-align:center; font-weight:700;">${escapeHtml(t.group || '')}</td>
+                          <td style="font-weight:600;">${escapeHtml(t.name)}</td>
+                          ${cols.map(c => `<td style="${raciCellStyle(t.assignments?.[c])}">${escapeHtml(t.assignments?.[c] || '')}</td>`).join('')}
                         </tr>
                       `).join('')}
                       <tr style="page-break-inside:avoid;">
@@ -11961,6 +11992,113 @@ Trả về JSON array: [{"id":"ID vị trí","jdDuties":"Nhiệm vụ trích xu�
       `;
 
       const hdrMm = measurePrintHeaderHeight(printEl);
+
+      // Phân trang cân đối Phần 2 (Trách nhiệm & Quyền hạn) theo chiều cao thực tế trên khổ A3 ngang
+      if (!coverOnly && jdItems.length > 1) {
+        try {
+          const jdHost = printEl.querySelector('#print-jd-pages-host');
+          if (jdHost) {
+            const probeWrap = document.createElement('div');
+            probeWrap.style.cssText = 'position:fixed; left:-99999px; top:0; width:396mm; visibility:hidden; pointer-events:none; font-family:Inter,Arial,sans-serif;';
+            probeWrap.innerHTML = buildJdTableHtml(jdItems, '');
+            // Áp style bảng in tương đương để đo chính xác chiều cao từng dòng
+            const probeStyle = document.createElement('style');
+            probeStyle.textContent = `
+              .probe-jd table { border-collapse:collapse; width:100%; table-layout:fixed; }
+              .probe-jd th, .probe-jd td { border:1px solid #94a3b8; padding:4.5px 6.5px; font-size:8.5pt; line-height:1.35; vertical-align:top; word-wrap:break-word; overflow-wrap:break-word; }
+              .probe-jd .jd-en-block { margin-top:4px; padding-top:3px; border-top:1px dashed #cbd5e1; font-size:8pt; line-height:1.3; font-style:italic; }
+            `;
+            probeWrap.className = 'probe-jd';
+            probeWrap.appendChild(probeStyle);
+            document.body.appendChild(probeWrap);
+
+            const mmToPx = probeWrap.getBoundingClientRect().width / 396;
+            const theadPx = probeWrap.querySelector('thead')?.getBoundingClientRect().height || (16 * mmToPx);
+            // Khổ A3 ngang: 297mm - 20mm lề - hdrMm - 15mm footer - 4mm dư an toàn
+            const availBodyPx = Math.max(220, (297 - 20 - hdrMm - 15 - 4) * mmToPx - theadPx);
+
+            const rowHeights = Array.from(probeWrap.querySelectorAll('tbody tr')).map(tr => tr.getBoundingClientRect().height);
+            document.body.removeChild(probeWrap);
+
+            // Đánh dấu thu gọn nhẹ cho các dòng quá cao (> 88% chiều cao trang) để không bị cắt đáy
+            rowHeights.forEach((h, i) => {
+              if (h > availBodyPx * 0.88) {
+                jdItems[i].compact = true;
+                rowHeights[i] = h * 0.86;
+              }
+            });
+
+            // Tính số trang tối thiểu cần thiết (greedy pack)
+            let minPages = 1, accH = 0;
+            for (const h of rowHeights) {
+              if (accH > 0 && accH + h > availBodyPx) {
+                minPages++;
+                accH = h;
+              } else {
+                accH += h;
+              }
+            }
+
+            if (minPages > 1) {
+              // Chia đều n dòng thành minPages trang bằng quy hoạch động (minimize chiều cao trang cao nhất, tránh trang cuối lẻ 1 dòng)
+              const n = rowHeights.length;
+              const pref = new Array(n + 1).fill(0);
+              for (let i = 0; i < n; i++) pref[i + 1] = pref[i] + rowHeights[i];
+
+              const INF = 1e12;
+              const dp = Array.from({ length: minPages + 1 }, () => new Array(n + 1).fill(INF));
+              const split = Array.from({ length: minPages + 1 }, () => new Array(n + 1).fill(0));
+              dp[0][0] = 0;
+              for (let p = 1; p <= minPages; p++) {
+                for (let i = p; i <= n; i++) {
+                  for (let j = p - 1; j < i; j++) {
+                    const segH = pref[i] - pref[j];
+                    if (segH > availBodyPx && i - j > 1) continue;
+                    const cost = Math.max(dp[p - 1][j], segH);
+                    if (cost < dp[p][i]) {
+                      dp[p][i] = cost;
+                      split[p][i] = j;
+                    }
+                  }
+                }
+              }
+
+              const pages = [];
+              if (dp[minPages][n] < INF) {
+                let cur = n;
+                for (let p = minPages; p >= 1; p--) {
+                  const prev = split[p][cur];
+                  pages.unshift(jdItems.slice(prev, cur));
+                  cur = prev;
+                }
+              } else {
+                // Fallback greedy nếu có dòng quá lớn
+                let curPage = [], curH = 0;
+                jdItems.forEach((it, idx) => {
+                  const h = rowHeights[idx];
+                  if (curPage.length && curH + h > availBodyPx) {
+                    pages.push(curPage);
+                    curPage = [it];
+                    curH = h;
+                  } else {
+                    curPage.push(it);
+                    curH += h;
+                  }
+                });
+                if (curPage.length) pages.push(curPage);
+              }
+
+              if (pages.length > 1) {
+                jdHost.innerHTML = pages.map((slice, pIdx) =>
+                  buildJdTableHtml(slice, `Trang ${pIdx + 1}/${pages.length}`)
+                ).join('');
+              }
+            }
+          }
+        } catch (e) {
+          console.warn('Balanced JD print pagination fallback:', e);
+        }
+      }
       const pImgs = Array.from(printEl.querySelectorAll('.print-org-frame img'));
       if (pImgs.length) {
         // Giữ nguyên tỷ lệ chuẩn (contain) nếu ảnh lệch tỷ lệ khung > 6% để tránh kéo giãn làm nhòe/méo chữ
