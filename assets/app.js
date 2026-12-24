@@ -4074,7 +4074,7 @@
         const labelRightPos = Math.min(leftPct + widthPct + 1, 74);
 
         return `
-          <div class="flex items-center gap-3 py-1.5 border-b border-slate-200/60 last:border-b-0">
+          <div class="ms-tl-row flex items-center gap-3 py-1.5 border-b border-slate-200/60 last:border-b-0">
             <div class="w-[30%] min-w-[210px] shrink-0 flex items-center justify-between gap-2 pr-1">
               <div class="flex items-center gap-2 min-w-0">
                 <span class="w-5 h-5 rounded-md text-white text-[10px] font-extrabold flex items-center justify-center shrink-0" style="background:${ms.color}">${String(idx + 1).padStart(2, '0')}</span>
@@ -4082,7 +4082,7 @@
               </div>
               <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 shrink-0">${durDays} ${dayUnit}</span>
             </div>
-            <div class="flex-1 relative h-7 bg-white rounded-md border border-slate-200/80 overflow-hidden">
+            <div class="ms-tl-track flex-1 relative h-7 bg-white rounded-md border border-slate-200/80 overflow-hidden">
               <div class="absolute inset-0 grid pointer-events-none" style="grid-template-columns: repeat(${periods.length}, minmax(0, 1fr));">
                 ${bgGridHtml}
               </div>
@@ -4121,7 +4121,7 @@
 
       // Part 2: Executive Phase Infographic Cards
       const cardsHtml = `
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 print-ms-grid gap-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 print-ms-grid ${sorted.length > 9 ? 'ms-grid-4' : ''} gap-3">
           ${sorted.map((ms, idx) => {
             const r = resolveMilestoneRange(ms, periods);
             const sMs = parseISODate(r.startDate).getTime();
@@ -6069,11 +6069,29 @@
 
       captureChartPrintSnapshot(manpowerChartInstance, 'manpowerChartPrintImg', 1480, 475);
       captureChartPrintSnapshot(equipHistChartInstance, 'equipHistChartPrintImg', 1480, 230);
+      fitMilestonesToSinglePrintPage();
       buildBalancedMatrixPrintPages();
       buildBalancedGanttPrintPages();
     }
+    function fitMilestonesToSinglePrintPage() {
+      const sec = document.getElementById('mobMilestoneSection');
+      if (!sec) return;
+      sec.style.zoom = '';
+      // Đo chiều cao thực tế khối Các mốc tiến độ chính trên khổ ngang A3 (~1510px) so với vùng in 1 trang (~745px)
+      const prevW = sec.style.width;
+      const rect = sec.getBoundingClientRect();
+      // Khi có nhiều mốc (> 9 mốc hoặc thẻ song ngữ dài), tự co zoom gọn khít đúng 1 trang A3 (không tràn trang trắng)
+      const maxOnePagePx = 735;
+      if (rect.height > maxOnePagePx) {
+        const scale = Math.max(0.62, Math.min(1, maxOnePagePx / rect.height));
+        sec.style.zoom = scale.toFixed(3);
+      }
+      if (prevW) sec.style.width = prevW;
+    }
     function restoreAfterPrint() {
       if (!_isPreparedForPrint) return;
+      const msSec = document.getElementById('mobMilestoneSection');
+      if (msSec) msSec.style.zoom = '';
       const tabMatrix = document.getElementById('tab-matrix');
       const host = document.getElementById('matrixPrintPages');
       if (host) host.innerHTML = '';

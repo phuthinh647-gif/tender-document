@@ -1044,10 +1044,25 @@
         background: #ffffff;
       }
       body[data-print-mode="mob"] .print-avoid-break { break-inside: avoid; page-break-inside: avoid; }
-      body[data-print-mode="mob"] #mobMilestoneSection { padding: 10px 12px !important; }
+      body[data-print-mode="mob"] #mobMilestoneSection {
+        padding: 8px 12px !important;
+        margin-bottom: 0 !important;
+        break-inside: avoid !important;
+        page-break-inside: avoid !important;
+      }
+      body[data-print-mode="mob"] #mobMilestoneSection > div:first-child { margin-bottom: 6px !important; }
+      body[data-print-mode="mob"] #milestoneRibbon { display: flex !important; flex-direction: column !important; gap: 8px !important; }
+      body[data-print-mode="mob"] #milestoneRibbon > * + * { margin-top: 0 !important; }
+      body[data-print-mode="mob"] #milestoneRibbon > div:first-child { padding: 8px 10px !important; }
+      body[data-print-mode="mob"] #milestoneRibbon .ms-tl-row { padding-top: 3px !important; padding-bottom: 3px !important; }
+      body[data-print-mode="mob"] #milestoneRibbon .ms-tl-track { height: 22px !important; }
       body[data-print-mode="mob"] #milestoneRibbon .min-w-\[820px\] { min-width: 0 !important; width: 100% !important; }
-      body[data-print-mode="mob"] .print-ms-grid { display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 8px !important; }
-      body[data-print-mode="mob"] .print-ms-grid > div { break-inside: avoid !important; page-break-inside: avoid !important; padding: 8px 10px !important; }
+      body[data-print-mode="mob"] .print-ms-grid { display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 6px !important; }
+      body[data-print-mode="mob"] .print-ms-grid.ms-grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; }
+      body[data-print-mode="mob"] .print-ms-grid > div { break-inside: avoid !important; page-break-inside: avoid !important; padding: 6px 8px !important; }
+      body[data-print-mode="mob"] .print-ms-grid > div .text-xs,
+      body[data-print-mode="mob"] .print-ms-grid > div .sm\:text-sm { font-size: 11px !important; line-height: 1.25 !important; }
+      body[data-print-mode="mob"] #milestoneRibbon > div:last-child { padding-top: 2px !important; font-size: 10px !important; }
       body[data-print-mode="mob"] #tab-overview {
         page-break-before: always !important;
         break-before: page !important;
