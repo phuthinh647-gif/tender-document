@@ -2612,7 +2612,7 @@
 
       const cfg = getActiveCloudConfig();
       if (!cfg.supabaseUrl || !cfg.supabaseAnonKey) {
-        showToast('Chưa điền Supabase URL/Key trong Phân hệ 9 → Cài đặt Cloud!', true);
+        showToast('Chưa điền Supabase URL/Key trong Phân hệ 10 → Cài đặt Cloud!', true);
         return;
       }
       if (!adminAccessToken) {
@@ -12481,7 +12481,7 @@ Trả về JSON array: [{"id":"ID vị trí","jdDuties":"Nhiệm vụ trích xu�
         } else if (typeof activeModule !== 'undefined' && activeModule === 'schedule' && typeof activeScheduleSubTab !== 'undefined' && activeScheduleSubTab === 'timeline' && typeof printScheduleTl3 === 'function') {
           e.preventDefault();
           printScheduleTl3();
-        } else if (typeof activeModule !== 'undefined' && (activeModule === 'narrative' || activeModule === 'qaqc' || activeModule === 'me') && typeof printEmbeddedDossier === 'function') {
+        } else if (typeof activeModule !== 'undefined' && (activeModule === 'narrative' || activeModule === 'qaqc' || activeModule === 'me' || activeModule === 'ms') && typeof printEmbeddedDossier === 'function') {
           e.preventDefault();
           printEmbeddedDossier(activeModule);
         }
@@ -12713,7 +12713,8 @@ Trả về JSON array: [{"id":"ID vị trí","jdDuties":"Nhiệm vụ trích xu�
         ['qaqcHdrContractor', 'qaqcHdrClient', 'qaqcHdrProjectName', 'qaqcHdrContractorLogoImg', 'qaqcHdrContractorLogoPlaceholder', 'qaqcHdrClientLogoWrap', 'qaqcHdrClientLogoImg', 'qaqcHdrTvgsLogoWrap', 'qaqcHdrTvgsLogoImg'],
         ['narrativeHdrContractor', 'narrativeHdrClient', 'narrativeHdrProjectName', 'narrativeHdrContractorLogoImg', 'narrativeHdrContractorLogoPlaceholder', 'narrativeHdrClientLogoWrap', 'narrativeHdrClientLogoImg', 'narrativeHdrTvgsLogoWrap', 'narrativeHdrTvgsLogoImg'],
         ['meHdrContractor', 'meHdrClient', 'meHdrProjectName', 'meHdrContractorLogoImg', 'meHdrContractorLogoPlaceholder', 'meHdrClientLogoWrap', 'meHdrClientLogoImg', 'meHdrTvgsLogoWrap', 'meHdrTvgsLogoImg'],
-        ['notesHdrContractor', 'notesHdrClient', 'notesHdrProjectName', 'notesHdrContractorLogoImg', 'notesHdrContractorLogoPlaceholder', 'notesHdrClientLogoWrap', 'notesHdrClientLogoImg', 'notesHdrTvgsLogoWrap', 'notesHdrTvgsLogoImg']
+        ['notesHdrContractor', 'notesHdrClient', 'notesHdrProjectName', 'notesHdrContractorLogoImg', 'notesHdrContractorLogoPlaceholder', 'notesHdrClientLogoWrap', 'notesHdrClientLogoImg', 'notesHdrTvgsLogoWrap', 'notesHdrTvgsLogoImg'],
+        ['msHdrContractor', 'msHdrClient', 'msHdrProjectName', 'msHdrContractorLogoImg', 'msHdrContractorLogoPlaceholder', 'msHdrClientLogoWrap', 'msHdrClientLogoImg', 'msHdrTvgsLogoWrap', 'msHdrTvgsLogoImg']
       ].forEach(([cId, clId, pId, imgId, phId, clWrapId, clImgId, tvWrapId, tvImgId]) => {
         const cEl = document.getElementById(cId);
         const clEl = document.getElementById(clId);
@@ -13213,7 +13214,7 @@ Trả về JSON array: [{"id":"ID vị trí","jdDuties":"Nhiệm vụ trích xu�
     }
 
     function switchActiveModule(modId) {
-      activeModule = ['mob', 'org', 'temp', 'schedule', 'qaqc', 'narrative', 'me', 'notes', 'settings'].includes(modId) ? modId : 'mob';
+      activeModule = ['mob', 'org', 'temp', 'schedule', 'qaqc', 'narrative', 'me', 'notes', 'ms', 'settings'].includes(modId) ? modId : 'mob';
       const shells = {
         mob: document.getElementById('module-mob-shell'),
         org: document.getElementById('module-org-shell'),
@@ -13223,6 +13224,7 @@ Trả về JSON array: [{"id":"ID vị trí","jdDuties":"Nhiệm vụ trích xu�
         narrative: document.getElementById('module-narrative-shell'),
         me: document.getElementById('module-me-shell'),
         notes: document.getElementById('module-notes-shell'),
+        ms: document.getElementById('module-ms-shell'),
         settings: document.getElementById('module-settings-shell')
       };
       const btns = {
@@ -13234,6 +13236,7 @@ Trả về JSON array: [{"id":"ID vị trí","jdDuties":"Nhiệm vụ trích xu�
         narrative: document.getElementById('btnSwitchModNarrative'),
         me: document.getElementById('btnSwitchModMe'),
         notes: document.getElementById('btnSwitchModNotes'),
+        ms: document.getElementById('btnSwitchModMs'),
         settings: document.getElementById('btnSwitchModSettings')
       };
 
@@ -13305,6 +13308,9 @@ Trả về JSON array: [{"id":"ID vị trí","jdDuties":"Nhiệm vụ trích xu�
       } else if (activeModule === 'notes') {
         document.body.dataset.printMode = 'none';
         if (typeof renderProjectNotes === 'function') renderProjectNotes();
+      } else if (activeModule === 'ms') {
+        document.body.dataset.printMode = 'none';
+        if (typeof ensureEmbeddedDossierMounted === 'function') ensureEmbeddedDossierMounted('ms');
       } else if (activeModule === 'settings') {
         document.body.dataset.printMode = 'none';
         if (typeof renderSettingsModule === 'function') renderSettingsModule();
@@ -17252,6 +17258,14 @@ Trả về JSON array: [{"id":"ID vị trí","jdDuties":"Nhiệm vụ trích xu�
           { id: 'cmp', code: 'CMP', title: 'CMP: Kế hoạch Quản lý Thi công (Construction Management Plan)' }
         ]
       },
+      'ms-structure': {
+        mod: 'ms',
+        label: '1. Biện pháp thi công phần kết cấu',
+        badgeClass: 'bg-indigo-100 text-indigo-800',
+        dossiers: [
+          { id: 'ms_str', code: 'MS-01', title: 'MS-01: Biện Pháp Thi Công Phần Kết Cấu (Structure Method Statement)' }
+        ]
+      },
       'me-elec': {"mod": "me", "label": "1. Hồ sơ Điện", "badgeClass": "bg-amber-100 text-amber-800", "dossiers": [{"id": "hs11", "code": "HS-11", "title": "HS-11: BPTC Chống Sét & Nối Đất", "pagesLabel": "31 trang gốc", "file": "items/hs11.html"}, {"id": "hs12", "code": "HS-12", "title": "HS-12: BPTC Mương Cáp & Ống Điện", "pagesLabel": "34 trang gốc", "file": "items/hs12.html"}, {"id": "hs13", "code": "HS-13", "title": "HS-13: BPTC Thang, Máng Cáp Điện", "pagesLabel": "26 trang gốc", "file": "items/hs13.html"}, {"id": "hs14", "code": "HS-14", "title": "HS-14: BPTC Công Tắc & Ổ Cắm", "pagesLabel": "23 trang gốc", "file": "items/hs14.html"}, {"id": "hs15", "code": "HS-15", "title": "HS-15: BPTC Tủ Điện Hạ Thế & UPS", "pagesLabel": "30 trang gốc", "file": "items/hs15.html"}, {"id": "hs16", "code": "HS-16", "title": "HS-16: BPTC Tủ Trung Thế (MV)", "pagesLabel": "23 trang gốc", "file": "items/hs16.html"}, {"id": "hs17", "code": "HS-17", "title": "HS-17: BPTC Máy Biến Áp", "pagesLabel": "26 trang gốc", "file": "items/hs17.html"}, {"id": "hs18", "code": "HS-18", "title": "HS-18: BPTC Máy Phát Điện", "pagesLabel": "27 trang gốc", "file": "items/hs18.html"}, {"id": "hs19", "code": "HS-19", "title": "HS-19: BPTC Thiết Bị Trường", "pagesLabel": "34 trang gốc", "file": "items/hs19.html"}, {"id": "hs20", "code": "HS-20", "title": "HS-20: BPTC Cáp & Busway", "pagesLabel": "40 trang gốc", "file": "items/hs20.html"}, {"id": "hs21", "code": "HS-21", "title": "HS-21: BPTC Hệ Thống Báo Cháy", "pagesLabel": "25 trang gốc", "file": "items/hs21.html"}]},
       'me-mech': {"mod": "me", "label": "2. Hồ sơ Cơ", "badgeClass": "bg-emerald-100 text-emerald-800", "dossiers": [{"id": "hs22", "code": "HS-22", "title": "HS-22: BPTC Lắp Đặt Ống Thép", "pagesLabel": "22 trang gốc", "file": "items/hs22.html"}, {"id": "hs23", "code": "HS-23", "title": "HS-23: BPTC Lắp Đặt Ống uPVC", "pagesLabel": "19 trang gốc", "file": "items/hs23.html"}, {"id": "hs24", "code": "HS-24", "title": "HS-24: BPTC Lắp Đặt Ống PP-R", "pagesLabel": "20 trang gốc", "file": "items/hs24.html"}, {"id": "hs25", "code": "HS-25", "title": "HS-25: BPTC Lắp Đặt Ống Đồng", "pagesLabel": "22 trang gốc", "file": "items/hs25.html"}, {"id": "hs26", "code": "HS-26", "title": "HS-26: BPTC Ống Gió & Cách Nhiệt", "pagesLabel": "49 trang gốc", "file": "items/hs26.html"}, {"id": "hs27", "code": "HS-27", "title": "HS-27: BPTC Cách Nhiệt Đường Ống", "pagesLabel": "29 trang gốc", "file": "items/hs27.html"}, {"id": "hs28", "code": "HS-28", "title": "HS-28: BPTC Lắp Đặt Chiller", "pagesLabel": "30 trang gốc", "file": "items/hs28.html"}, {"id": "hs29", "code": "HS-29", "title": "HS-29: BPTC Vận Chuyển Chiller", "pagesLabel": "31 trang gốc", "file": "items/hs29.html"}, {"id": "hs30", "code": "HS-30", "title": "HS-30: BPTC Lắp Đặt Tháp Giải Nhiệt", "pagesLabel": "27 trang gốc", "file": "items/hs30.html"}, {"id": "hs31", "code": "HS-31", "title": "HS-31: BPTC Lắp Đặt AHU / PAU", "pagesLabel": "29 trang gốc", "file": "items/hs31.html"}, {"id": "hs32", "code": "HS-32", "title": "HS-32: BPTC Lắp Đặt FCU", "pagesLabel": "25 trang gốc", "file": "items/hs32.html"}, {"id": "hs33", "code": "HS-33", "title": "HS-33: BPTC Lắp Đặt Quạt", "pagesLabel": "29 trang gốc", "file": "items/hs33.html"}, {"id": "hs34", "code": "HS-34", "title": "HS-34: BPTC Thiết Bị Phân Phối Gió", "pagesLabel": "30 trang gốc", "file": "items/hs34.html"}, {"id": "hs35", "code": "HS-35", "title": "HS-35: BPTC Lắp Đặt Bơm Nước", "pagesLabel": "26 trang gốc", "file": "items/hs35.html"}, {"id": "hs36", "code": "HS-36", "title": "HS-36: BPTC Chống Cháy Lan", "pagesLabel": "32 trang gốc", "file": "items/hs36.html"}, {"id": "hs37", "code": "HS-37", "title": "HS-37: BPTC Lỗ Mở Sàn / Tường", "pagesLabel": "22 trang gốc", "file": "items/hs37.html"}, {"id": "hs38", "code": "HS-38", "title": "HS-38: BPTC Thiết Bị PCCC", "pagesLabel": "28 trang gốc", "file": "items/hs38.html"}, {"id": "hs39", "code": "HS-39", "title": "HS-39: BPTC Lắp Đặt Ống Ngầm", "pagesLabel": "31 trang gốc", "file": "items/hs39.html"}, {"id": "hs40", "code": "HS-40", "title": "HS-40: BPTC Thử Xì Đường Ống", "pagesLabel": "13 trang gốc", "file": "items/hs40.html"}, {"id": "hs41", "code": "HS-41", "title": "HS-41: BPTC Lắp Đặt Dán Nhãn", "pagesLabel": "22 trang gốc", "file": "items/hs41.html"}]}
     };
@@ -17259,8 +17273,58 @@ Trả về JSON array: [{"id":"ID vị trí","jdDuties":"Nhiệm vụ trích xu�
     const cbcEmbeddedState = {
       qaqc: { mounted: false, ready: false, groupId: 'qaqc-civil', dossierId: 'hs08' },
       narrative: { mounted: false, ready: false, groupId: 'nar-material', dossierId: 'hs06' },
-      me: { mounted: false, ready: false, groupId: 'me-elec', dossierId: 'hs11' }
+      me: { mounted: false, ready: false, groupId: 'me-elec', dossierId: 'hs11' },
+      ms: { mounted: false, ready: false, groupId: 'ms-structure', dossierId: 'ms_str' }
     };
+
+    let _cmpOrgChartCache = { key: '', src: '' };
+
+    function getCmpOrgCacheKey() {
+      const of = (typeof appState !== 'undefined' && appState) ? appState.orgFile : null;
+      if (!of) return '';
+      return [
+        typeof currentSlug !== 'undefined' ? currentSlug : '',
+        of.type || '',
+        of.name || '',
+        of.refSlug || '',
+        of.staticUrl || '',
+        of.dataUrl ? of.dataUrl.length : 0,
+        of.pdfBytes ? of.pdfBytes.byteLength : 0
+      ].join('|');
+    }
+
+    async function ensureCmpOrgChartResolvedAsync() {
+      if (typeof appState === 'undefined' || !appState || !appState.orgFile) return;
+      const key = getCmpOrgCacheKey();
+      if (!key || (_cmpOrgChartCache.key === key && _cmpOrgChartCache.src)) return;
+      if (typeof resolveOrgChartPrintPages !== 'function') return;
+      try {
+        const pages = await resolveOrgChartPrintPages();
+        if (pages && pages.length && pages[0] && pages[0].src) {
+          let finalSrc = pages[0].src;
+          // Chuyển blob: URL sang data:image/webp gọn nhẹ để iframe luôn hiển thị & in được 100%
+          if (finalSrc.startsWith('blob:')) {
+            try {
+              const resp = await fetch(finalSrc);
+              const blob = await resp.blob();
+              finalSrc = await new Promise((res, rej) => {
+                const fr = new FileReader();
+                fr.onload = () => res(fr.result);
+                fr.onerror = rej;
+                fr.readAsDataURL(blob);
+              });
+            } catch (e) {}
+          }
+          _cmpOrgChartCache = { key, src: finalSrc };
+          const st = cbcEmbeddedState && cbcEmbeddedState.narrative;
+          if (st && st.mounted && st.dossierId === 'cmp') {
+            syncDossierFramesMeta();
+          }
+        }
+      } catch (e) {
+        console.warn('[CMP Org Sync] Could not resolve org chart image:', e);
+      }
+    }
 
     function collectCmpSyncData() {
       const out = {
@@ -17288,7 +17352,11 @@ Trả về JSON array: [{"id":"ID vị trí","jdDuties":"Nhiệm vụ trích xu�
             })).filter(p => p.title || p.name);
           }
           const of = appState.orgFile;
-          if (of) {
+          const cacheKey = getCmpOrgCacheKey();
+          if (cacheKey && _cmpOrgChartCache.key === cacheKey && _cmpOrgChartCache.src) {
+            out.orgChartImage = _cmpOrgChartCache.src;
+            out.orgChartName = of ? (of.name || '') : '';
+          } else if (of) {
             out.orgChartName = of.name || '';
             if (of.dataUrl && /^data:image\//i.test(of.dataUrl)) {
               out.orgChartImage = of.dataUrl;
@@ -17518,11 +17586,14 @@ Trả về JSON array: [{"id":"ID vị trí","jdDuties":"Nhiệm vụ trích xu�
           frame.contentWindow.postMessage({ type: 'cbc-host-sync', meta }, '*');
           frame.contentWindow.postMessage({ type: 'cbc-host-switch', dossierId: st.dossierId }, '*');
         }
+        if (mod === 'narrative' && st.dossierId === 'cmp') {
+          ensureCmpOrgChartResolvedAsync();
+        }
       } catch (e) {}
     }
 
     function syncDossierFramesMeta() {
-      ['qaqc', 'narrative', 'me'].forEach(mod => {
+      ['qaqc', 'narrative', 'me', 'ms'].forEach(mod => {
         const st = cbcEmbeddedState[mod];
         if (!st || !st.mounted) return;
         const frame = document.getElementById(mod + 'DossierFrame');
@@ -18394,5 +18465,8 @@ Trả về JSON array: [{"id":"ID vị trí","jdDuties":"Nhiệm vụ trích xu�
       } else if (d.frameName === 'meDossierFrame') {
         cbcEmbeddedState.me.ready = true;
         pushStateToDossierFrame('me');
+      } else if (d.frameName === 'msDossierFrame') {
+        cbcEmbeddedState.ms.ready = true;
+        pushStateToDossierFrame('ms');
       }
     });

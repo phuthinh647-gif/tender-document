@@ -106,6 +106,14 @@
       hasMatrix: false,
       items: []
     },
+    ms_str: {
+      code: "MS-01",
+      shortTitle: "MS-01: Biện Pháp Thi Công Phần Kết Cấu (Structure Method Statement)",
+      pagesLabel: "45 trang gốc",
+      tocHeading: "Mục lục · MS-01",
+      hasMatrix: false,
+      items: []
+    },
 hs11: {
       code: "HS-11",
       shortTitle: "HS-11: BPTC Chống Sét & Nối Đất",

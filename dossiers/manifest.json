@@ -142,6 +142,20 @@
         }
       ]
     },
+    "ms-structure": {
+      "mod": "ms",
+      "label": "1. Biện pháp thi công phần kết cấu",
+      "badgeClass": "bg-indigo-100 text-indigo-800",
+      "dossiers": [
+        {
+          "id": "ms_str",
+          "code": "MS-01",
+          "title": "MS-01: Biện Pháp Thi Công Phần Kết Cấu (Structure Method Statement)",
+          "pagesLabel": "45 trang gốc",
+          "file": "items/ms_str.html"
+        }
+      ]
+    },
     "me-elec": {
       "mod": "me",
       "label": "1. Hồ sơ Điện",

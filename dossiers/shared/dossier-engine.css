@@ -2933,3 +2933,115 @@ body.mode-en .diagram-card.svg-diagram-card svg .lang-vi { display: none !import
     page-break-inside: avoid !important;
   }
 }
+
+/* =========================================================================
+   MS-01 (PHÂN HỆ 9: THUYẾT MINH BIỆN PHÁP THI CÔNG — KẾT CẤU) SCREEN & A4 PRINT
+   ========================================================================= */
+#dossier-ms_str .bi-list {
+  margin: 6px 0 10px 18px;
+  padding: 0;
+}
+#dossier-ms_str .bi-li {
+  margin-bottom: 5px;
+  line-height: 1.48;
+}
+#dossier-ms_str .bi-li.l2 {
+  margin-left: 14px;
+}
+#dossier-ms_str .table-scroll {
+  width: 100%;
+  overflow-x: auto;
+  margin: 8px 0 12px;
+}
+#dossier-ms_str table.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+  line-height: 1.4;
+}
+#dossier-ms_str table.data-table th {
+  background: #003c73;
+  color: #ffffff;
+  font-weight: 700;
+  padding: 6px 8px;
+  border: 1px solid #003c73;
+  text-align: left;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+#dossier-ms_str table.data-table td {
+  padding: 5px 8px;
+  border: 1px solid #cbd5e1;
+  vertical-align: top;
+}
+#dossier-ms_str table.data-table tbody tr:nth-child(even) td {
+  background: #f8fafc;
+}
+#dossier-ms_str .diagram-card {
+  margin: 8px 0 12px;
+  padding: 6px 8px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  background: #ffffff;
+  text-align: center;
+}
+#dossier-ms_str .diagram-card img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 0 auto;
+  object-fit: contain;
+}
+#dossier-ms_str .diagram-card figcaption {
+  margin-top: 6px;
+  font-size: 11.5px;
+  line-height: 1.38;
+  color: #334155;
+}
+@media print {
+  #dossier-ms_str .doc-section {
+    margin-bottom: 8px !important;
+    break-inside: auto !important;
+    page-break-inside: auto !important;
+  }
+  #dossier-ms_str .doc-h2,
+  #dossier-ms_str .doc-h3,
+  #dossier-ms_str .doc-h4 {
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+    break-after: avoid !important;
+    page-break-after: avoid !important;
+  }
+  #dossier-ms_str .bilingual-pair,
+  #dossier-ms_str .bi-li {
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+    margin-bottom: 3px !important;
+    line-height: 1.38 !important;
+  }
+  #dossier-ms_str .diagram-card {
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+    margin: 5px 0 8px !important;
+    padding: 4px 6px !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+  }
+  #dossier-ms_str .diagram-card img {
+    max-height: 98mm !important;
+    width: auto !important;
+    max-width: 100% !important;
+    margin: 0 auto !important;
+  }
+  #dossier-ms_str .diagram-card figcaption {
+    font-size: 8.5pt !important;
+    line-height: 1.28 !important;
+    margin-top: 4px !important;
+  }
+  #dossier-ms_str table.data-table {
+    font-size: 8.5pt !important;
+    line-height: 1.32 !important;
+  }
+  #dossier-ms_str table.data-table thead { display: table-header-group !important; }
+  #dossier-ms_str table.data-table tr { break-inside: avoid !important; page-break-inside: avoid !important; }
+}

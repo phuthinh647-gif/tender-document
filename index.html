@@ -75,9 +75,13 @@
             <i data-lucide="sticky-note" class="w-3.5 h-3.5 shrink-0"></i>
             <span>8. Ghi chú</span>
           </button>
+          <button id="btnSwitchModMs" type="button" onclick="switchActiveModule('ms')" class="ax-pill-btn whitespace-nowrap">
+            <i data-lucide="hard-hat" class="w-3.5 h-3.5 shrink-0"></i>
+            <span>9. Thuyết minh biện pháp thi công</span>
+          </button>
           <button id="btnSwitchModSettings" type="button" onclick="switchActiveModule('settings')" class="ax-pill-btn whitespace-nowrap">
             <i data-lucide="settings" class="w-3.5 h-3.5 shrink-0"></i>
-            <span>9. Cài đặt</span>
+            <span>10. Cài đặt</span>
           </button>
         </div>
       </div>
@@ -3679,14 +3683,107 @@
 
 
   <!-- =========================================================================
-       PHÂN HỆ 9: CÀI ĐẶT TỔNG HỢP (GỘP CÀI ĐẶT MỤC 1 & MỤC 3)
+       PHÂN HỆ 9: THUYẾT MINH BIỆN PHÁP THI CÔNG (METHOD STATEMENT — KẾT CẤU)
+       ========================================================================= -->
+  <div id="module-ms-shell" class="no-print hidden flex-col flex-1 min-h-0 overflow-hidden">
+    <header id="msAppHeader" class="relative bg-gradient-to-r from-[#0b1f3a] via-[#102a4c] to-[#173b66] text-white shadow-lg border-b-4 border-amber-400 shrink-0 z-30 overflow-hidden">
+      <div class="relative z-10 max-w-[1440px] mx-auto px-4 sm:px-6 py-3.5">
+        <div class="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-3">
+          <div class="flex items-start sm:items-center gap-3 min-w-0 flex-1">
+            <button type="button" onclick="const sb=document.getElementById('ms-left-sidebar');const bd=document.getElementById('ms-sidebar-backdrop');if(sb){sb.classList.toggle('-translate-x-full');if(bd)bd.classList.toggle('hidden');}" class="lg:hidden p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white shrink-0 transition" title="Danh mục Thuyết minh BPTC">
+              <i data-lucide="menu" class="w-5 h-5"></i>
+            </button>
+            <div class="flex items-center gap-2 shrink-0">
+              <div id="msHdrClientLogoWrap" class="hidden h-14 sm:h-16 min-w-[88px] sm:min-w-[112px] max-w-[152px] rounded-xl bg-white border border-slate-200 flex items-center justify-center shrink-0 overflow-hidden px-2 py-1.5" title="Logo Chủ đầu tư">
+                <img id="msHdrClientLogoImg" src="" alt="Logo CĐT" class="w-full h-full object-contain" />
+              </div>
+              <div id="msHdrTvgsLogoWrap" class="hidden h-14 sm:h-16 min-w-[84px] sm:min-w-[104px] max-w-[144px] rounded-xl bg-white border border-slate-200 flex items-center justify-center shrink-0 overflow-hidden px-2 py-1.5" title="Logo TVGS">
+                <img id="msHdrTvgsLogoImg" src="" alt="Logo TVGS" class="w-full h-full object-contain" />
+              </div>
+            </div>
+            <div class="min-w-0 flex-1">
+              <div class="flex flex-wrap items-center gap-2 text-xs font-medium text-sky-200 uppercase tracking-wider">
+                <span id="msHdrContractor" class="bg-white/10 px-2 py-0.5 rounded">CBC - Civil &amp; Building Construction</span>
+                <span class="text-white/40">•</span>
+                <span>Chủ đầu tư / Client: </span><strong id="msHdrClient" class="text-amber-300">TH Group</strong>
+              </div>
+              <h1 id="msHdrProjectName" class="text-base sm:text-lg font-bold tracking-tight text-white leading-snug mt-0.5 truncate">
+                DỰ ÁN NHÀ MÁY CHẾ BIẾN THỰC PHẨM TẠI TỈNH HƯNG YÊN
+              </h1>
+              <p class="text-xs sm:text-sm text-slate-300 truncate">
+                Phân hệ 9: Thuyết Minh Biện Pháp Thi Công • Hồ Sơ Số Chuẩn CBC (Song Ngữ VI – EN)
+              </p>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2 flex-wrap shrink-0">
+            <button id="btnMsPrintDossier" type="button" onclick="printEmbeddedDossier('ms')" class="admin-only inline-flex items-center gap-1.5 bg-sky-500 hover:bg-sky-400 text-white text-xs sm:text-sm font-bold px-3.5 py-2 rounded-lg transition shadow-sm">
+              <i data-lucide="printer" class="w-4 h-4"></i>
+              <span>In / Xuất PDF</span>
+            </button>
+            <div class="h-14 sm:h-16 min-w-[96px] sm:min-w-[128px] max-w-[172px] rounded-xl bg-amber-400/15 border border-amber-400/40 flex items-center justify-center shrink-0 overflow-hidden" title="Logo Nhà thầu">
+              <img id="msHdrContractorLogoImg" src="" alt="Logo Tổng thầu" class="hidden w-full h-full object-contain bg-white px-2.5 py-1.5" />
+              <div id="msHdrContractorLogoPlaceholder" class="flex flex-col items-center justify-center text-amber-300">
+                <i data-lucide="hard-hat" class="w-4 h-4"></i>
+                <span class="text-[8px] font-semibold mt-0.5 opacity-90">Logo NT</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <div class="flex-1 flex relative min-h-0">
+      <div id="ms-sidebar-backdrop" onclick="document.getElementById('ms-left-sidebar').classList.add('-translate-x-full');this.classList.add('hidden');" class="hidden fixed inset-0 bg-slate-900/40 z-20 lg:hidden"></div>
+
+      <aside id="ms-left-sidebar" class="fixed lg:static inset-y-0 left-0 z-30 w-[288px] bg-white border-r border-slate-200 flex flex-col justify-between transform -translate-x-full lg:translate-x-0 transition-transform duration-200 shrink-0">
+        <div class="p-3 flex flex-col gap-2.5 flex-1 min-h-0 overflow-y-auto custom-scrollbar">
+          <div class="px-1.5 py-1 text-[11px] font-extrabold uppercase tracking-wider text-slate-400">Phân hệ 9 • Thuyết minh BPTC</div>
+
+          <div class="rounded-2xl border border-indigo-200/90 bg-indigo-50/40 p-2 space-y-1.5">
+            <div class="px-1 py-0.5 text-[11px] font-extrabold uppercase tracking-wider text-indigo-800 flex items-center justify-between">
+              <span class="flex items-center gap-1.5"><i data-lucide="layers" class="w-3.5 h-3.5 text-indigo-600"></i>1. Phần Kết cấu</span>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-100 text-indigo-800">1 HS</span>
+            </div>
+            <button type="button" data-embedded-mod="ms" data-embedded-group="ms-structure" data-embedded-dossier="ms_str" onclick="selectEmbeddedDossier('ms', 'ms-structure', 'ms_str')" class="cbc-emb-btn w-full text-left px-2.5 py-2 rounded-xl border transition flex items-start gap-2 bg-blue-600 text-white border-blue-600 shadow-sm">
+              <span class="px-1.5 py-0.5 rounded text-[10px] font-extrabold shrink-0 mt-0.5 bg-white/20 text-white">MS-01</span>
+              <span class="min-w-0">
+                <span class="block text-xs font-bold leading-snug">Biện Pháp Thi Công Phần Kết Cấu</span>
+                <span class="block text-[10px] truncate text-blue-100">Trắc đạc · Ép cọc · Đào đất · Cốp pha · Cốt thép · Bê tông</span>
+              </span>
+            </button>
+          </div>
+        </div>
+
+        <div class="p-3 border-t border-slate-200/80 text-[11px] text-slate-500 space-y-1">
+          <div class="font-bold text-slate-700">Hồ sơ số CBC • Zero Egress</div>
+          <div class="text-[10px] leading-snug opacity-85">Tải lười theo yêu cầu từ Vercel CDN, đồng bộ tự động thông tin dự án &amp; logo Chủ đầu tư.</div>
+        </div>
+      </aside>
+
+      <main class="flex-1 min-w-0 flex flex-col bg-slate-100 overflow-hidden">
+        <div id="msDossierHost" class="flex-1 flex flex-col min-h-0">
+          <div class="px-4 py-2 bg-white border-b border-slate-200 flex items-center justify-between gap-2 shrink-0">
+            <div class="flex items-center gap-2 min-w-0">
+              <span id="msGroupBadge" class="px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-indigo-100 text-indigo-800 shrink-0">1. Biện pháp thi công phần kết cấu</span>
+              <div id="msDossierTabs" class="flex items-center gap-1 overflow-x-auto"></div>
+            </div>
+          </div>
+          <iframe id="msDossierFrame" name="msDossierFrame" title="CBC Hồ Sơ Số — Thuyết Minh Biện Pháp Thi Công" class="w-full flex-1 border-0 bg-white"></iframe>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       PHÂN HỆ 10: CÀI ĐẶT TỔNG HỢP (GỘP CÀI ĐẶT MỤC 1 & MỤC 3)
        ========================================================================= -->
   <div id="module-settings-shell" class="hidden flex-1 flex-col min-h-0 overflow-hidden bg-slate-50/70">
     <div class="flex flex-1 min-h-0 overflow-hidden">
       <!-- Left Sidebar -->
       <aside id="settings-left-sidebar" class="w-64 shrink-0 bg-white border-r border-slate-200/80 flex flex-col justify-between overflow-y-auto custom-scrollbar">
         <div class="p-3 space-y-1.5">
-          <div class="px-2.5 pt-1 pb-2 text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Phân hệ 9 • Cài đặt Dự án</div>
+          <div class="px-2.5 pt-1 pb-2 text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Phân hệ 10 • Cài đặt Dự án</div>
 
           <button id="btnSettingsSubAll" type="button" onclick="switchSettingsSubTab('all')" class="settings-subtab-btn w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-xs font-semibold bg-blue-50 text-blue-700 transition text-left">
             <span class="flex items-center gap-2.5 min-w-0">
@@ -3723,7 +3820,7 @@
         </div>
 
         <div class="p-3 border-t border-slate-200/80 text-[11px] text-slate-500 space-y-1">
-          <div class="font-bold text-slate-700">Phân hệ 9 • Cài đặt</div>
+          <div class="font-bold text-slate-700">Phân hệ 10 • Cài đặt</div>
           <div class="text-[10px] leading-snug opacity-85">Gộp toàn bộ cấu hình Dự án mới, Thời gian, Cloud Supabase, Logo CĐT–TVGS–CBC, Bộ phận &amp; Header/Footer in ấn.</div>
         </div>
       </aside>
@@ -5437,6 +5534,6 @@ CREATE POLICY "Admin Write" ON tender_projects FOR ALL TO authenticated USING (t
 
 
 
-  <script src="assets/app.js?v=20261225c"></script>
+  <script src="assets/app.js?v=20261225d"></script>
 </body>
 </html>
