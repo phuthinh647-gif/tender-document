@@ -2401,9 +2401,9 @@ body.edit-mode-on .diagram-card figcaption.is-busy > .bi-edit-bar {
 
 
 /* =========================================================================
-   CMP (MỤC 6: KẾ HOẠCH THI CÔNG) — SYNCED SECTIONS, ZOOM/FOCUS & SMART PRINT
+   RICH EDITABLE DOSSIERS (CMP, MS-01..03) — SYNC, ZOOM/FOCUS & SMART PRINT
    ========================================================================= */
-#dossier-cmp .fig-toolbar {
+.cbc-rich-dossier .fig-toolbar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -2411,13 +2411,13 @@ body.edit-mode-on .diagram-card figcaption.is-busy > .bi-edit-bar {
   gap: 5px;
   margin-bottom: 6px;
 }
-body.cbc-viewer-only #dossier-cmp .fig-toolbar,
-body.cbc-viewer-only #dossier-cmp .fig-zoom-panel,
-body.cbc-viewer-only #dossier-cmp .sec-insert-bar,
-body.cbc-viewer-only #dossier-cmp .cmp-deleted-restore-bar {
+body.cbc-viewer-only .cbc-rich-dossier .fig-toolbar,
+body.cbc-viewer-only .cbc-rich-dossier .fig-zoom-panel,
+body.cbc-viewer-only .cbc-rich-dossier .sec-insert-bar,
+body.cbc-viewer-only .cbc-rich-dossier .cmp-deleted-restore-bar {
   display: none !important;
 }
-#dossier-cmp .fig-btn {
+.cbc-rich-dossier .fig-btn {
   border: 1px solid #cbd5e1;
   background: #ffffff;
   color: #1e293b;
@@ -2431,12 +2431,12 @@ body.cbc-viewer-only #dossier-cmp .cmp-deleted-restore-bar {
   gap: 4px;
   transition: all 0.15s;
 }
-#dossier-cmp .fig-btn:hover { background: #eff6ff; border-color: #3b82f6; color: #1d4ed8; }
-#dossier-cmp .fig-btn.is-active { background: #003c73; color: #ffffff; border-color: #003c73; }
-#dossier-cmp .fig-btn.btn-danger { color: #b91c1c; border-color: #fecaca; background: #fff5f5; }
-#dossier-cmp .fig-btn.btn-danger:hover { background: #fee2e2; border-color: #ef4444; }
+.cbc-rich-dossier .fig-btn:hover { background: #eff6ff; border-color: #3b82f6; color: #1d4ed8; }
+.cbc-rich-dossier .fig-btn.is-active { background: #003c73; color: #ffffff; border-color: #003c73; }
+.cbc-rich-dossier .fig-btn.btn-danger { color: #b91c1c; border-color: #fecaca; background: #fff5f5; }
+.cbc-rich-dossier .fig-btn.btn-danger:hover { background: #fee2e2; border-color: #ef4444; }
 
-#dossier-cmp .fig-img-viewport {
+.cbc-rich-dossier .fig-img-viewport {
   position: relative;
   width: 100%;
   overflow: hidden;
@@ -2446,14 +2446,14 @@ body.cbc-viewer-only #dossier-cmp .cmp-deleted-restore-bar {
   align-items: center;
   justify-content: center;
 }
-#dossier-cmp .fig-img-viewport img {
+.cbc-rich-dossier .fig-img-viewport img {
   display: block;
   width: 100%;
   height: auto;
   object-fit: contain;
   transition: transform 0.15s ease-out;
 }
-#dossier-cmp .fig-zoom-panel {
+.cbc-rich-dossier .fig-zoom-panel {
   margin: 6px 0 8px;
   padding: 8px 10px;
   border-radius: 8px;
@@ -2462,21 +2462,21 @@ body.cbc-viewer-only #dossier-cmp .cmp-deleted-restore-bar {
   font-size: 11px;
   color: #0f172a;
 }
-#dossier-cmp .fig-zoom-grid {
+.cbc-rich-dossier .fig-zoom-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
   gap: 8px 12px;
   align-items: center;
 }
-#dossier-cmp .fig-zoom-ctrl label {
+.cbc-rich-dossier .fig-zoom-ctrl label {
   display: flex;
   justify-content: space-between;
   font-weight: 700;
   color: #0369a1;
   margin-bottom: 2px;
 }
-#dossier-cmp .fig-zoom-ctrl input[type="range"] { width: 100%; accent-color: #003c73; cursor: pointer; }
-#dossier-cmp .fig-zoom-presets {
+.cbc-rich-dossier .fig-zoom-ctrl input[type="range"] { width: 100%; accent-color: #003c73; cursor: pointer; }
+.cbc-rich-dossier .fig-zoom-presets {
   display: flex;
   flex-wrap: wrap;
   gap: 4px;
@@ -2484,7 +2484,7 @@ body.cbc-viewer-only #dossier-cmp .cmp-deleted-restore-bar {
   padding-top: 6px;
   border-top: 1px dashed #bae6fd;
 }
-#dossier-cmp .fig-zoom-preset-btn {
+.cbc-rich-dossier .fig-zoom-preset-btn {
   border: 1px solid #cbd5e1;
   background: #fff;
   color: #334155;
@@ -2494,13 +2494,13 @@ body.cbc-viewer-only #dossier-cmp .cmp-deleted-restore-bar {
   border-radius: 5px;
   cursor: pointer;
 }
-#dossier-cmp .fig-zoom-preset-btn:hover { background: #003c73; color: #fff; border-color: #003c73; }
+.cbc-rich-dossier .fig-zoom-preset-btn:hover { background: #003c73; color: #fff; border-color: #003c73; }
 
-#dossier-cmp .diagram-card.is-deleted,
-#dossier-cmp .diagram-card.cmp-replaced-by-sync {
+.cbc-rich-dossier .diagram-card.is-deleted,
+.cbc-rich-dossier .diagram-card.cmp-replaced-by-sync {
   display: none !important;
 }
-#dossier-cmp .cmp-deleted-restore-bar {
+.cbc-rich-dossier .cmp-deleted-restore-bar {
   margin: 8px 0 12px;
   padding: 7px 12px;
   border-radius: 8px;
@@ -2514,11 +2514,11 @@ body.cbc-viewer-only #dossier-cmp .cmp-deleted-restore-bar {
   gap: 8px;
   flex-wrap: wrap;
 }
-#dossier-cmp .sec-insert-bar {
+.cbc-rich-dossier .sec-insert-bar {
   margin: 6px 0 10px;
   text-align: right;
 }
-#dossier-cmp .insert-img-btn {
+.cbc-rich-dossier .insert-img-btn {
   border: 1px dashed #3b82f6;
   background: #eff6ff;
   color: #1d4ed8;
@@ -2528,7 +2528,7 @@ body.cbc-viewer-only #dossier-cmp .cmp-deleted-restore-bar {
   border-radius: 7px;
   cursor: pointer;
 }
-#dossier-cmp .insert-img-btn:hover { background: #dbeafe; }
+.cbc-rich-dossier .insert-img-btn:hover { background: #dbeafe; }
 
 /* Synced Tables & KPI Cards inside CMP */
 .cmp-sync-badge {
@@ -2645,65 +2645,65 @@ body.cbc-viewer-only #dossier-cmp .cmp-deleted-restore-bar {
 }
 
 @media print {
-  #dossier-cmp .fig-toolbar,
-  #dossier-cmp .fig-zoom-panel,
-  #dossier-cmp .sec-insert-bar,
-  #dossier-cmp .cmp-deleted-restore-bar,
-  #dossier-cmp .cmp-sync-badge {
+  .cbc-rich-dossier .fig-toolbar,
+  .cbc-rich-dossier .fig-zoom-panel,
+  .cbc-rich-dossier .sec-insert-bar,
+  .cbc-rich-dossier .cmp-deleted-restore-bar,
+  .cbc-rich-dossier .cmp-sync-badge {
     display: none !important;
   }
-  #dossier-cmp .doc-section {
+  .cbc-rich-dossier .doc-section {
     margin-bottom: 8px !important;
     break-inside: auto !important;
     page-break-inside: auto !important;
   }
-  #dossier-cmp .doc-h2 {
+  .cbc-rich-dossier .doc-h2 {
     margin: 10px 0 5px !important;
     break-inside: avoid !important;
     page-break-inside: avoid !important;
     break-after: avoid !important;
     page-break-after: avoid !important;
   }
-  #dossier-cmp .doc-h3,
-  #dossier-cmp .doc-h4 {
+  .cbc-rich-dossier .doc-h3,
+  .cbc-rich-dossier .doc-h4 {
     margin: 7px 0 4px !important;
     break-inside: avoid !important;
     page-break-inside: avoid !important;
     break-after: avoid !important;
     page-break-after: avoid !important;
   }
-  #dossier-cmp .bilingual-pair,
-  #dossier-cmp .bi-li {
+  .cbc-rich-dossier .bilingual-pair,
+  .cbc-rich-dossier .bi-li {
     margin-bottom: 3px !important;
     line-height: 1.38 !important;
     break-inside: avoid !important;
     page-break-inside: avoid !important;
   }
-  #dossier-cmp .bi-list {
+  .cbc-rich-dossier .bi-list {
     margin: 3px 0 6px !important;
   }
-  #dossier-cmp .cmp-keep-with-fig {
+  .cbc-rich-dossier .cmp-keep-with-fig {
     break-after: avoid !important;
     page-break-after: avoid !important;
   }
-  #dossier-cmp .cmp-keep-group {
+  .cbc-rich-dossier .cmp-keep-group {
     break-inside: avoid !important;
     page-break-inside: avoid !important;
   }
-  #dossier-cmp .cmp-role-block {
+  .cbc-rich-dossier .cmp-role-block {
     break-inside: avoid !important;
     page-break-inside: avoid !important;
     margin: 4px 0 6px !important;
     padding: 5px 8px !important;
   }
-  #dossier-cmp .cmp-sync-table {
+  .cbc-rich-dossier .cmp-sync-table {
     font-size: 8.5pt !important;
     line-height: 1.3 !important;
     margin: 4px 0 8px !important;
   }
-  #dossier-cmp .cmp-sync-table thead { display: table-header-group !important; }
-  #dossier-cmp .cmp-sync-table tr { break-inside: avoid !important; page-break-inside: avoid !important; }
-  #dossier-cmp .diagram-card {
+  .cbc-rich-dossier .cmp-sync-table thead { display: table-header-group !important; }
+  .cbc-rich-dossier .cmp-sync-table tr { break-inside: avoid !important; page-break-inside: avoid !important; }
+  .cbc-rich-dossier .diagram-card {
     break-inside: avoid !important;
     page-break-inside: avoid !important;
     margin: 4px 0 7px !important;
@@ -2711,29 +2711,29 @@ body.cbc-viewer-only #dossier-cmp .cmp-deleted-restore-bar {
     box-shadow: none !important;
     border-radius: 0 !important;
   }
-  #dossier-cmp .fig-img-viewport {
+  .cbc-rich-dossier .fig-img-viewport {
     border-radius: 0 !important;
     overflow: visible !important;
   }
-  #dossier-cmp .fig-img-viewport.has-zoom {
+  .cbc-rich-dossier .fig-img-viewport.has-zoom {
     overflow: hidden !important;
   }
-  #dossier-cmp .diagram-card figcaption {
+  .cbc-rich-dossier .diagram-card figcaption {
     font-size: 8.4pt !important;
     line-height: 1.28 !important;
     padding: 3px 4px 1px !important;
   }
-  #dossier-cmp .diagram-card .fig-img-viewport img {
+  .cbc-rich-dossier .diagram-card .fig-img-viewport img {
     max-height: var(--cmp-fit-h, 94mm) !important;
     width: auto !important;
     max-width: 100% !important;
     margin: 0 auto !important;
     object-fit: contain !important;
   }
-  #dossier-cmp .diagram-card.cmp-fig-wide .fig-img-viewport img {
+  .cbc-rich-dossier .diagram-card.cmp-fig-wide .fig-img-viewport img {
     max-height: var(--cmp-fit-h, 118mm) !important;
   }
-  #dossier-cmp .cmp-fig-pair {
+  .cbc-rich-dossier .cmp-fig-pair {
     display: grid !important;
     grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
     gap: 6px !important;
@@ -2741,19 +2741,19 @@ body.cbc-viewer-only #dossier-cmp .cmp-deleted-restore-bar {
     page-break-inside: avoid !important;
     margin: 4px 0 7px !important;
   }
-  #dossier-cmp .cmp-fig-pair .diagram-card .fig-img-viewport img {
+  .cbc-rich-dossier .cmp-fig-pair .diagram-card .fig-img-viewport img {
     max-height: var(--cmp-fit-h, 76mm) !important;
     width: 100% !important;
   }
-  #dossier-cmp .cmp-kpi-strip {
+  .cbc-rich-dossier .cmp-kpi-strip {
     break-inside: avoid !important;
     page-break-inside: avoid !important;
     margin: 5px 0 7px !important;
   }
 }
 
-/* CMP Vietnamese-only Inline Editor Bar & Highlight */
-#dossier-cmp .cmp-edit-bar {
+/* Rich Dossier Vietnamese-only Inline Editor Bar & Highlight */
+.cbc-rich-dossier .cmp-edit-bar {
   margin: 0 0 10px;
   padding: 7px 12px;
   border-radius: 9px;
@@ -2767,37 +2767,43 @@ body.cbc-viewer-only #dossier-cmp .cmp-deleted-restore-bar {
   font-size: 11.5px;
   color: #1e3a8a;
 }
-body.cbc-viewer-only #dossier-cmp .cmp-edit-bar { display: none !important; }
-body.cmp-edit-vi-on #dossier-cmp .editable-vi,
-body.cmp-edit-vi-on #dossier-cmp .cap-vi,
-body.cmp-edit-vi-on #dossier-cmp .editable-raw {
+body.cbc-viewer-only .cbc-rich-dossier .cmp-edit-bar { display: none !important; }
+body.cbc-viewer-only .matrix-card,
+body.cbc-viewer-only a[href="#schedule-matrix"],
+body.cbc-viewer-only a[href="#me-matrix-section"] {
+  display: none !important;
+}
+body.cmp-edit-vi-on .cbc-rich-dossier .editable-vi,
+body.cmp-edit-vi-on .cbc-rich-dossier .cap-vi,
+body.cmp-edit-vi-on .cbc-rich-dossier .editable-raw {
   outline: 1.5px dashed #60a5fa;
   outline-offset: 2px;
   border-radius: 4px;
   background: rgba(239, 246, 255, 0.55);
   cursor: text;
 }
-body.cmp-edit-vi-on #dossier-cmp .editable-vi:focus,
-body.cmp-edit-vi-on #dossier-cmp .cap-vi:focus,
-body.cmp-edit-vi-on #dossier-cmp .editable-raw:focus {
+body.cmp-edit-vi-on .cbc-rich-dossier .editable-vi:focus,
+body.cmp-edit-vi-on .cbc-rich-dossier .cap-vi:focus,
+body.cmp-edit-vi-on .cbc-rich-dossier .editable-raw:focus {
   outline: 2px solid #2563eb;
   background: #ffffff;
 }
-#dossier-cmp .cmp-row-deleted,
-#dossier-cmp .cmp-list-empty {
+.cbc-rich-dossier .cmp-row-deleted,
+.cbc-rich-dossier .cmp-list-empty {
   display: none !important;
 }
-#dossier-cmp .editable-en.is-translating,
-#dossier-cmp .cap-en.is-translating {
+.cbc-rich-dossier .editable-en.is-translating,
+.cbc-rich-dossier .cap-en.is-translating {
   opacity: 0.55;
   background: #fef9c3;
   border-radius: 3px;
   transition: opacity 0.2s ease;
 }
 @media print {
-  #dossier-cmp .cmp-edit-bar { display: none !important; }
-  body.cmp-edit-vi-on #dossier-cmp .editable-vi,
-  body.cmp-edit-vi-on #dossier-cmp .cap-vi {
+  .cbc-rich-dossier .cmp-edit-bar { display: none !important; }
+  body.cmp-edit-vi-on .cbc-rich-dossier .editable-vi,
+  body.cmp-edit-vi-on .cbc-rich-dossier .cap-vi,
+  body.cmp-edit-vi-on .cbc-rich-dossier .editable-raw {
     outline: none !important;
     background: transparent !important;
   }

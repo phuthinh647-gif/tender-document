@@ -13341,7 +13341,7 @@ Trả về JSON array: [{"id":"ID vị trí","jdDuties":"Nhiệm vụ trích xu�
       });
 
       const grad = getComputedStyle(document.documentElement).getPropertyValue('--ax-header-grad').trim();
-      ['appHeader', 'orgAppHeader', 'tempAppHeader', 'scheduleAppHeader', 'qaqcAppHeader', 'narrativeAppHeader', 'meAppHeader', 'notesAppHeader'].forEach(hdrId => {
+      ['appHeader', 'orgAppHeader', 'tempAppHeader', 'scheduleAppHeader', 'qaqcAppHeader', 'narrativeAppHeader', 'meAppHeader', 'notesAppHeader', 'msAppHeader'].forEach(hdrId => {
         const hdr = document.getElementById(hdrId);
         if (hdr && (hdrId !== 'appHeader' || !state?.project?.headerBgImage) && grad) {
           hdr.style.backgroundImage = grad;

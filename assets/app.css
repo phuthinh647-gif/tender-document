@@ -177,7 +177,8 @@
     [data-astryx-theme="y2k"] #qaqcAppHeader,
     [data-astryx-theme="y2k"] #narrativeAppHeader,
     [data-astryx-theme="y2k"] #meAppHeader,
-    [data-astryx-theme="y2k"] #notesAppHeader {
+    [data-astryx-theme="y2k"] #notesAppHeader,
+    [data-astryx-theme="y2k"] #msAppHeader {
       border-bottom: 3px solid #38bdf8 !important;
       box-shadow: 0 8px 24px -6px rgba(29, 78, 216, 0.35) !important;
     }
@@ -188,6 +189,7 @@
     [data-astryx-theme="y2k"] #qaqc-left-sidebar,
     [data-astryx-theme="y2k"] #narrative-left-sidebar,
     [data-astryx-theme="y2k"] #me-left-sidebar,
+    [data-astryx-theme="y2k"] #ms-left-sidebar,
     [data-astryx-theme="y2k"] #notes-left-sidebar {
       background: linear-gradient(180deg, #ffffff 0%, #eff6ff 100%) !important;
       border-right-color: var(--ax-border) !important;
@@ -833,6 +835,7 @@
     [data-astryx-theme="y2k"] #narrativeAppHeader,
     [data-astryx-theme="y2k"] #meAppHeader,
     [data-astryx-theme="y2k"] #notesAppHeader,
+    [data-astryx-theme="y2k"] #msAppHeader,
     [data-astryx-theme="neutral"] #appHeader,
     [data-astryx-theme="neutral"] #orgAppHeader,
     [data-astryx-theme="neutral"] #tempAppHeader,
@@ -841,6 +844,7 @@
     [data-astryx-theme="neutral"] #narrativeAppHeader,
     [data-astryx-theme="neutral"] #meAppHeader,
     [data-astryx-theme="neutral"] #notesAppHeader,
+    [data-astryx-theme="neutral"] #msAppHeader,
     [data-astryx-theme="stone"] #appHeader,
     [data-astryx-theme="stone"] #orgAppHeader,
     [data-astryx-theme="stone"] #tempAppHeader,
@@ -849,6 +853,7 @@
     [data-astryx-theme="stone"] #narrativeAppHeader,
     [data-astryx-theme="stone"] #meAppHeader,
     [data-astryx-theme="stone"] #notesAppHeader,
+    [data-astryx-theme="stone"] #msAppHeader,
     [data-astryx-theme="matcha"] #appHeader,
     [data-astryx-theme="matcha"] #orgAppHeader,
     [data-astryx-theme="matcha"] #tempAppHeader,
@@ -857,6 +862,7 @@
     [data-astryx-theme="matcha"] #narrativeAppHeader,
     [data-astryx-theme="matcha"] #meAppHeader,
     [data-astryx-theme="matcha"] #notesAppHeader,
+    [data-astryx-theme="matcha"] #msAppHeader,
     [data-astryx-theme="butter"] #appHeader,
     [data-astryx-theme="butter"] #orgAppHeader,
     [data-astryx-theme="butter"] #tempAppHeader,
@@ -864,7 +870,8 @@
     [data-astryx-theme="butter"] #qaqcAppHeader,
     [data-astryx-theme="butter"] #narrativeAppHeader,
     [data-astryx-theme="butter"] #meAppHeader,
-    [data-astryx-theme="butter"] #notesAppHeader {
+    [data-astryx-theme="butter"] #notesAppHeader,
+    [data-astryx-theme="butter"] #msAppHeader {
       background-color: #f8fbff !important;
       background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 180' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='bg' x1='0' y1='0' x2='1' y2='0'%3E%3Cstop offset='0%25' stop-color='%23dbeafe'/%3E%3Cstop offset='32%25' stop-color='%23f4f9ff'/%3E%3Cstop offset='68%25' stop-color='%23ffffff'/%3E%3Cstop offset='100%25' stop-color='%23e0f2fe'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1440' height='180' fill='url(%23bg)'/%3E%3Cpolygon points='0,0 240,0 130,180 0,180' fill='%230284c7' fill-opacity='0.18'/%3E%3Cpolygon points='80,0 340,0 210,180 0,180' fill='%2338bdf8' fill-opacity='0.14'/%3E%3Cpolygon points='190,0 430,90 260,180 90,180' fill='%232563eb' fill-opacity='0.08'/%3E%3Cpolygon points='1130,0 1440,0 1440,180 1250,180' fill='%230ea5e9' fill-opacity='0.15'/%3E%3Cpolygon points='1240,0 1440,0 1440,180 1160,180' fill='%231d4ed8' fill-opacity='0.14'/%3E%3Cpolygon points='1030,180 1220,40 1380,180' fill='%2338bdf8' fill-opacity='0.12'/%3E%3C/svg%3E") !important;
       background-size: cover !important;
@@ -882,7 +889,8 @@
     :not([data-astryx-theme="chocolate"]):not([data-astryx-theme="gothic"]) #qaqcAppHeader h1,
     :not([data-astryx-theme="chocolate"]):not([data-astryx-theme="gothic"]) #narrativeAppHeader h1,
     :not([data-astryx-theme="chocolate"]):not([data-astryx-theme="gothic"]) #meAppHeader h1,
-    :not([data-astryx-theme="chocolate"]):not([data-astryx-theme="gothic"]) #notesAppHeader h1 {
+    :not([data-astryx-theme="chocolate"]):not([data-astryx-theme="gothic"]) #notesAppHeader h1,
+    :not([data-astryx-theme="chocolate"]):not([data-astryx-theme="gothic"]) #msAppHeader h1 {
       color: #0b1f3a !important;
     }
     :not([data-astryx-theme="chocolate"]):not([data-astryx-theme="gothic"]) #appHeader p,
@@ -892,7 +900,8 @@
     :not([data-astryx-theme="chocolate"]):not([data-astryx-theme="gothic"]) #qaqcAppHeader p,
     :not([data-astryx-theme="chocolate"]):not([data-astryx-theme="gothic"]) #narrativeAppHeader p,
     :not([data-astryx-theme="chocolate"]):not([data-astryx-theme="gothic"]) #meAppHeader p,
-    :not([data-astryx-theme="chocolate"]):not([data-astryx-theme="gothic"]) #notesAppHeader p {
+    :not([data-astryx-theme="chocolate"]):not([data-astryx-theme="gothic"]) #notesAppHeader p,
+    :not([data-astryx-theme="chocolate"]):not([data-astryx-theme="gothic"]) #msAppHeader p {
       color: #475569 !important;
     }
     :not([data-astryx-theme="chocolate"]):not([data-astryx-theme="gothic"]) #appHeader .text-sky-200,
@@ -902,7 +911,8 @@
     :not([data-astryx-theme="chocolate"]):not([data-astryx-theme="gothic"]) #qaqcAppHeader .text-sky-200,
     :not([data-astryx-theme="chocolate"]):not([data-astryx-theme="gothic"]) #narrativeAppHeader .text-sky-200,
     :not([data-astryx-theme="chocolate"]):not([data-astryx-theme="gothic"]) #meAppHeader .text-sky-200,
-    :not([data-astryx-theme="chocolate"]):not([data-astryx-theme="gothic"]) #notesAppHeader .text-sky-200 {
+    :not([data-astryx-theme="chocolate"]):not([data-astryx-theme="gothic"]) #notesAppHeader .text-sky-200,
+    :not([data-astryx-theme="chocolate"]):not([data-astryx-theme="gothic"]) #msAppHeader .text-sky-200 {
       color: #1e40af !important;
     }
     :not([data-astryx-theme="chocolate"]):not([data-astryx-theme="gothic"]) #appHeader .text-amber-300,
@@ -912,7 +922,8 @@
     :not([data-astryx-theme="chocolate"]):not([data-astryx-theme="gothic"]) #qaqcAppHeader .text-amber-300,
     :not([data-astryx-theme="chocolate"]):not([data-astryx-theme="gothic"]) #narrativeAppHeader .text-amber-300,
     :not([data-astryx-theme="chocolate"]):not([data-astryx-theme="gothic"]) #meAppHeader .text-amber-300,
-    :not([data-astryx-theme="chocolate"]):not([data-astryx-theme="gothic"]) #notesAppHeader .text-amber-300 {
+    :not([data-astryx-theme="chocolate"]):not([data-astryx-theme="gothic"]) #notesAppHeader .text-amber-300,
+    :not([data-astryx-theme="chocolate"]):not([data-astryx-theme="gothic"]) #msAppHeader .text-amber-300 {
       color: #b45309 !important;
     }
     :not([data-astryx-theme="chocolate"]):not([data-astryx-theme="gothic"]) #appHeader .bg-white\/10,
@@ -922,7 +933,8 @@
     :not([data-astryx-theme="chocolate"]):not([data-astryx-theme="gothic"]) #qaqcAppHeader .bg-white\/10,
     :not([data-astryx-theme="chocolate"]):not([data-astryx-theme="gothic"]) #narrativeAppHeader .bg-white\/10,
     :not([data-astryx-theme="chocolate"]):not([data-astryx-theme="gothic"]) #meAppHeader .bg-white\/10,
-    :not([data-astryx-theme="chocolate"]):not([data-astryx-theme="gothic"]) #notesAppHeader .bg-white\/10 {
+    :not([data-astryx-theme="chocolate"]):not([data-astryx-theme="gothic"]) #notesAppHeader .bg-white\/10,
+    :not([data-astryx-theme="chocolate"]):not([data-astryx-theme="gothic"]) #msAppHeader .bg-white\/10 {
       background-color: rgba(255, 255, 255, 0.78) !important;
       border-color: rgba(14, 116, 144, 0.25) !important;
       color: #0f172a !important;
@@ -934,7 +946,8 @@
     :not([data-astryx-theme="chocolate"]):not([data-astryx-theme="gothic"]) #qaqcAppHeader .bg-amber-400\/15,
     :not([data-astryx-theme="chocolate"]):not([data-astryx-theme="gothic"]) #narrativeAppHeader .bg-amber-400\/15,
     :not([data-astryx-theme="chocolate"]):not([data-astryx-theme="gothic"]) #meAppHeader .bg-amber-400\/15,
-    :not([data-astryx-theme="chocolate"]):not([data-astryx-theme="gothic"]) #notesAppHeader .bg-amber-400\/15 {
+    :not([data-astryx-theme="chocolate"]):not([data-astryx-theme="gothic"]) #notesAppHeader .bg-amber-400\/15,
+    :not([data-astryx-theme="chocolate"]):not([data-astryx-theme="gothic"]) #msAppHeader .bg-amber-400\/15 {
       background-color: rgba(255, 255, 255, 0.85) !important;
       border-color: rgba(2, 132, 199, 0.35) !important;
     }
@@ -945,7 +958,8 @@
     :not([data-astryx-theme="chocolate"]):not([data-astryx-theme="gothic"]) #qaqcAppHeader .text-white\/40,
     :not([data-astryx-theme="chocolate"]):not([data-astryx-theme="gothic"]) #narrativeAppHeader .text-white\/40,
     :not([data-astryx-theme="chocolate"]):not([data-astryx-theme="gothic"]) #meAppHeader .text-white\/40,
-    :not([data-astryx-theme="chocolate"]):not([data-astryx-theme="gothic"]) #notesAppHeader .text-white\/40 {
+    :not([data-astryx-theme="chocolate"]):not([data-astryx-theme="gothic"]) #notesAppHeader .text-white\/40,
+    :not([data-astryx-theme="chocolate"]):not([data-astryx-theme="gothic"]) #msAppHeader .text-white\/40 {
       color: #94a3b8 !important;
     }
     /* Preserve white text on solid emerald buttons inside light headers */
@@ -955,7 +969,8 @@
     #scheduleAppHeader button.bg-emerald-500\/90,
     #qaqcAppHeader button.bg-emerald-500\/90,
     #narrativeAppHeader button.bg-emerald-500\/90,
-    #meAppHeader button.bg-emerald-500\/90 {
+    #meAppHeader button.bg-emerald-500\/90,
+    #msAppHeader button.bg-emerald-500\/90 {
       color: #ffffff !important;
     }
 

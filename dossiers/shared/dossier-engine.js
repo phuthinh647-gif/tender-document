@@ -2837,15 +2837,44 @@ hs11: {
     }
   }
 
+  function getRichEditableDossiersMap() {
+    return {
+      cmp: "pmp-docBody",
+      ms_str: "ms_str-docBody",
+      ms_steel: "ms_steel-docBody",
+      ms_fin: "ms_fin-docBody"
+    };
+  }
+
+  function getActiveRichDossierId() {
+    const map = getRichEditableDossiersMap();
+    if (typeof activeDossierId === "string" && map[activeDossierId]) return activeDossierId;
+    const panel = document.querySelector(".dossier-panel.active");
+    const pid = panel ? (panel.dataset.dossier || (panel.id || "").replace(/^dossier-/, "")) : "";
+    return map[pid] ? pid : "cmp";
+  }
+
+  function getActiveRichDossierBody() {
+    const map = getRichEditableDossiersMap();
+    const dId = getActiveRichDossierId();
+    const bodyId = map[dId];
+    return (bodyId && document.getElementById(bodyId))
+      || document.querySelector("#dossier-" + dId + " .doc-body")
+      || document.querySelector("#dossier-" + dId + " .dossier-body");
+  }
+
   function syncCttInteractiveTools(dId) {
     const isCtt = (dId === "ctt");
     document.body.classList.toggle("is-ctt-active", isCtt);
-    if (dId === "cmp") {
+    if (getRichEditableDossiersMap()[dId]) {
       document.body.classList.remove("auto-layout-on");
       document.body.classList.remove("edit-mode-on");
+      const panel = document.getElementById("dossier-" + dId);
+      if (panel) panel.classList.add("cbc-rich-dossier");
       initCmpInteractiveTools();
-      if (_lastHostMeta) applyCmpHostSync(_lastHostMeta);
-      rebalanceCmpPrintFigures();
+      if (dId === "cmp" && _lastHostMeta) applyCmpHostSync(_lastHostMeta);
+      const body = getActiveRichDossierBody();
+      if (body) rebalanceCmpTextLayout(body);
       return;
     }
     if (!isCtt) {
@@ -2874,7 +2903,8 @@ hs11: {
   // =========================================================================
   function getCmpStorageKey() {
     const slug = (_lastHostMeta && _lastHostMeta.projectSlug) ? _lastHostMeta.projectSlug : "default";
-    return "cbc_cmp_media_v1_" + slug;
+    const dId = getActiveRichDossierId();
+    return dId === "cmp" ? ("cbc_cmp_media_v1_" + slug) : ("cbc_rich_media_v1_" + dId + "_" + slug);
   }
 
   function loadCmpMediaState() {
@@ -2982,7 +3012,7 @@ hs11: {
   }
 
   function renderCmpDeletedRestoreBar() {
-    const body = document.getElementById("pmp-docBody");
+    const body = getActiveRichDossierBody();
     if (!body) return;
     let bar = body.querySelector("#cmpDeletedRestoreBar");
     const st = loadCmpMediaState();
@@ -2997,7 +3027,7 @@ hs11: {
       bar.className = "cmp-deleted-restore-bar no-print";
       body.insertBefore(bar, body.firstChild);
     }
-    bar.innerHTML = `<span>Đã ẩn/xóa <strong>${delCount}</strong> hình ảnh khỏi hồ sơ CMP (sẽ không xuất hiện khi in PDF).</span>` +
+    bar.innerHTML = `<span>Đã ẩn/xóa <strong>${delCount}</strong> hình ảnh khỏi hồ sơ (sẽ không xuất hiện khi in PDF).</span>` +
       `<button type="button" class="fig-btn" id="btnCmpRestoreAllDeleted">↺ Khôi phục tất cả ảnh đã xóa</button>`;
     const btn = bar.querySelector("#btnCmpRestoreAllDeleted");
     if (btn) {
@@ -3161,7 +3191,7 @@ hs11: {
   }
 
   function appendCmpInsertedFigure(rec) {
-    const body = document.getElementById("pmp-docBody");
+    const body = getActiveRichDossierBody();
     if (!body) return;
     const gallery = body.querySelector(`.inserted-gallery[data-gallery-for="${rec.secId}"]`);
     if (!gallery || gallery.querySelector(`[data-fig-id="${rec.id}"]`)) return;
@@ -3182,7 +3212,7 @@ hs11: {
   }
 
   function rebalanceCmpPrintFigures() {
-    const body = document.getElementById("pmp-docBody");
+    const body = getActiveRichDossierBody();
     if (!body) return;
     body.querySelectorAll(".cmp-fig-pair").forEach(pair => {
       while (pair.firstChild) pair.parentNode.insertBefore(pair.firstChild, pair);
@@ -3225,12 +3255,33 @@ hs11: {
   }
 
   function initCmpInteractiveTools() {
-    const body = document.getElementById("pmp-docBody");
+    const body = getActiveRichDossierBody();
     if (!body || body._cmpInited) return;
     body._cmpInited = true;
 
+    const panel = body.closest(".dossier-panel");
+    if (panel) panel.classList.add("cbc-rich-dossier");
+
+    // Ensure every .doc-section has an inserted-gallery + insert-img-btn (for MS-01, MS-02, MS-03 as well as CMP)
+    body.querySelectorAll(":scope > .doc-section").forEach((sec, idx) => {
+      const secId = sec.id || ("sec-" + (idx + 1));
+      if (!sec.id) sec.id = secId;
+      if (!sec.querySelector(":scope > .inserted-gallery")) {
+        const gal = document.createElement("div");
+        gal.className = "inserted-gallery";
+        gal.dataset.galleryFor = secId;
+        sec.appendChild(gal);
+      }
+      if (!sec.querySelector(":scope > .sec-insert-bar")) {
+        const ib = document.createElement("div");
+        ib.className = "sec-insert-bar no-print";
+        ib.innerHTML = `<button type="button" class="insert-img-btn" data-insert-section="${escHtml(secId)}">+ Chèn hình ảnh vào mục này</button>`;
+        sec.appendChild(ib);
+      }
+    });
+
     body.querySelectorAll(".diagram-card").forEach((card, idx) => {
-      const figId = card.dataset.figId || card.id || ("cmp-fig-" + (idx + 1));
+      const figId = card.dataset.figId || card.id || ("rich-fig-" + (idx + 1));
       wireCmpFigureCard(card, figId, false);
     });
 
@@ -3493,8 +3544,9 @@ hs11: {
   function prepareActiveDossierForFastPrint() {
     const panel = document.querySelector(".dossier-panel.active");
     if (!panel) return;
-    if (panel.id === "dossier-cmp") {
-      const body = document.getElementById("pmp-docBody");
+    const dId = panel.dataset.dossier || (panel.id || "").replace(/^dossier-/, "");
+    if (getRichEditableDossiersMap()[dId]) {
+      const body = getActiveRichDossierBody();
       if (body) rebalanceCmpTextLayout(body);
     }
     panel.querySelectorAll("img").forEach(img => {
@@ -3728,7 +3780,7 @@ hs11: {
   }
 
   function initCmpVietnameseTextEditor() {
-    const body = document.getElementById("pmp-docBody");
+    const body = getActiveRichDossierBody();
     if (!body) return;
     const editEls = Array.from(body.querySelectorAll(".editable-vi, .cap-vi, .editable-raw"));
 
