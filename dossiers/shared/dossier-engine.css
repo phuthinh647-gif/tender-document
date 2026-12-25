@@ -2838,6 +2838,17 @@ body.mode-en .diagram-card.svg-diagram-card svg .lang-vi { display: none !import
   #dossier-hs09 .diagram-card.svg-diagram-card svg {
     max-height: 162mm !important;
   }
+  .diagram-card.svg-diagram-card[data-me-svg] svg {
+    max-height: 195mm !important;
+  }
+  .dossier-panel .doc-h2,
+  .dossier-panel .doc-h3,
+  .dossier-panel .me-diamond-h {
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+    break-after: avoid !important;
+    page-break-after: avoid !important;
+  }
   #dossier-hs09 .me-diamond-h,
   #dossier-hs10 .me-diamond-h {
     margin-top: 8px !important;
