@@ -109,8 +109,24 @@
     ms_str: {
       code: "MS-01",
       shortTitle: "MS-01: Biện Pháp Thi Công Phần Kết Cấu (Structure Method Statement)",
-      pagesLabel: "45 trang gốc",
+      pagesLabel: "48 trang",
       tocHeading: "Mục lục · MS-01",
+      hasMatrix: false,
+      items: []
+    },
+    ms_steel: {
+      code: "MS-02",
+      shortTitle: "MS-02: Biện Pháp Thi Công Phần Kết Cấu Thép (Steel Structure Method Statement)",
+      pagesLabel: "73 hình",
+      tocHeading: "Mục lục · MS-02",
+      hasMatrix: false,
+      items: []
+    },
+    ms_fin: {
+      code: "MS-03",
+      shortTitle: "MS-03: Biện Pháp Thi Công Phần Hoàn Thiện (Finishing Method Statement)",
+      pagesLabel: "61 hình",
+      tocHeading: "Mục lục · MS-03",
       hasMatrix: false,
       items: []
     },

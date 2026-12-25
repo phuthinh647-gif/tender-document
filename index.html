@@ -3742,14 +3742,28 @@
 
           <div class="rounded-2xl border border-indigo-200/90 bg-indigo-50/40 p-2 space-y-1.5">
             <div class="px-1 py-0.5 text-[11px] font-extrabold uppercase tracking-wider text-indigo-800 flex items-center justify-between">
-              <span class="flex items-center gap-1.5"><i data-lucide="layers" class="w-3.5 h-3.5 text-indigo-600"></i>1. Phần Kết cấu</span>
-              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-100 text-indigo-800">1 HS</span>
+              <span class="flex items-center gap-1.5"><i data-lucide="layers" class="w-3.5 h-3.5 text-indigo-600"></i>Biện pháp thi công</span>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-100 text-indigo-800">3 HS</span>
             </div>
             <button type="button" data-embedded-mod="ms" data-embedded-group="ms-structure" data-embedded-dossier="ms_str" onclick="selectEmbeddedDossier('ms', 'ms-structure', 'ms_str')" class="cbc-emb-btn w-full text-left px-2.5 py-2 rounded-xl border transition flex items-start gap-2 bg-blue-600 text-white border-blue-600 shadow-sm">
               <span class="px-1.5 py-0.5 rounded text-[10px] font-extrabold shrink-0 mt-0.5 bg-white/20 text-white">MS-01</span>
               <span class="min-w-0">
                 <span class="block text-xs font-bold leading-snug">Biện Pháp Thi Công Phần Kết Cấu</span>
                 <span class="block text-[10px] truncate text-blue-100">Trắc đạc · Ép cọc · Đào đất · Cốp pha · Cốt thép · Bê tông</span>
+              </span>
+            </button>
+            <button type="button" data-embedded-mod="ms" data-embedded-group="ms-structure" data-embedded-dossier="ms_steel" onclick="selectEmbeddedDossier('ms', 'ms-structure', 'ms_steel')" class="cbc-emb-btn w-full text-left px-2.5 py-2 rounded-xl border transition flex items-start gap-2 bg-white text-slate-700 border-slate-200 hover:bg-slate-50">
+              <span class="px-1.5 py-0.5 rounded text-[10px] font-extrabold shrink-0 mt-0.5 bg-indigo-100 text-indigo-800">MS-02</span>
+              <span class="min-w-0">
+                <span class="block text-xs font-bold leading-snug">Biện Pháp Thi Công Phần Kết Cấu Thép</span>
+                <span class="block text-[10px] truncate text-slate-500">Chuẩn bị · Phối hợp · Nghiệm thu · Vật tư · Lắp dựng</span>
+              </span>
+            </button>
+            <button type="button" data-embedded-mod="ms" data-embedded-group="ms-structure" data-embedded-dossier="ms_fin" onclick="selectEmbeddedDossier('ms', 'ms-structure', 'ms_fin')" class="cbc-emb-btn w-full text-left px-2.5 py-2 rounded-xl border transition flex items-start gap-2 bg-white text-slate-700 border-slate-200 hover:bg-slate-50">
+              <span class="px-1.5 py-0.5 rounded text-[10px] font-extrabold shrink-0 mt-0.5 bg-indigo-100 text-indigo-800">MS-03</span>
+              <span class="min-w-0">
+                <span class="block text-xs font-bold leading-snug">Biện Pháp Thi Công Phần Hoàn Thiện</span>
+                <span class="block text-[10px] truncate text-slate-500">Xây tường · Tô trát · Ốp lát · Sơn nước · Trần thạch cao</span>
               </span>
             </button>
           </div>
@@ -5534,6 +5548,6 @@ CREATE POLICY "Admin Write" ON tender_projects FOR ALL TO authenticated USING (t
 
 
 
-  <script src="assets/app.js?v=20261225d"></script>
+  <script src="assets/app.js?v=20261225e"></script>
 </body>
 </html>

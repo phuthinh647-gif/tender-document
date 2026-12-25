@@ -144,15 +144,29 @@
     },
     "ms-structure": {
       "mod": "ms",
-      "label": "1. Biện pháp thi công phần kết cấu",
+      "label": "Thuyết minh Biện pháp thi công",
       "badgeClass": "bg-indigo-100 text-indigo-800",
       "dossiers": [
         {
           "id": "ms_str",
           "code": "MS-01",
           "title": "MS-01: Biện Pháp Thi Công Phần Kết Cấu (Structure Method Statement)",
-          "pagesLabel": "45 trang gốc",
+          "pagesLabel": "48 trang",
           "file": "items/ms_str.html"
+        },
+        {
+          "id": "ms_steel",
+          "code": "MS-02",
+          "title": "MS-02: Biện Pháp Thi Công Phần Kết Cấu Thép (Steel Structure Method Statement)",
+          "pagesLabel": "73 hình",
+          "file": "items/ms_steel.html"
+        },
+        {
+          "id": "ms_fin",
+          "code": "MS-03",
+          "title": "MS-03: Biện Pháp Thi Công Phần Hoàn Thiện (Finishing Method Statement)",
+          "pagesLabel": "61 hình",
+          "file": "items/ms_fin.html"
         }
       ]
     },

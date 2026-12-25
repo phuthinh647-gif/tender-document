@@ -17260,10 +17260,12 @@ Trả về JSON array: [{"id":"ID vị trí","jdDuties":"Nhiệm vụ trích xu�
       },
       'ms-structure': {
         mod: 'ms',
-        label: '1. Biện pháp thi công phần kết cấu',
+        label: 'Thuyết minh Biện pháp thi công',
         badgeClass: 'bg-indigo-100 text-indigo-800',
         dossiers: [
-          { id: 'ms_str', code: 'MS-01', title: 'MS-01: Biện Pháp Thi Công Phần Kết Cấu (Structure Method Statement)' }
+          { id: 'ms_str', code: 'MS-01', title: 'MS-01: Biện Pháp Thi Công Phần Kết Cấu (Structure Method Statement)' },
+          { id: 'ms_steel', code: 'MS-02', title: 'MS-02: Biện Pháp Thi Công Phần Kết Cấu Thép (Steel Structure Method Statement)' },
+          { id: 'ms_fin', code: 'MS-03', title: 'MS-03: Biện Pháp Thi Công Phần Hoàn Thiện (Finishing Method Statement)' }
         ]
       },
       'me-elec': {"mod": "me", "label": "1. Hồ sơ Điện", "badgeClass": "bg-amber-100 text-amber-800", "dossiers": [{"id": "hs11", "code": "HS-11", "title": "HS-11: BPTC Chống Sét & Nối Đất", "pagesLabel": "31 trang gốc", "file": "items/hs11.html"}, {"id": "hs12", "code": "HS-12", "title": "HS-12: BPTC Mương Cáp & Ống Điện", "pagesLabel": "34 trang gốc", "file": "items/hs12.html"}, {"id": "hs13", "code": "HS-13", "title": "HS-13: BPTC Thang, Máng Cáp Điện", "pagesLabel": "26 trang gốc", "file": "items/hs13.html"}, {"id": "hs14", "code": "HS-14", "title": "HS-14: BPTC Công Tắc & Ổ Cắm", "pagesLabel": "23 trang gốc", "file": "items/hs14.html"}, {"id": "hs15", "code": "HS-15", "title": "HS-15: BPTC Tủ Điện Hạ Thế & UPS", "pagesLabel": "30 trang gốc", "file": "items/hs15.html"}, {"id": "hs16", "code": "HS-16", "title": "HS-16: BPTC Tủ Trung Thế (MV)", "pagesLabel": "23 trang gốc", "file": "items/hs16.html"}, {"id": "hs17", "code": "HS-17", "title": "HS-17: BPTC Máy Biến Áp", "pagesLabel": "26 trang gốc", "file": "items/hs17.html"}, {"id": "hs18", "code": "HS-18", "title": "HS-18: BPTC Máy Phát Điện", "pagesLabel": "27 trang gốc", "file": "items/hs18.html"}, {"id": "hs19", "code": "HS-19", "title": "HS-19: BPTC Thiết Bị Trường", "pagesLabel": "34 trang gốc", "file": "items/hs19.html"}, {"id": "hs20", "code": "HS-20", "title": "HS-20: BPTC Cáp & Busway", "pagesLabel": "40 trang gốc", "file": "items/hs20.html"}, {"id": "hs21", "code": "HS-21", "title": "HS-21: BPTC Hệ Thống Báo Cháy", "pagesLabel": "25 trang gốc", "file": "items/hs21.html"}]},
