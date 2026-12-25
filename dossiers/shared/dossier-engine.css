@@ -2676,6 +2676,8 @@ body.cbc-viewer-only #dossier-cmp .cmp-deleted-restore-bar {
   #dossier-cmp .bi-li {
     margin-bottom: 3px !important;
     line-height: 1.38 !important;
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
   }
   #dossier-cmp .bi-list {
     margin: 3px 0 6px !important;
@@ -2683,6 +2685,10 @@ body.cbc-viewer-only #dossier-cmp .cmp-deleted-restore-bar {
   #dossier-cmp .cmp-keep-with-fig {
     break-after: avoid !important;
     page-break-after: avoid !important;
+  }
+  #dossier-cmp .cmp-keep-group {
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
   }
   #dossier-cmp .cmp-role-block {
     break-inside: avoid !important;
@@ -2718,14 +2724,14 @@ body.cbc-viewer-only #dossier-cmp .cmp-deleted-restore-bar {
     padding: 3px 4px 1px !important;
   }
   #dossier-cmp .diagram-card .fig-img-viewport img {
-    max-height: 94mm !important;
+    max-height: var(--cmp-fit-h, 94mm) !important;
     width: auto !important;
     max-width: 100% !important;
     margin: 0 auto !important;
     object-fit: contain !important;
   }
   #dossier-cmp .diagram-card.cmp-fig-wide .fig-img-viewport img {
-    max-height: 118mm !important;
+    max-height: var(--cmp-fit-h, 118mm) !important;
   }
   #dossier-cmp .cmp-fig-pair {
     display: grid !important;
@@ -2736,7 +2742,7 @@ body.cbc-viewer-only #dossier-cmp .cmp-deleted-restore-bar {
     margin: 4px 0 7px !important;
   }
   #dossier-cmp .cmp-fig-pair .diagram-card .fig-img-viewport img {
-    max-height: 76mm !important;
+    max-height: var(--cmp-fit-h, 76mm) !important;
     width: 100% !important;
   }
   #dossier-cmp .cmp-kpi-strip {

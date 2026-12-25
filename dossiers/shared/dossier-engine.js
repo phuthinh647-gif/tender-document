@@ -3294,20 +3294,176 @@ hs11: {
       const hasVisible = rows.some(tr => !tr.classList.contains("cmp-row-deleted"));
       wrap.classList.toggle("cmp-list-empty", !hasVisible);
     });
+    // Unwrap previous keep-groups and clear dynamic print height overrides
+    body.querySelectorAll(".cmp-keep-group").forEach(grp => {
+      while (grp.firstChild) grp.parentNode.insertBefore(grp.firstChild, grp);
+      grp.remove();
+    });
+    body.querySelectorAll("[style*='--cmp-fit-h']").forEach(el => el.style.removeProperty("--cmp-fit-h"));
+
     // Re-pair adjacent figures for compact A4 paper fit
     rebalanceCmpPrintFigures();
-    // Keep short intro lines attached to immediately following figures so no orphan intro line sits at page bottom
+
+    // Group atomic (Heading + optional short 1-2 line intro + immediately following Figure/Pair)
+    // so Heading + VI + EN + Figure NEVER split across two pages leaving blank whitespace
+    const isHiddenNode = (el) => !el || !el.classList || el.classList.contains("cmp-row-deleted")
+      || el.classList.contains("is-deleted") || el.classList.contains("cmp-replaced-by-sync")
+      || el.classList.contains("cmp-list-empty") || el.classList.contains("no-print")
+      || el.style.display === "none";
+
+    body.querySelectorAll(".doc-section").forEach(sec => {
+      const visChildren = Array.from(sec.children).filter(ch => !isHiddenNode(ch));
+      for (let i = 0; i < visChildren.length; i++) {
+        const cur = visChildren[i];
+        const isHead = cur.matches("h2.doc-h2, h3.doc-h3, h4.doc-h4");
+        if (!isHead) continue;
+        const n1 = visChildren[i + 1];
+        const n2 = visChildren[i + 2];
+        // Case A: Heading + Figure/Pair directly
+        if (n1 && (n1.classList.contains("diagram-card") || n1.classList.contains("cmp-fig-pair"))) {
+          const grp = document.createElement("div");
+          grp.className = "cmp-keep-group";
+          cur.parentNode.insertBefore(grp, cur);
+          grp.appendChild(cur);
+          grp.appendChild(n1);
+          i += 1;
+        } else if (n1 && n1.classList.contains("bilingual-pair") && n2 && (n2.classList.contains("diagram-card") || n2.classList.contains("cmp-fig-pair"))) {
+          // Case B: Heading + short Intro + Figure/Pair (e.g. III. Sơ đồ tổ chức + Intro + Org Chart)
+          const grp = document.createElement("div");
+          grp.className = "cmp-keep-group";
+          cur.parentNode.insertBefore(grp, cur);
+          grp.appendChild(cur);
+          grp.appendChild(n1);
+          grp.appendChild(n2);
+          i += 2;
+        }
+      }
+    });
+
+    // Keep any remaining short intro lines attached to immediately following figures
     body.querySelectorAll(".cmp-keep-with-fig").forEach(el => el.classList.remove("cmp-keep-with-fig"));
     body.querySelectorAll(".bilingual-pair").forEach(pair => {
-      if (pair.classList.contains("cmp-row-deleted")) return;
+      if (isHiddenNode(pair) || pair.closest(".cmp-keep-group")) return;
       let next = pair.nextElementSibling;
-      while (next && next.classList && (next.classList.contains("cmp-row-deleted") || next.classList.contains("is-deleted") || next.classList.contains("cmp-replaced-by-sync") || next.classList.contains("cmp-list-empty"))) {
-        next = next.nextElementSibling;
-      }
-      if (next && next.classList && (next.classList.contains("diagram-card") || next.classList.contains("cmp-fig-pair"))) {
+      while (next && isHiddenNode(next)) next = next.nextElementSibling;
+      if (next && (next.classList.contains("diagram-card") || next.classList.contains("cmp-fig-pair"))) {
         pair.classList.add("cmp-keep-with-fig");
       }
     });
+
+    // Dynamic A4 Page-Fill Balancer: measures actual content/image heights and adaptively scales figures
+    // to eliminate trailing blank gaps whenever user edits text or inserts/deletes images
+    autoFitCmpPrintPages(body);
+  }
+
+  function autoFitCmpPrintPages(body) {
+    if (!body) return;
+    const MM_TO_PX = 96 / 25.4; // ~3.7795 px per mm
+    const PAGE_H = 242 * MM_TO_PX; // Printable A4 body height (~915px)
+    const isHidden = (el) => !el || !el.classList || el.classList.contains("cmp-row-deleted")
+      || el.classList.contains("is-deleted") || el.classList.contains("cmp-replaced-by-sync")
+      || el.classList.contains("cmp-list-empty") || el.classList.contains("no-print")
+      || el.style.display === "none";
+
+    // Estimate print height of a block in px (accounting for print max-height caps on images)
+    const estimateBlockPrintH = (el) => {
+      const rect = el.getBoundingClientRect();
+      if (!rect || rect.height <= 0) return 0;
+      const figs = el.classList.contains("diagram-card") ? [el] : Array.from(el.querySelectorAll(".diagram-card:not(.is-deleted):not(.cmp-replaced-by-sync)"));
+      if (!figs.length) return rect.height * 0.92; // compact print typography factor
+      let h = rect.height;
+      // Subtract excess screen height above print max-height
+      if (el.classList.contains("cmp-fig-pair")) {
+        const capPx = 76 * MM_TO_PX;
+        const maxImgH = Math.max(...figs.map(f => {
+          const im = f.querySelector("img");
+          return im ? im.getBoundingClientRect().height : 0;
+        }));
+        if (maxImgH > capPx) h -= (maxImgH - capPx);
+      } else {
+        figs.forEach(f => {
+          const im = f.querySelector("img");
+          if (!im) return;
+          const capPx = (f.classList.contains("cmp-fig-wide") ? 118 : 94) * MM_TO_PX;
+          const ih = im.getBoundingClientRect().height;
+          if (ih > capPx) h -= (ih - capPx);
+        });
+      }
+      return Math.max(40, h);
+    };
+
+    // Collect sequential flow blocks across all sections
+    const blocks = [];
+    body.querySelectorAll(":scope > .doc-section").forEach(sec => {
+      Array.from(sec.children).forEach(ch => {
+        if (isHidden(ch)) return;
+        if (ch.classList.contains("inserted-gallery")) {
+          Array.from(ch.children).forEach(gc => { if (!isHidden(gc)) blocks.push(gc); });
+        } else {
+          blocks.push(ch);
+        }
+      });
+    });
+
+    let used = 0;
+    let pageFigHosts = []; // { el, baseMm, minMm, maxMm }
+
+    const getFigHostMeta = (el) => {
+      if (el.classList.contains("cmp-fig-pair")) {
+        return { el, baseMm: 76, minMm: 56, maxMm: 104 };
+      }
+      const card = el.classList.contains("diagram-card")
+        ? el
+        : el.querySelector(":scope > .diagram-card, :scope > .cmp-fig-pair");
+      if (!card) return null;
+      if (card.classList.contains("cmp-fig-pair")) return { el: card, baseMm: 76, minMm: 56, maxMm: 104 };
+      const isWide = card.classList.contains("cmp-fig-wide");
+      return { el: card, baseMm: isWide ? 118 : 94, minMm: isWide ? 82 : 64, maxMm: isWide ? 168 : 148 };
+    };
+
+    for (let i = 0; i < blocks.length; i++) {
+      const b = blocks[i];
+      const h = estimateBlockPrintH(b);
+      if (h <= 0) continue;
+      const meta = getFigHostMeta(b);
+      const rem = PAGE_H - used;
+
+      if (used > 0 && h > rem) {
+        // Strategy 1: If block has a figure and is only slightly taller than remaining space, shrink it to fit!
+        const overflowMm = (h - rem) / MM_TO_PX;
+        if (meta && rem >= 240 && (meta.baseMm - overflowMm - 3) >= meta.minMm) {
+          const targetMm = Math.floor(meta.baseMm - overflowMm - 3);
+          meta.el.style.setProperty("--cmp-fit-h", targetMm + "mm");
+          used = PAGE_H; // Page is now cleanly filled
+          pageFigHosts = [];
+          used = 0;
+          continue;
+        }
+
+        // Strategy 2: Block moves to next page -> expand figures on CURRENT page to absorb trailing whitespace!
+        const remMm = rem / MM_TO_PX;
+        if (remMm >= 18 && remMm <= 115 && pageFigHosts.length > 0) {
+          const perHostAdd = (remMm - 4) / pageFigHosts.length;
+          pageFigHosts.forEach(fh => {
+            const nextMm = Math.min(fh.maxMm, Math.round(fh.baseMm + perHostAdd));
+            if (nextMm > fh.baseMm + 2) {
+              fh.el.style.setProperty("--cmp-fit-h", nextMm + "mm");
+            }
+          });
+        }
+
+        // Start new page with current block
+        used = h % PAGE_H;
+        pageFigHosts = meta ? [meta] : [];
+      } else {
+        used += h;
+        if (meta) pageFigHosts.push(meta);
+        if (used >= PAGE_H * 0.96) {
+          used = 0;
+          pageFigHosts = [];
+        }
+      }
+    }
   }
 
   function prepareActiveDossierForFastPrint() {
