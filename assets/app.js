@@ -15750,8 +15750,6 @@ Trả về JSON array: [{"id":"ID vị trí","jdDuties":"Nhiệm vụ trích xu�
             <div class="ax-gt-axis">
               ${axisTicksHtml.join('')}
               ${axisLabelsHtml.join('')}
-              <div class="ax-gt-anchor is-start">${fmtShortDMY(startIso)}<br/>${startLbl}</div>
-              <div class="ax-gt-anchor is-end">${fmtShortDMY(endIso)}<br/>${endLbl}</div>
             </div>
             <div class="ax-gt-legend">
               <span>◆ ${lang === 'en' ? 'Phase Start' : 'Mốc khởi công giai đoạn'} &nbsp;•&nbsp; ● ${lang === 'en' ? 'Phase End' : 'Mốc hoàn thành giai đoạn'} &nbsp;•&nbsp; ${lang === 'en' ? 'Dashed lines drop to exact project timeline' : 'Đường nét đứt gióng thẳng xuống trục thời gian thực tế'}</span>
