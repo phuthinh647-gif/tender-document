@@ -2897,8 +2897,9 @@ hs11: {
           ctx.fillRect(0, 0, w, h);
           ctx.drawImage(im, 0, 0, w, h);
           try {
-            const webp = c.toDataURL("image/webp", quality);
-            resolve(webp && webp.startsWith("data:image/webp") ? webp : c.toDataURL("image/jpeg", 0.86));
+            // Use JPEG so Chromium Print Preview embeds raw /DCTDecode without 10x bitmap expansion lag
+            const jpg = c.toDataURL("image/jpeg", quality);
+            resolve(jpg && jpg.startsWith("data:image/jpeg") ? jpg : rawUrl);
           } catch (e) {
             resolve(rawUrl);
           }
@@ -2934,6 +2935,8 @@ hs11: {
     const y = Math.max(0, Math.min(100, Number(zCfg && zCfg.y !== undefined ? zCfg.y : 50)));
     const hVal = (zCfg && zCfg.h) ? String(zCfg.h) : "auto";
 
+    const isZoomed = (scale > 1.001) || (hVal !== "auto" && Number(hVal) > 0);
+    vp.classList.toggle("has-zoom", isZoomed);
     if (scale > 1.001) {
       img.style.transform = `scale(${scale.toFixed(2)})`;
       img.style.transformOrigin = `${x}% ${y}%`;
@@ -3293,7 +3296,33 @@ hs11: {
     });
     // Re-pair adjacent figures for compact A4 paper fit
     rebalanceCmpPrintFigures();
+    // Keep short intro lines attached to immediately following figures so no orphan intro line sits at page bottom
+    body.querySelectorAll(".cmp-keep-with-fig").forEach(el => el.classList.remove("cmp-keep-with-fig"));
+    body.querySelectorAll(".bilingual-pair").forEach(pair => {
+      if (pair.classList.contains("cmp-row-deleted")) return;
+      let next = pair.nextElementSibling;
+      while (next && next.classList && (next.classList.contains("cmp-row-deleted") || next.classList.contains("is-deleted") || next.classList.contains("cmp-replaced-by-sync") || next.classList.contains("cmp-list-empty"))) {
+        next = next.nextElementSibling;
+      }
+      if (next && next.classList && (next.classList.contains("diagram-card") || next.classList.contains("cmp-fig-pair"))) {
+        pair.classList.add("cmp-keep-with-fig");
+      }
+    });
   }
+
+  function prepareActiveDossierForFastPrint() {
+    const panel = document.querySelector(".dossier-panel.active");
+    if (!panel) return;
+    if (panel.id === "dossier-cmp") {
+      const body = document.getElementById("pmp-docBody");
+      if (body) rebalanceCmpTextLayout(body);
+    }
+    panel.querySelectorAll("img").forEach(img => {
+      if (img.loading === "lazy") img.loading = "eager";
+      img.decoding = "sync";
+    });
+  }
+  window.addEventListener("beforeprint", prepareActiveDossierForFastPrint);
 
   function stripViDiacritics(s) {
     return String(s || "")
@@ -3870,8 +3899,9 @@ hs11: {
     printActive: async function() {
       if (document.body.classList.contains("cbc-viewer-only")) return;
       clearHighlights();
+      prepareActiveDossierForFastPrint();
       await preloadActiveDossierImagesForPrint();
-      requestAnimationFrame(() => setTimeout(() => window.print(), 80));
+      requestAnimationFrame(() => setTimeout(() => window.print(), 60));
     },
     getActiveDossier: function() {
       return activeDossierId;
