@@ -1251,6 +1251,11 @@ hs11: {
       applyProjectMeta(null);
     }
 
+    // Sync CMP (Mục 6: Kế hoạch quản lý thi công) live data from Modules 1, 2, 3
+    if (typeof applyCmpHostSync === "function" && activeDossierId === "cmp") {
+      applyCmpHostSync(meta);
+    }
+
     // Sync TVGS Logo on covers & topbar
     const tvgsSrc = meta.tvgsLogo || "";
     const applyTvgs = function(cleanTvgs) {
@@ -2811,6 +2816,14 @@ hs11: {
   function syncCttInteractiveTools(dId) {
     const isCtt = (dId === "ctt");
     document.body.classList.toggle("is-ctt-active", isCtt);
+    if (dId === "cmp") {
+      document.body.classList.remove("auto-layout-on");
+      document.body.classList.remove("edit-mode-on");
+      initCmpInteractiveTools();
+      if (_lastHostMeta) applyCmpHostSync(_lastHostMeta);
+      rebalanceCmpPrintFigures();
+      return;
+    }
     if (!isCtt) {
       document.body.classList.remove("auto-layout-on");
       document.body.classList.remove("edit-mode-on");
@@ -2832,6 +2845,589 @@ hs11: {
     updateResetAllButton();
   }
 
+  // =========================================================================
+  // CMP (MỤC 6: KẾ HOẠCH THI CÔNG) — LIVE SYNC (PHÂN HỆ 1, 2, 3) & IMAGE TOOLS
+  // =========================================================================
+  function getCmpStorageKey() {
+    const slug = (_lastHostMeta && _lastHostMeta.projectSlug) ? _lastHostMeta.projectSlug : "default";
+    return "cbc_cmp_media_v1_" + slug;
+  }
+
+  function loadCmpMediaState() {
+    try {
+      const raw = localStorage.getItem(getCmpStorageKey());
+      const parsed = raw ? JSON.parse(raw) : null;
+      return {
+        customImgs: (parsed && parsed.customImgs) || {},
+        deletedFigs: Array.isArray(parsed && parsed.deletedFigs) ? parsed.deletedFigs : [],
+        zooms: (parsed && parsed.zooms) || {},
+        insertedFigs: Array.isArray(parsed && parsed.insertedFigs) ? parsed.insertedFigs : []
+      };
+    } catch (e) {
+      return { customImgs: {}, deletedFigs: [], zooms: {}, insertedFigs: [] };
+    }
+  }
+
+  function saveCmpMediaState(st) {
+    try { localStorage.setItem(getCmpStorageKey(), JSON.stringify(st)); } catch (e) {}
+  }
+
+  function cmpCompressImageFile(file, maxDim = 1800, quality = 0.84) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => {
+        const rawUrl = reader.result;
+        if (file.type === "image/svg+xml") return resolve(rawUrl);
+        const im = new Image();
+        im.onload = () => {
+          let w = im.naturalWidth || im.width;
+          let h = im.naturalHeight || im.height;
+          if (w > maxDim || h > maxDim) {
+            if (w >= h) { h = Math.round((h * maxDim) / w); w = maxDim; }
+            else { w = Math.round((w * maxDim) / h); h = maxDim; }
+          }
+          const c = document.createElement("canvas");
+          c.width = w; c.height = h;
+          const ctx = c.getContext("2d");
+          ctx.fillStyle = "#ffffff";
+          ctx.fillRect(0, 0, w, h);
+          ctx.drawImage(im, 0, 0, w, h);
+          try {
+            const webp = c.toDataURL("image/webp", quality);
+            resolve(webp && webp.startsWith("data:image/webp") ? webp : c.toDataURL("image/jpeg", 0.86));
+          } catch (e) {
+            resolve(rawUrl);
+          }
+        };
+        im.onerror = () => reject(new Error("Không đọc được tệp ảnh"));
+        im.src = rawUrl;
+      };
+      reader.onerror = () => reject(new Error("Lỗi đọc file"));
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function ensureCmpFigureViewport(card) {
+    if (!card) return null;
+    let vp = card.querySelector(":scope > .fig-img-viewport");
+    const img = vp ? vp.querySelector("img") : card.querySelector(":scope > img");
+    if (!img) return null;
+    if (!vp) {
+      vp = document.createElement("div");
+      vp.className = "fig-img-viewport";
+      img.parentNode.insertBefore(vp, img);
+      vp.appendChild(img);
+    }
+    return { vp, img };
+  }
+
+  function applyCmpFigureZoom(card, zCfg) {
+    const res = ensureCmpFigureViewport(card);
+    if (!res) return;
+    const { vp, img } = res;
+    const scale = Math.max(1, Math.min(3, Number(zCfg && zCfg.scale) || 1));
+    const x = Math.max(0, Math.min(100, Number(zCfg && zCfg.x !== undefined ? zCfg.x : 50)));
+    const y = Math.max(0, Math.min(100, Number(zCfg && zCfg.y !== undefined ? zCfg.y : 50)));
+    const hVal = (zCfg && zCfg.h) ? String(zCfg.h) : "auto";
+
+    if (scale > 1.001) {
+      img.style.transform = `scale(${scale.toFixed(2)})`;
+      img.style.transformOrigin = `${x}% ${y}%`;
+    } else {
+      img.style.transform = "";
+      img.style.transformOrigin = "50% 50%";
+    }
+    if (hVal !== "auto" && Number(hVal) > 0) {
+      vp.style.height = hVal + "px";
+      img.style.height = "100%";
+      img.style.objectFit = "cover";
+      img.style.objectPosition = `${x}% ${y}%`;
+    } else {
+      vp.style.height = "";
+      img.style.height = "";
+      img.style.objectFit = "contain";
+      img.style.objectPosition = "";
+    }
+  }
+
+  function renderCmpDeletedRestoreBar() {
+    const body = document.getElementById("pmp-docBody");
+    if (!body) return;
+    let bar = body.querySelector("#cmpDeletedRestoreBar");
+    const st = loadCmpMediaState();
+    const delCount = st.deletedFigs.length;
+    if (!delCount) {
+      if (bar) bar.remove();
+      return;
+    }
+    if (!bar) {
+      bar = document.createElement("div");
+      bar.id = "cmpDeletedRestoreBar";
+      bar.className = "cmp-deleted-restore-bar no-print";
+      body.insertBefore(bar, body.firstChild);
+    }
+    bar.innerHTML = `<span>Đã ẩn/xóa <strong>${delCount}</strong> hình ảnh khỏi hồ sơ CMP (sẽ không xuất hiện khi in PDF).</span>` +
+      `<button type="button" class="fig-btn" id="btnCmpRestoreAllDeleted">↺ Khôi phục tất cả ảnh đã xóa</button>`;
+    const btn = bar.querySelector("#btnCmpRestoreAllDeleted");
+    if (btn) {
+      btn.onclick = () => {
+        const cur = loadCmpMediaState();
+        cur.deletedFigs = [];
+        saveCmpMediaState(cur);
+        body.querySelectorAll(".diagram-card.is-deleted").forEach(c => c.classList.remove("is-deleted"));
+        renderCmpDeletedRestoreBar();
+        rebalanceCmpPrintFigures();
+        showToast("Đã khôi phục tất cả ảnh đã xóa!");
+      };
+    }
+  }
+
+  function wireCmpFigureCard(card, figId, isInserted = false) {
+    if (!card || card._cmpWired) return;
+    card._cmpWired = true;
+    card.dataset.figId = figId;
+    ensureCmpFigureViewport(card);
+
+    if (/org|sched|mp|eq/i.test(figId)) card.classList.add("cmp-fig-wide");
+
+    let toolbar = card.querySelector(":scope > .fig-toolbar");
+    if (!toolbar) {
+      toolbar = document.createElement("div");
+      toolbar.className = "fig-toolbar no-print";
+      card.insertBefore(toolbar, card.firstChild);
+    }
+    toolbar.innerHTML =
+      `<button type="button" class="fig-btn" data-cmp-act="replace" title="Thay thế hình ảnh này bằng ảnh khác">↻ Thay ảnh</button>` +
+      `<button type="button" class="fig-btn" data-cmp-act="zoom" title="Phóng to &amp; chọn góc lấy nét cho ảnh">🔍 Zoom / Góc ảnh</button>` +
+      `${!isInserted ? `<button type="button" class="fig-btn" data-cmp-act="reset" title="Khôi phục ảnh gốc &amp; tỷ lệ 100%">↺ Ảnh gốc</button>` : ""}` +
+      `<button type="button" class="fig-btn btn-danger" data-cmp-act="delete" title="Xóa bỏ hình ảnh này khỏi hồ sơ &amp; bản in">🗑 Xóa ảnh</button>`;
+
+    const st = loadCmpMediaState();
+    const img = card.querySelector(".fig-img-viewport img");
+    if (img && st.customImgs[figId]) {
+      img.src = st.customImgs[figId];
+    }
+    if (st.zooms[figId]) {
+      applyCmpFigureZoom(card, st.zooms[figId]);
+    }
+    if (st.deletedFigs.includes(figId)) {
+      card.classList.add("is-deleted");
+    }
+
+    toolbar.addEventListener("click", (ev) => {
+      const btn = ev.target.closest("[data-cmp-act]");
+      if (!btn || document.body.classList.contains("cbc-viewer-only")) return;
+      const act = btn.dataset.cmpAct;
+
+      if (act === "replace") {
+        const inp = document.createElement("input");
+        inp.type = "file";
+        inp.accept = "image/*";
+        inp.onchange = async () => {
+          const f = inp.files && inp.files[0];
+          if (!f) return;
+          try {
+            const dataUrl = await cmpCompressImageFile(f);
+            const targetImg = card.querySelector(".fig-img-viewport img");
+            if (targetImg) targetImg.src = dataUrl;
+            const cur = loadCmpMediaState();
+            if (isInserted) {
+              const rec = cur.insertedFigs.find(x => x.id === figId);
+              if (rec) rec.src = dataUrl;
+            } else {
+              cur.customImgs[figId] = dataUrl;
+            }
+            saveCmpMediaState(cur);
+            showToast("Đã thay ảnh mới (nén WebP tối ưu)!");
+          } catch (e) {
+            showToast("Không thể đọc ảnh: " + e.message);
+          }
+        };
+        inp.click();
+      } else if (act === "delete") {
+        const cur = loadCmpMediaState();
+        if (isInserted) {
+          cur.insertedFigs = cur.insertedFigs.filter(x => x.id !== figId);
+          delete cur.zooms[figId];
+          saveCmpMediaState(cur);
+          card.remove();
+        } else {
+          if (!cur.deletedFigs.includes(figId)) cur.deletedFigs.push(figId);
+          saveCmpMediaState(cur);
+          card.classList.add("is-deleted");
+        }
+        renderCmpDeletedRestoreBar();
+        rebalanceCmpPrintFigures();
+        showToast("Đã xóa hình ảnh khỏi hồ sơ & bản in.");
+      } else if (act === "reset") {
+        const cur = loadCmpMediaState();
+        delete cur.customImgs[figId];
+        delete cur.zooms[figId];
+        saveCmpMediaState(cur);
+        const targetImg = card.querySelector(".fig-img-viewport img");
+        if (targetImg && targetImg.dataset.origSrc) targetImg.src = targetImg.dataset.origSrc;
+        applyCmpFigureZoom(card, { scale: 1, x: 50, y: 50, h: "auto" });
+        const zp = card.querySelector(":scope > .fig-zoom-panel");
+        if (zp) zp.remove();
+        btn.parentElement.querySelector('[data-cmp-act="zoom"]')?.classList.remove("is-active");
+        if (figId === "fig-p08-org" && _lastHostMeta) applyCmpHostSync(_lastHostMeta);
+        showToast("Đã khôi phục ảnh gốc & góc nhìn 100%.");
+      } else if (act === "zoom") {
+        let zp = card.querySelector(":scope > .fig-zoom-panel");
+        if (zp) {
+          zp.remove();
+          btn.classList.remove("is-active");
+          return;
+        }
+        btn.classList.add("is-active");
+        const curSt = loadCmpMediaState();
+        const z = Object.assign({ scale: 1, x: 50, y: 50, h: "auto" }, curSt.zooms[figId] || {});
+        zp = document.createElement("div");
+        zp.className = "fig-zoom-panel no-print";
+        zp.innerHTML =
+          `<div class="fig-zoom-grid">` +
+            `<div class="fig-zoom-ctrl"><label><span>Phóng to (Zoom)</span><strong class="zv-s">${Math.round(z.scale * 100)}%</strong></label><input type="range" class="zi-s" min="100" max="300" step="5" value="${Math.round(z.scale * 100)}"></div>` +
+            `<div class="fig-zoom-ctrl"><label><span>Góc ngang (Trái ↔ Phải)</span><strong class="zv-x">${z.x}%</strong></label><input type="range" class="zi-x" min="0" max="100" step="2" value="${z.x}"></div>` +
+            `<div class="fig-zoom-ctrl"><label><span>Góc dọc (Trên ↔ Dưới)</span><strong class="zv-y">${z.y}%</strong></label><input type="range" class="zi-y" min="0" max="100" step="2" value="${z.y}"></div>` +
+            `<div class="fig-zoom-ctrl"><label><span>Chiều cao khung</span></label><select class="zi-h" style="width:100%;padding:3px 6px;border:1px solid #cbd5e1;border-radius:5px;background:#fff;font-size:11px;">` +
+              `<option value="auto" ${z.h === "auto" ? "selected" : ""}>Tự động (Fit)</option>` +
+              `<option value="260" ${z.h === "260" ? "selected" : ""}>Gọn (260px)</option>` +
+              `<option value="380" ${z.h === "380" ? "selected" : ""}>Vừa (380px)</option>` +
+              `<option value="520" ${z.h === "520" ? "selected" : ""}>Lớn (520px)</option>` +
+            `</select></div>` +
+          `</div>` +
+          `<div class="fig-zoom-presets">` +
+            `<button type="button" class="fig-zoom-preset-btn" data-zp="100,50,50">Toàn cảnh (100%)</button>` +
+            `<button type="button" class="fig-zoom-preset-btn" data-zp="165,15,15">↖ Trên-Trái</button>` +
+            `<button type="button" class="fig-zoom-preset-btn" data-zp="165,85,15">↗ Trên-Phải</button>` +
+            `<button type="button" class="fig-zoom-preset-btn" data-zp="175,50,50">⊕ Trung tâm</button>` +
+            `<button type="button" class="fig-zoom-preset-btn" data-zp="165,15,85">↙ Dưới-Trái</button>` +
+            `<button type="button" class="fig-zoom-preset-btn" data-zp="165,85,85">↘ Dưới-Phải</button>` +
+          `</div>`;
+        toolbar.insertAdjacentElement("afterend", zp);
+
+        const commitZoom = () => {
+          const next = {
+            scale: Number(zp.querySelector(".zi-s").value) / 100,
+            x: Number(zp.querySelector(".zi-x").value),
+            y: Number(zp.querySelector(".zi-y").value),
+            h: zp.querySelector(".zi-h").value
+          };
+          zp.querySelector(".zv-s").textContent = Math.round(next.scale * 100) + "%";
+          zp.querySelector(".zv-x").textContent = next.x + "%";
+          zp.querySelector(".zv-y").textContent = next.y + "%";
+          applyCmpFigureZoom(card, next);
+          const s2 = loadCmpMediaState();
+          s2.zooms[figId] = next;
+          saveCmpMediaState(s2);
+        };
+        zp.querySelectorAll("input, select").forEach(el => el.addEventListener("input", commitZoom));
+        zp.querySelectorAll("select").forEach(el => el.addEventListener("change", commitZoom));
+        zp.querySelectorAll("[data-zp]").forEach(pb => {
+          pb.addEventListener("click", () => {
+            const [sc, px, py] = pb.dataset.zp.split(",").map(Number);
+            zp.querySelector(".zi-s").value = sc;
+            zp.querySelector(".zi-x").value = px;
+            zp.querySelector(".zi-y").value = py;
+            commitZoom();
+          });
+        });
+      }
+    });
+  }
+
+  function appendCmpInsertedFigure(rec) {
+    const body = document.getElementById("pmp-docBody");
+    if (!body) return;
+    const gallery = body.querySelector(`.inserted-gallery[data-gallery-for="${rec.secId}"]`);
+    if (!gallery || gallery.querySelector(`[data-fig-id="${rec.id}"]`)) return;
+    const fig = document.createElement("figure");
+    fig.className = "diagram-card cmp-inserted-fig";
+    fig.innerHTML =
+      `<div class="fig-img-viewport"><img loading="lazy" decoding="async" src="${rec.src}" alt="${escHtml(rec.capVi || "Hình bổ sung")}"></div>` +
+      `<figcaption class="fig-caption"><span class="cap-vi lang-vi">${escHtml(rec.capVi || "Hình ảnh bổ sung")}</span>` +
+      `${rec.capEn ? `<span class="lang-sep"> / </span><span class="cap-en lang-en">${escHtml(rec.capEn)}</span>` : ""}</figcaption>`;
+    gallery.appendChild(fig);
+    wireCmpFigureCard(fig, rec.id, true);
+  }
+
+  function rebalanceCmpPrintFigures() {
+    const body = document.getElementById("pmp-docBody");
+    if (!body) return;
+    body.querySelectorAll(".cmp-fig-pair").forEach(pair => {
+      while (pair.firstChild) pair.parentNode.insertBefore(pair.firstChild, pair);
+      pair.remove();
+    });
+    body.querySelectorAll(".doc-section, .inserted-gallery").forEach(container => {
+      const children = Array.from(container.children);
+      let run = [];
+      const flushRun = () => {
+        if (run.length >= 2) {
+          for (let i = 0; i + 1 < run.length; i += 2) {
+            const pair = document.createElement("div");
+            pair.className = "cmp-fig-pair";
+            run[i].parentNode.insertBefore(pair, run[i]);
+            pair.appendChild(run[i]);
+            pair.appendChild(run[i + 1]);
+          }
+        }
+        run = [];
+      };
+      children.forEach(ch => {
+        const isPairable = ch.classList && ch.classList.contains("diagram-card")
+          && !ch.classList.contains("is-deleted")
+          && !ch.classList.contains("cmp-replaced-by-sync")
+          && !ch.classList.contains("cmp-fig-wide");
+        if (isPairable) {
+          run.push(ch);
+        } else if (!(ch.classList && (ch.classList.contains("is-deleted") || ch.classList.contains("cmp-replaced-by-sync")))) {
+          flushRun();
+        }
+      });
+      flushRun();
+    });
+  }
+
+  function initCmpInteractiveTools() {
+    const body = document.getElementById("pmp-docBody");
+    if (!body || body._cmpInited) return;
+    body._cmpInited = true;
+
+    body.querySelectorAll(".diagram-card").forEach((card, idx) => {
+      const figId = card.dataset.figId || card.id || ("cmp-fig-" + (idx + 1));
+      wireCmpFigureCard(card, figId, false);
+    });
+
+    const st = loadCmpMediaState();
+    st.insertedFigs.forEach(rec => appendCmpInsertedFigure(rec));
+
+    body.querySelectorAll(".insert-img-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        if (document.body.classList.contains("cbc-viewer-only")) return;
+        const secId = btn.dataset.insertSection;
+        const inp = document.createElement("input");
+        inp.type = "file";
+        inp.accept = "image/*";
+        inp.onchange = async () => {
+          const f = inp.files && inp.files[0];
+          if (!f) return;
+          try {
+            const dataUrl = await cmpCompressImageFile(f);
+            const cap = f.name.replace(/\.[^.]+$/, "").replace(/[_-]+/g, " ");
+            const rec = { id: "cmp_ins_" + Date.now(), secId, src: dataUrl, capVi: cap, capEn: "" };
+            const cur = loadCmpMediaState();
+            cur.insertedFigs.push(rec);
+            saveCmpMediaState(cur);
+            appendCmpInsertedFigure(rec);
+            rebalanceCmpPrintFigures();
+            showToast("Đã chèn hình ảnh mới vào mục!");
+          } catch (e) {
+            showToast("Lỗi chèn ảnh: " + e.message);
+          }
+        };
+        inp.click();
+      });
+    });
+
+    renderCmpDeletedRestoreBar();
+    rebalanceCmpPrintFigures();
+  }
+
+  function fmtCmpDate(iso) {
+    if (!iso || typeof iso !== "string") return "";
+    const parts = iso.split("-");
+    return parts.length === 3 ? `${parts[2]}/${parts[1]}/${parts[0]}` : iso;
+  }
+
+  function applyCmpHostSync(meta) {
+    const body = document.getElementById("pmp-docBody");
+    if (!body || !meta || !meta.cmpSync) return;
+    const sync = meta.cmpSync;
+    const mediaSt = loadCmpMediaState();
+
+    // 1) Đồng bộ II.1 Các mốc bàn giao & VIII. Tiến độ dự án từ Phân hệ 2 (Mục 2: Tổng hợp Timeline)
+    if (sync.timeline && Array.isArray(sync.timeline.items) && sync.timeline.items.length) {
+      const tl = sync.timeline;
+      const startStr = fmtCmpDate(tl.startDate);
+      const endStr = fmtCmpDate(tl.endDate);
+
+      const h21 = body.querySelector("#sec-2-1");
+      if (h21) {
+        let host21 = body.querySelector("#cmpSyncMilestones21");
+        if (!host21) {
+          let cur = h21.nextElementSibling;
+          while (cur && cur.id !== "sec-2-2") {
+            cur.style.display = "none";
+            cur = cur.nextElementSibling;
+          }
+          host21 = document.createElement("div");
+          host21.id = "cmpSyncMilestones21";
+          h21.insertAdjacentElement("afterend", host21);
+        }
+        host21.innerHTML =
+          `<div class="cmp-sync-badge no-print">↻ Đồng bộ tự động từ Phân hệ 2 · Mục 2 (Tổng hợp Timeline)</div>` +
+          `<div class="bilingual-pair"><div class="lang-vi">Mốc thời gian dự án: <strong>${escHtml(startStr)} → ${escHtml(endStr)}</strong> (${tl.totalDays} ngày / ${tl.items.length} mốc chính)</div>` +
+          `<div class="lang-en">Project Milestone Span: <strong>${escHtml(startStr)} → ${escHtml(endStr)}</strong> (${tl.totalDays} days / ${tl.items.length} key milestones)</div></div>` +
+          `<table class="cmp-sync-table"><thead><tr><th style="width:6%;text-align:center;">STT</th><th style="width:52%;">Mốc bàn giao / Giai đoạn (Milestone)</th><th style="width:26%;text-align:center;">Thời gian (Duration)</th><th style="width:16%;text-align:center;">Số ngày</th></tr></thead><tbody>` +
+          tl.items.map((it, i) =>
+            `<tr><td style="text-align:center;font-weight:700;">${i + 1}</td>` +
+            `<td><span style="display:inline-block;width:8px;height:8px;border-radius:2px;background:${escHtml(it.color)};margin-right:6px;"></span><strong>${escHtml(it.titleVi || it.title)}</strong>${it.titleEn ? `<div class="lang-en" style="color:#475569;font-size:10.5px;">${escHtml(it.titleEn)}</div>` : ""}</td>` +
+            `<td style="text-align:center;white-space:nowrap;">${escHtml(fmtCmpDate(it.startDate))}${it.endDate && it.endDate !== it.startDate ? ` → ${escHtml(fmtCmpDate(it.endDate))}` : ""}</td>` +
+            `<td style="text-align:center;font-weight:700;">${it.durDays} ngày</td></tr>`
+          ).join("") +
+          `</tbody></table>`;
+      }
+
+      const sec8 = body.querySelector("#sec-8");
+      if (sec8) {
+        const h8 = sec8.querySelector("#h-sec-8");
+        let host8 = sec8.querySelector("#cmpSyncSchedule8");
+        if (!host8 && h8) {
+          let cur = h8.nextElementSibling;
+          while (cur && !cur.classList.contains("diagram-card") && !cur.classList.contains("inserted-gallery") && !cur.classList.contains("sec-insert-bar")) {
+            cur.style.display = "none";
+            cur = cur.nextElementSibling;
+          }
+          host8 = document.createElement("div");
+          host8.id = "cmpSyncSchedule8";
+          h8.insertAdjacentElement("afterend", host8);
+        }
+        if (host8) {
+          host8.innerHTML =
+            `<div class="cmp-sync-badge no-print">↻ Đồng bộ tự động từ Phân hệ 2 · Mục 2 (Tổng hợp Timeline)</div>` +
+            `<div class="bilingual-pair"><div class="lang-vi">Tiến độ tổng thể dự án được tổng hợp từ Timeline chính: <strong>${escHtml(startStr)} – ${escHtml(endStr)}</strong> (Tổng thời gian: <strong>${tl.totalDays} ngày</strong>).</div>` +
+            `<div class="lang-en">Project master schedule synced from Main Timeline: <strong>${escHtml(startStr)} – ${escHtml(endStr)}</strong> (Total duration: <strong>${tl.totalDays} days</strong>).</div></div>` +
+            `<table class="cmp-sync-table"><thead><tr><th style="width:5%;text-align:center;">#</th><th style="width:37%;">Hạng mục / Giai đoạn</th><th style="width:20%;text-align:center;">Thời gian</th><th style="width:10%;text-align:center;">Ngày</th><th style="width:28%;">Biểu đồ Timeline</th></tr></thead><tbody>` +
+            tl.items.map((it, i) =>
+              `<tr><td style="text-align:center;font-weight:700;">${i + 1}</td>` +
+              `<td><strong>${escHtml(it.titleVi || it.title)}</strong>${it.titleEn ? `<div class="lang-en" style="color:#475569;font-size:10px;">${escHtml(it.titleEn)}</div>` : ""}</td>` +
+              `<td style="text-align:center;font-size:10.5px;white-space:nowrap;">${escHtml(fmtCmpDate(it.startDate))}${it.endDate && it.endDate !== it.startDate ? `<br>${escHtml(fmtCmpDate(it.endDate))}` : ""}</td>` +
+              `<td style="text-align:center;font-weight:700;">${it.durDays}</td>` +
+              `<td style="vertical-align:middle;"><div class="cmp-tl-track"><div class="cmp-tl-bar" style="left:${it.leftPct.toFixed(1)}%;width:${it.widthPct.toFixed(1)}%;background:${escHtml(it.color)};"></div></div></td></tr>`
+            ).join("") +
+            `</tbody></table>`;
+        }
+      }
+    }
+
+    // 2) Đồng bộ III. Sơ đồ tổ chức dự án từ Phân hệ 1 (Sơ đồ tổ chức gốc)
+    const orgFig = body.querySelector('figure[data-fig-id="fig-p08-org"]');
+    if (orgFig && !mediaSt.customImgs["fig-p08-org"]) {
+      const orgImg = orgFig.querySelector(".fig-img-viewport img") || orgFig.querySelector("img");
+      if (orgImg && sync.orgChartImage) {
+        orgImg.src = sync.orgChartImage;
+      }
+      const pCount = (sync.orgPersonnel || []).length;
+      const capVi = orgFig.querySelector(".cap-vi");
+      const capEn = orgFig.querySelector(".cap-en");
+      if (capVi && meta.project) {
+        capVi.textContent = `Hình 3: Sơ đồ tổ chức Ban chỉ huy công trường CBC – ${meta.project}${pCount ? ` (${pCount} nhân sự)` : ""}`;
+      }
+      if (capEn && meta.project) {
+        capEn.textContent = `Figure 3: CBC Site Organization Chart – ${meta.project}${pCount ? ` (${pCount} staff)` : ""}`;
+      }
+    }
+
+    // 3) Đồng bộ IV.2 Trách nhiệm các thành viên CBC từ Phân hệ 1 · Mục 4 (Trách nhiệm & Quyền hạn)
+    if (Array.isArray(sync.orgPersonnel) && sync.orgPersonnel.length) {
+      const h42 = body.querySelector("#sec-4-2");
+      if (h42) {
+        let host42 = body.querySelector("#cmpSyncResp42");
+        if (!host42) {
+          let cur = h42.nextElementSibling;
+          while (cur && !cur.classList.contains("inserted-gallery") && !cur.classList.contains("sec-insert-bar")) {
+            cur.style.display = "none";
+            cur = cur.nextElementSibling;
+          }
+          host42 = document.createElement("div");
+          host42.id = "cmpSyncResp42";
+          h42.insertAdjacentElement("afterend", host42);
+        }
+        const roleMap = new Map();
+        sync.orgPersonnel.forEach(p => {
+          const key = (p.title || "Kỹ sư hiện trường").trim().toLowerCase();
+          if (!roleMap.has(key)) {
+            roleMap.set(key, { ...p, count: 1, names: p.name && !/chưa bổ nhiệm/i.test(p.name) ? [p.name] : [] });
+          } else {
+            const ex = roleMap.get(key);
+            ex.count += 1;
+            if (p.name && !/chưa bổ nhiệm/i.test(p.name) && !ex.names.includes(p.name)) ex.names.push(p.name);
+            if (!ex.jdFunc && p.jdFunc) ex.jdFunc = p.jdFunc;
+            if (!ex.jdDuties && p.jdDuties) ex.jdDuties = p.jdDuties;
+            if (!ex.jdAuth && p.jdAuth) ex.jdAuth = p.jdAuth;
+          }
+        });
+        const roles = Array.from(roleMap.values());
+        const fmtJd = (txt) => escHtml(txt || "").replace(/\n/g, "<br>");
+        host42.innerHTML =
+          `<div class="cmp-sync-badge no-print">↻ Đồng bộ tự động từ Phân hệ 1 · Mục 4 (${roles.length} chức danh / ${sync.orgPersonnel.length} nhân sự)</div>` +
+          roles.map((r, i) =>
+            `<div class="cmp-role-block">` +
+              `<div class="cmp-role-head"><span>${i + 1}. ${escHtml(r.title)}${r.count > 1 ? ` (×${r.count})` : ""}</span>` +
+              `${r.department ? `<span class="cmp-role-dept">${escHtml(r.department)}</span>` : ""}` +
+              `${r.names.length ? `<span style="font-size:11px;font-weight:600;color:#475569;">— ${escHtml(r.names.slice(0, 3).join(", "))}${r.names.length > 3 ? ` (+${r.names.length - 3})` : ""}</span>` : ""}</div>` +
+              `${r.jdFunc ? `<div style="font-size:11.5px;margin-bottom:3px;"><strong>1. Chức năng / Function:</strong> ${fmtJd(r.jdFunc)}</div>` : ""}` +
+              `${r.jdDuties ? `<div style="font-size:11.5px;margin-bottom:3px;"><strong>2. Nhiệm vụ &amp; Trách nhiệm / Duties:</strong><br>${fmtJd(r.jdDuties)}</div>` : ""}` +
+              `${r.jdAuth ? `<div style="font-size:11.5px;"><strong>3. Quyền hạn / Authorities:</strong><br>${fmtJd(r.jdAuth)}</div>` : ""}` +
+            `</div>`
+          ).join("");
+      }
+    }
+
+    // 4) Đồng bộ IX. Kế hoạch nhân lực & thiết bị từ Phân hệ 3 · Mục 1 & Mục 3
+    if (sync.manpower || sync.equipment) {
+      const sec9 = body.querySelector("#sec-9");
+      if (sec9) {
+        const p9 = sec9.querySelector('[data-pair-id="s9-p1"]') || sec9.querySelector("#h-sec-9");
+        let host9 = sec9.querySelector("#cmpSyncResources9");
+        if (!host9 && p9) {
+          host9 = document.createElement("div");
+          host9.id = "cmpSyncResources9";
+          p9.insertAdjacentElement("afterend", host9);
+        }
+        sec9.querySelectorAll('figure.diagram-card:not(.cmp-inserted-fig)').forEach(f => {
+          f.classList.add("cmp-replaced-by-sync");
+        });
+
+        const mp = sync.manpower || {};
+        const eq = sync.equipment || {};
+        let html9 = `<div class="cmp-sync-badge no-print">↻ Đồng bộ tự động từ Phân hệ 3 · Mục 1 (Nhân lực) &amp; Mục 3 (Thiết bị)</div>`;
+        html9 += `<div class="cmp-kpi-strip">` +
+          `<div class="cmp-kpi-card"><div class="cmp-kpi-lbl">Đỉnh Nhân lực / Peak</div><div class="cmp-kpi-val">${mp.peakTotal || 0} người</div></div>` +
+          `<div class="cmp-kpi-card"><div class="cmp-kpi-lbl">BCH &amp; Kỹ sư / Staff</div><div class="cmp-kpi-val">${mp.peakStaff || 0} người</div></div>` +
+          `<div class="cmp-kpi-card"><div class="cmp-kpi-lbl">Công nhân / Workers</div><div class="cmp-kpi-val">${mp.peakWorkers || 0} người</div></div>` +
+          `<div class="cmp-kpi-card"><div class="cmp-kpi-lbl">Thiết bị / Equipment</div><div class="cmp-kpi-val">${eq.totalTypes || 0} loại (${eq.totalUnits || 0})</div></div>` +
+        `</div>`;
+
+        if (mp.chartImg) {
+          html9 += `<figure class="diagram-card cmp-fig-wide" style="margin:6px 0 8px;"><div class="fig-img-viewport"><img src="${mp.chartImg}" alt="Biểu đồ huy động nhân lực"></div><figcaption class="fig-caption"><span class="cap-vi lang-vi">Biểu đồ Huy động Nhân lực công trường (Đỉnh: ${mp.peakTotal} người${mp.peakPeriodLabel ? " – " + escHtml(mp.peakPeriodLabel) : ""})</span><span class="lang-sep"> / </span><span class="cap-en lang-en">Site Manpower Mobilization Histogram</span></figcaption></figure>`;
+        }
+        const staffRows = (mp.staffRoles || []).filter(r => r.peak > 0);
+        const workerRows = (mp.workerTrades || []).filter(r => r.peak > 0);
+        if (staffRows.length || workerRows.length) {
+          html9 += `<h4 class="doc-h4" style="margin:8px 0 4px;">A. Tổng hợp Nhân lực (Phân hệ 3 · Mục 1) / Manpower Summary</h4>` +
+            `<table class="cmp-sync-table"><thead><tr><th style="width:7%;text-align:center;">STT</th><th style="width:23%;">Nhóm / Group</th><th style="width:55%;">Vị trí / Tổ đội (Role / Trade)</th><th style="width:15%;text-align:center;">Đỉnh (Peak)</th></tr></thead><tbody>` +
+            staffRows.map((r, i) => `<tr><td style="text-align:center;">${i + 1}</td><td>${escHtml(r.group || "BCH & Kỹ sư")}</td><td><strong>${escHtml(r.name)}</strong>${r.nameEn ? ` <span style="color:#64748b;">/ ${escHtml(r.nameEn)}</span>` : ""}</td><td style="text-align:center;font-weight:700;">${r.peak}</td></tr>`).join("") +
+            workerRows.map((r, i) => `<tr><td style="text-align:center;">${staffRows.length + i + 1}</td><td>Tổ đội Công nhân</td><td><strong>${escHtml(r.name)}</strong>${r.nameEn ? ` <span style="color:#64748b;">/ ${escHtml(r.nameEn)}</span>` : ""}</td><td style="text-align:center;font-weight:700;">${r.peak}</td></tr>`).join("") +
+            `</tbody></table>`;
+        }
+
+        if (eq.chartImg) {
+          html9 += `<figure class="diagram-card cmp-fig-wide" style="margin:6px 0 8px;"><div class="fig-img-viewport"><img src="${eq.chartImg}" alt="Biểu đồ mật độ thiết bị"></div><figcaption class="fig-caption"><span class="cap-vi lang-vi">Biểu đồ Mật độ Thiết bị thi công (Đỉnh đồng thời: ${eq.peakUnits || 0} thiết bị)</span><span class="lang-sep"> / </span><span class="cap-en lang-en">Site Equipment Density Chart</span></figcaption></figure>`;
+        }
+        if (Array.isArray(eq.items) && eq.items.length) {
+          html9 += `<h4 class="doc-h4" style="margin:8px 0 4px;">B. Danh mục Huy động Thiết bị (Phân hệ 3 · Mục 3) / Equipment Mobilization Plan</h4>` +
+            `<table class="cmp-sync-table"><thead><tr><th style="width:6%;text-align:center;">STT</th><th style="width:42%;">Tên thiết bị / Equipment</th><th style="width:20%;">Nhóm / Category</th><th style="width:10%;text-align:center;">SL</th><th style="width:22%;text-align:center;">Thời gian huy động</th></tr></thead><tbody>` +
+            eq.items.map((e, i) => `<tr><td style="text-align:center;">${i + 1}</td><td><strong>${escHtml(e.name)}</strong>${e.nameEn ? `<div class="lang-en" style="color:#64748b;font-size:10px;">${escHtml(e.nameEn)}</div>` : ""}</td><td>${escHtml(e.category)}</td><td style="text-align:center;font-weight:700;">${escHtml(e.qty)}</td><td style="text-align:center;font-size:10.5px;white-space:nowrap;">${escHtml(fmtCmpDate(e.startDate))} → ${escHtml(fmtCmpDate(e.endDate))}</td></tr>`).join("") +
+            `</tbody></table>`;
+        }
+        if (host9) host9.innerHTML = html9;
+      }
+    }
+
+    rebalanceCmpPrintFigures();
+  }
+
   window.cbcHostBridge = {
     switchDossier: function(dId) {
       if (DOSSIERS[dId]) {
@@ -2840,10 +3436,11 @@ hs11: {
       }
     },
     syncHostMeta: applyHostSync,
-    printActive: function() {
+    printActive: async function() {
       if (document.body.classList.contains("cbc-viewer-only")) return;
       clearHighlights();
-      window.print();
+      await preloadActiveDossierImagesForPrint();
+      requestAnimationFrame(() => setTimeout(() => window.print(), 80));
     },
     getActiveDossier: function() {
       return activeDossierId;
