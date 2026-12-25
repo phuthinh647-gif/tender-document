@@ -2861,10 +2861,12 @@ hs11: {
         customImgs: (parsed && parsed.customImgs) || {},
         deletedFigs: Array.isArray(parsed && parsed.deletedFigs) ? parsed.deletedFigs : [],
         zooms: (parsed && parsed.zooms) || {},
-        insertedFigs: Array.isArray(parsed && parsed.insertedFigs) ? parsed.insertedFigs : []
+        insertedFigs: Array.isArray(parsed && parsed.insertedFigs) ? parsed.insertedFigs : [],
+        textEdits: (parsed && parsed.textEdits) || {},
+        excludedErtKeys: Array.isArray(parsed && parsed.excludedErtKeys) ? parsed.excludedErtKeys : []
       };
     } catch (e) {
-      return { customImgs: {}, deletedFigs: [], zooms: {}, insertedFigs: [] };
+      return { customImgs: {}, deletedFigs: [], zooms: {}, insertedFigs: [], textEdits: {}, excludedErtKeys: [] };
     }
   }
 
@@ -3230,7 +3232,92 @@ hs11: {
     });
 
     renderCmpDeletedRestoreBar();
+    initCmpVietnameseTextEditor();
     rebalanceCmpPrintFigures();
+  }
+
+  function initCmpVietnameseTextEditor() {
+    const body = document.getElementById("pmp-docBody");
+    if (!body) return;
+    const st = loadCmpMediaState();
+    const viEls = Array.from(body.querySelectorAll(".editable-vi, .cap-vi"));
+
+    // Lưu bản gốc & khôi phục các chỉnh sửa tiếng Việt đã lưu
+    viEls.forEach((el, idx) => {
+      const key = el.dataset.syncId || ("cmp-vi-" + idx);
+      el.dataset.cmpViKey = key;
+      if (el.dataset.cmpOrigText === undefined) el.dataset.cmpOrigText = el.textContent;
+      if (st.textEdits && st.textEdits[key] !== undefined) {
+        el.textContent = st.textEdits[key];
+      }
+      if (!el._cmpViBound) {
+        el._cmpViBound = true;
+        el.addEventListener("blur", () => {
+          const cur = loadCmpMediaState();
+          const newTxt = el.textContent;
+          if (newTxt !== el.dataset.cmpOrigText) {
+            cur.textEdits[key] = newTxt;
+          } else {
+            delete cur.textEdits[key];
+          }
+          saveCmpMediaState(cur);
+          updateCmpEditBarCount();
+        });
+      }
+    });
+
+    // Thanh bật/tắt chế độ sửa văn bản Tiếng Việt (chỉ chỉnh Tiếng Việt, giữ nguyên Tiếng Anh)
+    let bar = body.querySelector("#cmpViEditBar");
+    if (!bar) {
+      bar = document.createElement("div");
+      bar.id = "cmpViEditBar";
+      bar.className = "cmp-edit-bar no-print";
+      bar.innerHTML =
+        `<div><strong>Chỉnh sửa văn bản (Chỉ Tiếng Việt):</strong> <span id="cmpViEditHint">Bật chế độ sửa để nhấp trực tiếp vào bất kỳ đoạn Tiếng Việt nào và chỉnh sửa (tự động lưu).</span></div>` +
+        `<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">` +
+          `<button type="button" class="fig-btn" id="btnToggleCmpViEdit">✏ Bật sửa Tiếng Việt</button>` +
+          `<button type="button" class="fig-btn btn-danger" id="btnResetCmpViEdits" style="display:none;">↺ Khôi phục văn bản gốc</button>` +
+        `</div>`;
+      body.insertBefore(bar, body.firstChild);
+
+      const toggleBtn = bar.querySelector("#btnToggleCmpViEdit");
+      const resetBtn = bar.querySelector("#btnResetCmpViEdits");
+      const setEditOn = (on) => {
+        document.body.classList.toggle("cmp-edit-vi-on", !!on);
+        body.querySelectorAll(".editable-vi, .cap-vi").forEach(el => {
+          el.setAttribute("contenteditable", on ? "true" : "false");
+        });
+        body.querySelectorAll(".editable-en, .cap-en").forEach(el => {
+          el.setAttribute("contenteditable", "false");
+        });
+        toggleBtn.classList.toggle("is-active", !!on);
+        toggleBtn.textContent = on ? "✓ Đang sửa Tiếng Việt (Tắt)" : "✏ Bật sửa Tiếng Việt";
+      };
+      toggleBtn.addEventListener("click", () => {
+        if (document.body.classList.contains("cbc-viewer-only")) return;
+        setEditOn(!document.body.classList.contains("cmp-edit-vi-on"));
+      });
+      resetBtn.addEventListener("click", () => {
+        if (document.body.classList.contains("cbc-viewer-only")) return;
+        const cur = loadCmpMediaState();
+        cur.textEdits = {};
+        saveCmpMediaState(cur);
+        body.querySelectorAll(".editable-vi, .cap-vi").forEach(el => {
+          if (el.dataset.cmpOrigText !== undefined) el.textContent = el.dataset.cmpOrigText;
+        });
+        updateCmpEditBarCount();
+        showToast("Đã khôi phục toàn bộ văn bản Tiếng Việt gốc!");
+      });
+    }
+    updateCmpEditBarCount();
+  }
+
+  function updateCmpEditBarCount() {
+    const resetBtn = document.getElementById("btnResetCmpViEdits");
+    if (!resetBtn) return;
+    const cnt = Object.keys((loadCmpMediaState().textEdits) || {}).length;
+    resetBtn.style.display = cnt > 0 ? "inline-flex" : "none";
+    if (cnt > 0) resetBtn.textContent = `↺ Khôi phục ${cnt} mục đã sửa`;
   }
 
   function fmtCmpDate(iso) {
@@ -3422,6 +3509,92 @@ hs11: {
             `</tbody></table>`;
         }
         if (host9) host9.innerHTML = html9;
+      }
+    }
+
+    // 5) Đồng bộ Danh sách liên lạc khẩn cấp bên ngoài / Đội phản ứng nhanh CBC (#s145-c) từ Phân hệ 1
+    // Lọc đúng các chức danh: Giám đốc dự án, Quản lý dự án, Chỉ huy trưởng, Chỉ huy phó, Quản lý HSE, Giám sát an toàn
+    if (Array.isArray(sync.orgPersonnel) && sync.orgPersonnel.length) {
+      const ertPair = body.querySelector('[data-pair-id="s145-c"]');
+      const ertWrap = ertPair ? ertPair.nextElementSibling : null;
+      if (ertWrap && ertWrap.classList.contains("table-scroll")) {
+        const normRole = (s) => String(s || "")
+          .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+          .replace(/đ/g, "d").replace(/Đ/g, "D")
+          .toLowerCase();
+        const getErtRank = (p) => {
+          const t = normRole(p.title);
+          if (/project director|giam doc du an/.test(t)) return 1;
+          if (/project manager|\bpm\b|quan ly du an/.test(t) && !/deputy|pho/.test(t)) return 2;
+          if (/construction manager|site manager|chi huy truong/.test(t) && !/deputy|pho/.test(t)) return 3;
+          if (/deputy site manager|deputy project manager|deputy pm|chi huy pho/.test(t)) return 4;
+          if (/hsse manager|hse manager|safety manager|quan ly hsse|quan ly hse|quan ly an toan/.test(t)) return 5;
+          if (/hsse supervisor|hse supervisor|safety supervisor|hsse officer|hse officer|giam sat an toan|gs an toan/.test(t)) return 6;
+          return 0;
+        };
+        const ertAll = sync.orgPersonnel
+          .map((p, idx) => ({
+            p,
+            rank: getErtRank(p),
+            idx,
+            ertKey: p.id || (`${normRole(p.title)}|${normRole(p.name)}|${idx}`)
+          }))
+          .filter(x => x.rank > 0)
+          .sort((a, b) => (a.rank - b.rank) || (a.idx - b.idx));
+
+        const excludedSet = new Set(mediaSt.excludedErtKeys || []);
+        const ertPeople = ertAll.filter(x => !excludedSet.has(x.ertKey));
+        const hiddenCnt = ertAll.length - ertPeople.length;
+
+        if (ertAll.length) {
+          ertWrap.innerHTML =
+            `<div class="no-print" style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:4px;">` +
+              `<div class="cmp-sync-badge" style="margin-bottom:0;">↻ Đồng bộ tự động từ Phân hệ 1 (${ertPeople.length} nhân sự chủ chốt &amp; an toàn)</div>` +
+              `${hiddenCnt > 0 ? `<button type="button" class="fig-btn" id="btnRestoreCmpErt">↺ Khôi phục ${hiddenCnt} nhân sự đã xóa</button>` : ""}` +
+            `</div>` +
+            `<table class="cmp-sync-table"><thead><tr>` +
+              `<th style="width:7%;text-align:center;">STT</th>` +
+              `<th style="width:28%;">Tên / Name</th>` +
+              `<th style="width:39%;">Chức danh / Position</th>` +
+              `<th style="width:20%;text-align:center;">SĐT / Phone</th>` +
+              `<th class="cmp-ert-act-col no-print" style="width:6%;text-align:center;">Xóa</th>` +
+            `</tr></thead><tbody>` +
+            ertPeople.map((item, i) => {
+              const p = item.p;
+              return `<tr>` +
+                `<td style="text-align:center;font-weight:700;">${i + 1}</td>` +
+                `<td style="font-weight:700;color:#0f172a;">${escHtml(p.name || "Chưa bổ nhiệm")}</td>` +
+                `<td><strong>${escHtml(p.title)}</strong></td>` +
+                `<td style="text-align:center;white-space:nowrap;font-weight:600;color:#0369a1;">${escHtml(p.phone || "—")}</td>` +
+                `<td class="cmp-ert-act-col no-print" style="text-align:center;"><button type="button" class="fig-btn btn-danger cmp-ert-del-btn" data-ert-del="${escHtml(item.ertKey)}" title="Xóa khỏi danh sách liên lạc khẩn cấp" style="padding:1px 6px;font-size:10.5px;">✕</button></td>` +
+              `</tr>`;
+            }).join("") +
+            `<tr><td style="text-align:center;font-weight:700;">${ertPeople.length + 1}</td><td></td><td><strong>Thành viên khác</strong> <span style="color:#64748b;">/ Others</span></td><td style="text-align:center;">—</td><td class="cmp-ert-act-col no-print"></td></tr>` +
+            `</tbody></table>`;
+
+          ertWrap.querySelectorAll("[data-ert-del]").forEach(btn => {
+            btn.addEventListener("click", () => {
+              if (document.body.classList.contains("cbc-viewer-only")) return;
+              const k = btn.dataset.ertDel;
+              const cur = loadCmpMediaState();
+              if (!cur.excludedErtKeys.includes(k)) cur.excludedErtKeys.push(k);
+              saveCmpMediaState(cur);
+              applyCmpHostSync(meta);
+              showToast("Đã xóa nhân sự khỏi danh sách liên lạc khẩn cấp.");
+            });
+          });
+          const restoreBtn = ertWrap.querySelector("#btnRestoreCmpErt");
+          if (restoreBtn) {
+            restoreBtn.addEventListener("click", () => {
+              if (document.body.classList.contains("cbc-viewer-only")) return;
+              const cur = loadCmpMediaState();
+              cur.excludedErtKeys = [];
+              saveCmpMediaState(cur);
+              applyCmpHostSync(meta);
+              showToast("Đã khôi phục đầy đủ danh sách liên lạc khẩn cấp!");
+            });
+          }
+        }
       }
     }
 
