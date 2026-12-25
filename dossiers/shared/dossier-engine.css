@@ -2725,6 +2725,17 @@ body.cmp-edit-vi-on #dossier-cmp .cap-vi:focus {
   outline: 2px solid #2563eb;
   background: #ffffff;
 }
+#dossier-cmp .cmp-row-deleted,
+#dossier-cmp .cmp-list-empty {
+  display: none !important;
+}
+#dossier-cmp .editable-en.is-translating,
+#dossier-cmp .cap-en.is-translating {
+  opacity: 0.55;
+  background: #fef9c3;
+  border-radius: 3px;
+  transition: opacity 0.2s ease;
+}
 @media print {
   #dossier-cmp .cmp-edit-bar { display: none !important; }
   body.cmp-edit-vi-on #dossier-cmp .editable-vi,
@@ -2742,5 +2753,114 @@ body.cbc-viewer-only #dossier-cmp #btnRestoreCmpErt {
   #dossier-cmp .cmp-ert-act-col,
   #dossier-cmp #btnRestoreCmpErt {
     display: none !important;
+  }
+}
+
+/* =========================================================================
+   QA/QC VECTOR SVG FLOWCHARTS (HS-08, HS-09, HS-10) — SCREEN & A4 PRINT FIT
+   ========================================================================= */
+.diagram-card.svg-diagram-card {
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  padding: 10px 12px 8px;
+  margin: 12px 0 16px;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+  overflow: hidden;
+}
+.diagram-card.svg-diagram-card svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  margin: 0 auto;
+  font-family: 'Segoe UI', system-ui, -apple-system, Roboto, Arial, sans-serif;
+  border-radius: 6px;
+}
+.diagram-card.svg-diagram-card figcaption {
+  margin-top: 8px;
+  padding-top: 6px;
+  border-top: 1px solid #e2e8f0;
+  text-align: center;
+  font-size: 12px;
+  line-height: 1.4;
+}
+body.mode-vi .diagram-card.svg-diagram-card svg .lang-en { display: none !important; }
+body.mode-en .diagram-card.svg-diagram-card svg .lang-vi { display: none !important; }
+
+@media print {
+  .diagram-card.svg-diagram-card {
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+    margin: 5px 0 9px !important;
+    padding: 5px 7px 5px !important;
+    border: 1px solid #cbd5e1 !important;
+    border-radius: 6px !important;
+    box-shadow: none !important;
+    background: #ffffff !important;
+  }
+  .diagram-card.svg-diagram-card svg {
+    width: auto !important;
+    max-width: 100% !important;
+    max-height: 205mm !important;
+    height: auto !important;
+    display: block !important;
+    margin: 0 auto !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+  .diagram-card.svg-diagram-card figcaption {
+    margin-top: 4px !important;
+    padding-top: 4px !important;
+    font-size: 8.8pt !important;
+    line-height: 1.3 !important;
+  }
+  #dossier-hs08 .doc-section,
+  #dossier-hs09 .doc-section,
+  #dossier-hs10 .doc-section {
+    margin-bottom: 10px !important;
+    break-inside: auto !important;
+    page-break-inside: auto !important;
+  }
+  #dossier-hs08 .doc-h2, #dossier-hs08 .doc-h3, #dossier-hs08 .me-diamond-h,
+  #dossier-hs09 .doc-h2, #dossier-hs09 .doc-h3, #dossier-hs09 .me-diamond-h,
+  #dossier-hs10 .doc-h2, #dossier-hs10 .doc-h3, #dossier-hs10 .me-diamond-h {
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+    break-after: avoid !important;
+    page-break-after: avoid !important;
+  }
+  #dossier-hs09 .diagram-card.svg-diagram-card[data-qaqc-svg="hs09-21"] svg,
+  #dossier-hs09 .diagram-card.svg-diagram-card[data-qaqc-svg="hs09-22"] svg {
+    max-height: 98mm !important;
+  }
+  #dossier-hs09 .diagram-card.svg-diagram-card svg {
+    max-height: 162mm !important;
+  }
+  #dossier-hs09 .me-diamond-h,
+  #dossier-hs10 .me-diamond-h {
+    margin-top: 8px !important;
+    margin-bottom: 4px !important;
+  }
+  #dossier-hs09 .me-table-wrap,
+  #dossier-hs10 .me-table-wrap {
+    break-inside: auto !important;
+    page-break-inside: auto !important;
+    margin: 4px 0 8px !important;
+  }
+  #dossier-hs09 table.me-data-table,
+  #dossier-hs10 table.me-data-table {
+    break-inside: auto !important;
+    page-break-inside: auto !important;
+    font-size: 8.8pt !important;
+    line-height: 1.35 !important;
+  }
+  #dossier-hs09 table.me-data-table thead,
+  #dossier-hs10 table.me-data-table thead {
+    display: table-header-group !important;
+  }
+  #dossier-hs09 table.me-data-table tr,
+  #dossier-hs10 table.me-data-table tr {
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
   }
 }

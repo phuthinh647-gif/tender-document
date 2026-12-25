@@ -2863,10 +2863,12 @@ hs11: {
         zooms: (parsed && parsed.zooms) || {},
         insertedFigs: Array.isArray(parsed && parsed.insertedFigs) ? parsed.insertedFigs : [],
         textEdits: (parsed && parsed.textEdits) || {},
+        textEditsEn: (parsed && parsed.textEditsEn) || {},
+        deletedTextKeys: Array.isArray(parsed && parsed.deletedTextKeys) ? parsed.deletedTextKeys : [],
         excludedErtKeys: Array.isArray(parsed && parsed.excludedErtKeys) ? parsed.excludedErtKeys : []
       };
     } catch (e) {
-      return { customImgs: {}, deletedFigs: [], zooms: {}, insertedFigs: [], textEdits: {}, excludedErtKeys: [] };
+      return { customImgs: {}, deletedFigs: [], zooms: {}, insertedFigs: [], textEdits: {}, textEditsEn: {}, deletedTextKeys: [], excludedErtKeys: [] };
     }
   }
 
@@ -3173,9 +3175,15 @@ hs11: {
           && !ch.classList.contains("is-deleted")
           && !ch.classList.contains("cmp-replaced-by-sync")
           && !ch.classList.contains("cmp-fig-wide");
+        const isTransparentHidden = ch.classList && (
+          ch.classList.contains("is-deleted")
+          || ch.classList.contains("cmp-replaced-by-sync")
+          || ch.classList.contains("cmp-row-deleted")
+          || ch.classList.contains("cmp-list-empty")
+        );
         if (isPairable) {
           run.push(ch);
-        } else if (!(ch.classList && (ch.classList.contains("is-deleted") || ch.classList.contains("cmp-replaced-by-sync")))) {
+        } else if (!isTransparentHidden) {
           flushRun();
         }
       });
@@ -3229,31 +3237,174 @@ hs11: {
     rebalanceCmpPrintFigures();
   }
 
+  function findCmpPairedEnEl(body, viEl) {
+    if (!body || !viEl) return null;
+    const syncId = viEl.dataset.syncId || "";
+    if (syncId && /-vi$/i.test(syncId)) {
+      const enId = syncId.replace(/-vi$/i, "-en");
+      const exact = body.querySelector(`[data-sync-id="${CSS.escape(enId)}"]`);
+      if (exact) return exact;
+    }
+    const host = viEl.closest(".bilingual-pair, li.bi-li, h2.doc-h2, h3.doc-h3, h4.doc-h4, figcaption, td, tr");
+    if (host) {
+      const sib = host.querySelector(".editable-en, .cap-en, .lang-en");
+      if (sib && sib !== viEl) return sib;
+    }
+    return null;
+  }
+
+  function findCmpRemovableRow(viEl) {
+    if (!viEl) return null;
+    if (viEl.classList.contains("cap-vi")) {
+      return viEl.closest("figcaption") || viEl;
+    }
+    const row = viEl.closest("li.bi-li, .bilingual-pair, tr, h2.doc-h2, h3.doc-h3, h4.doc-h4");
+    return row || viEl;
+  }
+
+  function rebalanceCmpTextLayout(body) {
+    if (!body) return;
+    // Collapse empty bullet lists so zero stray spacing remains on A4
+    body.querySelectorAll("ul.bi-list").forEach(ul => {
+      const lis = Array.from(ul.querySelectorAll(":scope > li"));
+      const hasVisible = lis.some(li => !li.classList.contains("cmp-row-deleted"));
+      ul.classList.toggle("cmp-list-empty", lis.length > 0 && !hasVisible);
+    });
+    // Collapse empty table wrappers if every tbody row was deleted
+    body.querySelectorAll(".table-scroll").forEach(wrap => {
+      const rows = Array.from(wrap.querySelectorAll("tbody > tr"));
+      if (!rows.length) return;
+      const hasVisible = rows.some(tr => !tr.classList.contains("cmp-row-deleted"));
+      wrap.classList.toggle("cmp-list-empty", !hasVisible);
+    });
+    // Re-pair adjacent figures for compact A4 paper fit
+    rebalanceCmpPrintFigures();
+  }
+
   function initCmpVietnameseTextEditor() {
     const body = document.getElementById("pmp-docBody");
     if (!body) return;
     const st = loadCmpMediaState();
+    const deletedSet = new Set(st.deletedTextKeys || []);
     const viEls = Array.from(body.querySelectorAll(".editable-vi, .cap-vi"));
 
     viEls.forEach((el, idx) => {
       const key = el.dataset.syncId || ("cmp-vi-" + idx);
       el.dataset.cmpViKey = key;
       if (el.dataset.cmpOrigText === undefined) el.dataset.cmpOrigText = el.textContent;
+
+      const enEl = findCmpPairedEnEl(body, el);
+      if (enEl && enEl.dataset.cmpOrigText === undefined) {
+        enEl.dataset.cmpOrigText = enEl.textContent;
+      }
+
       if (st.textEdits && st.textEdits[key] !== undefined) {
         el.textContent = st.textEdits[key];
       }
+      if (enEl && st.textEditsEn && st.textEditsEn[key] !== undefined) {
+        enEl.textContent = st.textEditsEn[key];
+      }
+      if (deletedSet.has(key)) {
+        const rowEl = findCmpRemovableRow(el);
+        if (rowEl) rowEl.classList.add("cmp-row-deleted");
+      }
+
       if (!el._cmpViBound) {
         el._cmpViBound = true;
+        let debounceTimer = null;
+        let transSeq = 0;
+        let lastTranslatedVi = el.textContent.trim();
+
+        const runAutoTranslate = async (showNotice) => {
+          const viNow = el.textContent.replace(/\u00a0/g, " ").trim();
+          if (!viNow) return;
+          if (viNow === lastTranslatedVi && !showNotice) return;
+          if (!enEl) return;
+
+          const seq = ++transSeq;
+          const allCaps = !!el.closest("h2.doc-h2");
+          enEl.classList.add("is-translating");
+          try {
+            const res = await translateTechnicalViToEn(viNow, { allCaps });
+            if (seq !== transSeq) return;
+            enEl.classList.remove("is-translating");
+            const enTxt = (res && typeof res === "object") ? (res.text || "") : String(res || "");
+            if (enTxt) {
+              enEl.textContent = enTxt;
+              lastTranslatedVi = viNow;
+              const cur = loadCmpMediaState();
+              cur.textEdits[key] = viNow;
+              cur.textEditsEn[key] = enTxt;
+              saveCmpMediaState(cur);
+              updateCmpEditBarCount();
+              if (showNotice) {
+                showToast(res && res.mode === "online"
+                  ? "Đã cập nhật & tự động dịch sang Tiếng Anh!"
+                  : "Đã cập nhật & dịch Tiếng Anh kỹ thuật!");
+              }
+            }
+          } catch (e) {
+            enEl.classList.remove("is-translating");
+          }
+        };
+
+        el.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" && !e.shiftKey) {
+            e.preventDefault();
+            el.blur();
+          }
+        });
+
+        el.addEventListener("input", () => {
+          const viNow = el.textContent.replace(/\u00a0/g, " ").trim();
+          clearTimeout(debounceTimer);
+          if (viNow) {
+            debounceTimer = setTimeout(() => runAutoTranslate(false), 850);
+          }
+        });
+
         el.addEventListener("blur", () => {
+          clearTimeout(debounceTimer);
           const cur = loadCmpMediaState();
-          const newTxt = el.textContent;
-          if (newTxt !== el.dataset.cmpOrigText) cur.textEdits[key] = newTxt;
-          else delete cur.textEdits[key];
-          saveCmpMediaState(cur);
-          updateCmpEditBarCount();
+          const rawTxt = el.textContent.replace(/\u00a0/g, " ");
+          const trimmed = rawTxt.trim();
+
+          // If user cleared all Vietnamese content -> delete row & auto-reflow for A4 paper
+          if (!trimmed) {
+            const rowEl = findCmpRemovableRow(el);
+            if (rowEl) rowEl.classList.add("cmp-row-deleted");
+            if (!cur.deletedTextKeys.includes(key)) cur.deletedTextKeys.push(key);
+            delete cur.textEdits[key];
+            delete cur.textEditsEn[key];
+            saveCmpMediaState(cur);
+            rebalanceCmpTextLayout(body);
+            updateCmpEditBarCount();
+            showToast("Đã tự động xóa dòng trống & căn chỉnh lại bố cục khổ giấy!");
+            return;
+          }
+
+          if (trimmed !== (el.dataset.cmpOrigText || "").trim()) {
+            cur.textEdits[key] = trimmed;
+            saveCmpMediaState(cur);
+            updateCmpEditBarCount();
+            if (trimmed !== lastTranslatedVi) {
+              runAutoTranslate(true);
+            }
+          } else {
+            delete cur.textEdits[key];
+            delete cur.textEditsEn[key];
+            if (enEl && enEl.dataset.cmpOrigText !== undefined) {
+              enEl.textContent = enEl.dataset.cmpOrigText;
+              lastTranslatedVi = trimmed;
+            }
+            saveCmpMediaState(cur);
+            updateCmpEditBarCount();
+          }
         });
       }
     });
+
+    rebalanceCmpTextLayout(body);
 
     let bar = body.querySelector("#cmpViEditBar");
     if (!bar) {
@@ -3261,9 +3412,9 @@ hs11: {
       bar.id = "cmpViEditBar";
       bar.className = "cmp-edit-bar no-print";
       bar.innerHTML =
-        `<div><strong>Chỉnh sửa văn bản (Chỉ Tiếng Việt):</strong> <span id="cmpViEditHint">Bật chế độ sửa để nhấp trực tiếp vào bất kỳ đoạn Tiếng Việt nào và chỉnh sửa (tự động lưu).</span></div>` +
+        `<div><strong>Chỉnh sửa Tiếng Việt (Tự động dịch Tiếng Anh):</strong> <span id="cmpViEditHint">Bật chế độ sửa để chỉnh trực tiếp Tiếng Việt (tự dịch Tiếng Anh); xóa hết chữ trong 1 dòng để tự xóa dòng &amp; tự fit khổ giấy A4.</span></div>` +
         `<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">` +
-          `<button type="button" class="fig-btn" id="btnToggleCmpViEdit">✏ Bật sửa Tiếng Việt</button>` +
+          `<button type="button" class="fig-btn" id="btnToggleCmpViEdit">✏ Bật sửa &amp; dịch</button>` +
           `<button type="button" class="fig-btn btn-danger" id="btnResetCmpViEdits" style="display:none;">↺ Khôi phục văn bản gốc</button>` +
         `</div>`;
       body.insertBefore(bar, body.firstChild);
@@ -3275,7 +3426,7 @@ hs11: {
         body.querySelectorAll(".editable-vi, .cap-vi").forEach(el => el.setAttribute("contenteditable", on ? "true" : "false"));
         body.querySelectorAll(".editable-en, .cap-en").forEach(el => el.setAttribute("contenteditable", "false"));
         toggleBtn.classList.toggle("is-active", !!on);
-        toggleBtn.textContent = on ? "✓ Đang sửa Tiếng Việt (Tắt)" : "✏ Bật sửa Tiếng Việt";
+        toggleBtn.textContent = on ? "✓ Đang sửa & dịch (Tắt)" : "✏ Bật sửa & dịch";
       };
       toggleBtn.addEventListener("click", () => {
         if (document.body.classList.contains("cbc-viewer-only")) return;
@@ -3285,12 +3436,19 @@ hs11: {
         if (document.body.classList.contains("cbc-viewer-only")) return;
         const cur = loadCmpMediaState();
         cur.textEdits = {};
+        cur.textEditsEn = {};
+        cur.deletedTextKeys = [];
         saveCmpMediaState(cur);
+        body.querySelectorAll(".cmp-row-deleted").forEach(r => r.classList.remove("cmp-row-deleted"));
+        body.querySelectorAll(".cmp-list-empty").forEach(u => u.classList.remove("cmp-list-empty"));
         body.querySelectorAll(".editable-vi, .cap-vi").forEach(el => {
           if (el.dataset.cmpOrigText !== undefined) el.textContent = el.dataset.cmpOrigText;
+          const enEl = findCmpPairedEnEl(body, el);
+          if (enEl && enEl.dataset.cmpOrigText !== undefined) enEl.textContent = enEl.dataset.cmpOrigText;
         });
+        rebalanceCmpTextLayout(body);
         updateCmpEditBarCount();
-        showToast("Đã khôi phục toàn bộ văn bản Tiếng Việt gốc!");
+        showToast("Đã khôi phục toàn bộ văn bản song ngữ & các dòng đã xóa!");
       });
     }
     updateCmpEditBarCount();
@@ -3299,9 +3457,12 @@ hs11: {
   function updateCmpEditBarCount() {
     const resetBtn = document.getElementById("btnResetCmpViEdits");
     if (!resetBtn) return;
-    const cnt = Object.keys((loadCmpMediaState().textEdits) || {}).length;
-    resetBtn.style.display = cnt > 0 ? "inline-flex" : "none";
-    if (cnt > 0) resetBtn.textContent = `↺ Khôi phục ${cnt} mục đã sửa`;
+    const st = loadCmpMediaState();
+    const editCnt = Object.keys(st.textEdits || {}).length;
+    const delCnt = (st.deletedTextKeys || []).length;
+    const total = editCnt + delCnt;
+    resetBtn.style.display = total > 0 ? "inline-flex" : "none";
+    if (total > 0) resetBtn.textContent = `↺ Khôi phục ${total} mục đã sửa/xóa`;
   }
 
   function fmtCmpDate(iso) {
