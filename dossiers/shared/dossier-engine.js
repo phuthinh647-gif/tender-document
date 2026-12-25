@@ -2846,7 +2846,7 @@ hs11: {
   }
 
   // =========================================================================
-  // CMP (MỤC 6: KẾ HOẠCH THI CÔNG) — LIVE SYNC (PHÂN HỆ 1, 2, 3) & IMAGE TOOLS
+  // CMP (MỤC 6: KẾ HOẠCH THI CÔNG) — LIVE SYNC (PHÂN HỆ 1, 2, 3) & IMAGE/TEXT TOOLS
   // =========================================================================
   function getCmpStorageKey() {
     const slug = (_lastHostMeta && _lastHostMeta.projectSlug) ? _lastHostMeta.projectSlug : "default";
@@ -3006,21 +3006,14 @@ hs11: {
 
     const st = loadCmpMediaState();
     const img = card.querySelector(".fig-img-viewport img");
-    if (img && st.customImgs[figId]) {
-      img.src = st.customImgs[figId];
-    }
-    if (st.zooms[figId]) {
-      applyCmpFigureZoom(card, st.zooms[figId]);
-    }
-    if (st.deletedFigs.includes(figId)) {
-      card.classList.add("is-deleted");
-    }
+    if (img && st.customImgs[figId]) img.src = st.customImgs[figId];
+    if (st.zooms[figId]) applyCmpFigureZoom(card, st.zooms[figId]);
+    if (st.deletedFigs.includes(figId)) card.classList.add("is-deleted");
 
     toolbar.addEventListener("click", (ev) => {
       const btn = ev.target.closest("[data-cmp-act]");
       if (!btn || document.body.classList.contains("cbc-viewer-only")) return;
       const act = btn.dataset.cmpAct;
-
       if (act === "replace") {
         const inp = document.createElement("input");
         inp.type = "file";
@@ -3242,7 +3235,6 @@ hs11: {
     const st = loadCmpMediaState();
     const viEls = Array.from(body.querySelectorAll(".editable-vi, .cap-vi"));
 
-    // Lưu bản gốc & khôi phục các chỉnh sửa tiếng Việt đã lưu
     viEls.forEach((el, idx) => {
       const key = el.dataset.syncId || ("cmp-vi-" + idx);
       el.dataset.cmpViKey = key;
@@ -3255,18 +3247,14 @@ hs11: {
         el.addEventListener("blur", () => {
           const cur = loadCmpMediaState();
           const newTxt = el.textContent;
-          if (newTxt !== el.dataset.cmpOrigText) {
-            cur.textEdits[key] = newTxt;
-          } else {
-            delete cur.textEdits[key];
-          }
+          if (newTxt !== el.dataset.cmpOrigText) cur.textEdits[key] = newTxt;
+          else delete cur.textEdits[key];
           saveCmpMediaState(cur);
           updateCmpEditBarCount();
         });
       }
     });
 
-    // Thanh bật/tắt chế độ sửa văn bản Tiếng Việt (chỉ chỉnh Tiếng Việt, giữ nguyên Tiếng Anh)
     let bar = body.querySelector("#cmpViEditBar");
     if (!bar) {
       bar = document.createElement("div");
@@ -3284,12 +3272,8 @@ hs11: {
       const resetBtn = bar.querySelector("#btnResetCmpViEdits");
       const setEditOn = (on) => {
         document.body.classList.toggle("cmp-edit-vi-on", !!on);
-        body.querySelectorAll(".editable-vi, .cap-vi").forEach(el => {
-          el.setAttribute("contenteditable", on ? "true" : "false");
-        });
-        body.querySelectorAll(".editable-en, .cap-en").forEach(el => {
-          el.setAttribute("contenteditable", "false");
-        });
+        body.querySelectorAll(".editable-vi, .cap-vi").forEach(el => el.setAttribute("contenteditable", on ? "true" : "false"));
+        body.querySelectorAll(".editable-en, .cap-en").forEach(el => el.setAttribute("contenteditable", "false"));
         toggleBtn.classList.toggle("is-active", !!on);
         toggleBtn.textContent = on ? "✓ Đang sửa Tiếng Việt (Tắt)" : "✏ Bật sửa Tiếng Việt";
       };
@@ -3331,6 +3315,7 @@ hs11: {
     if (!body || !meta || !meta.cmpSync) return;
     const sync = meta.cmpSync;
     const mediaSt = loadCmpMediaState();
+    const canEdit = !!(hostIsAdmin && !document.body.classList.contains("cbc-viewer-only"));
 
     // 1) Đồng bộ II.1 Các mốc bàn giao & VIII. Tiến độ dự án từ Phân hệ 2 (Mục 2: Tổng hợp Timeline)
     if (sync.timeline && Array.isArray(sync.timeline.items) && sync.timeline.items.length) {
@@ -3343,10 +3328,7 @@ hs11: {
         let host21 = body.querySelector("#cmpSyncMilestones21");
         if (!host21) {
           let cur = h21.nextElementSibling;
-          while (cur && cur.id !== "sec-2-2") {
-            cur.style.display = "none";
-            cur = cur.nextElementSibling;
-          }
+          while (cur && cur.id !== "sec-2-2") { cur.style.display = "none"; cur = cur.nextElementSibling; }
           host21 = document.createElement("div");
           host21.id = "cmpSyncMilestones21";
           h21.insertAdjacentElement("afterend", host21);
@@ -3361,8 +3343,7 @@ hs11: {
             `<td><span style="display:inline-block;width:8px;height:8px;border-radius:2px;background:${escHtml(it.color)};margin-right:6px;"></span><strong>${escHtml(it.titleVi || it.title)}</strong>${it.titleEn ? `<div class="lang-en" style="color:#475569;font-size:10.5px;">${escHtml(it.titleEn)}</div>` : ""}</td>` +
             `<td style="text-align:center;white-space:nowrap;">${escHtml(fmtCmpDate(it.startDate))}${it.endDate && it.endDate !== it.startDate ? ` → ${escHtml(fmtCmpDate(it.endDate))}` : ""}</td>` +
             `<td style="text-align:center;font-weight:700;">${it.durDays} ngày</td></tr>`
-          ).join("") +
-          `</tbody></table>`;
+          ).join("") + `</tbody></table>`;
       }
 
       const sec8 = body.querySelector("#sec-8");
@@ -3372,8 +3353,7 @@ hs11: {
         if (!host8 && h8) {
           let cur = h8.nextElementSibling;
           while (cur && !cur.classList.contains("diagram-card") && !cur.classList.contains("inserted-gallery") && !cur.classList.contains("sec-insert-bar")) {
-            cur.style.display = "none";
-            cur = cur.nextElementSibling;
+            cur.style.display = "none"; cur = cur.nextElementSibling;
           }
           host8 = document.createElement("div");
           host8.id = "cmpSyncSchedule8";
@@ -3391,8 +3371,7 @@ hs11: {
               `<td style="text-align:center;font-size:10.5px;white-space:nowrap;">${escHtml(fmtCmpDate(it.startDate))}${it.endDate && it.endDate !== it.startDate ? `<br>${escHtml(fmtCmpDate(it.endDate))}` : ""}</td>` +
               `<td style="text-align:center;font-weight:700;">${it.durDays}</td>` +
               `<td style="vertical-align:middle;"><div class="cmp-tl-track"><div class="cmp-tl-bar" style="left:${it.leftPct.toFixed(1)}%;width:${it.widthPct.toFixed(1)}%;background:${escHtml(it.color)};"></div></div></td></tr>`
-            ).join("") +
-            `</tbody></table>`;
+            ).join("") + `</tbody></table>`;
         }
       }
     }
@@ -3401,21 +3380,15 @@ hs11: {
     const orgFig = body.querySelector('figure[data-fig-id="fig-p08-org"]');
     if (orgFig && !mediaSt.customImgs["fig-p08-org"]) {
       const orgImg = orgFig.querySelector(".fig-img-viewport img") || orgFig.querySelector("img");
-      if (orgImg && sync.orgChartImage) {
-        orgImg.src = sync.orgChartImage;
-      }
+      if (orgImg && sync.orgChartImage) orgImg.src = sync.orgChartImage;
       const pCount = (sync.orgPersonnel || []).length;
       const capVi = orgFig.querySelector(".cap-vi");
       const capEn = orgFig.querySelector(".cap-en");
-      if (capVi && meta.project) {
-        capVi.textContent = `Hình 3: Sơ đồ tổ chức Ban chỉ huy công trường CBC – ${meta.project}${pCount ? ` (${pCount} nhân sự)` : ""}`;
-      }
-      if (capEn && meta.project) {
-        capEn.textContent = `Figure 3: CBC Site Organization Chart – ${meta.project}${pCount ? ` (${pCount} staff)` : ""}`;
-      }
+      if (capVi && meta.project) capVi.textContent = `Hình 3: Sơ đồ tổ chức Ban chỉ huy công trường CBC – ${meta.project}${pCount ? ` (${pCount} nhân sự)` : ""}`;
+      if (capEn && meta.project) capEn.textContent = `Figure 3: CBC Site Organization Chart – ${meta.project}${pCount ? ` (${pCount} staff)` : ""}`;
     }
 
-    // 3) Đồng bộ IV.2 Trách nhiệm các thành viên CBC từ Phân hệ 1 · Mục 4 (Trách nhiệm & Quyền hạn)
+    // 3) Đồng bộ IV.2 Trách nhiệm các thành viên CBC từ Phân hệ 1 · Mục 4
     if (Array.isArray(sync.orgPersonnel) && sync.orgPersonnel.length) {
       const h42 = body.querySelector("#sec-4-2");
       if (h42) {
@@ -3423,8 +3396,7 @@ hs11: {
         if (!host42) {
           let cur = h42.nextElementSibling;
           while (cur && !cur.classList.contains("inserted-gallery") && !cur.classList.contains("sec-insert-bar")) {
-            cur.style.display = "none";
-            cur = cur.nextElementSibling;
+            cur.style.display = "none"; cur = cur.nextElementSibling;
           }
           host42 = document.createElement("div");
           host42.id = "cmpSyncResp42";
@@ -3472,9 +3444,7 @@ hs11: {
           host9.id = "cmpSyncResources9";
           p9.insertAdjacentElement("afterend", host9);
         }
-        sec9.querySelectorAll('figure.diagram-card:not(.cmp-inserted-fig)').forEach(f => {
-          f.classList.add("cmp-replaced-by-sync");
-        });
+        sec9.querySelectorAll('figure.diagram-card:not(.cmp-inserted-fig)').forEach(f => f.classList.add("cmp-replaced-by-sync"));
 
         const mp = sync.manpower || {};
         const eq = sync.equipment || {};
@@ -3498,7 +3468,6 @@ hs11: {
             workerRows.map((r, i) => `<tr><td style="text-align:center;">${staffRows.length + i + 1}</td><td>Tổ đội Công nhân</td><td><strong>${escHtml(r.name)}</strong>${r.nameEn ? ` <span style="color:#64748b;">/ ${escHtml(r.nameEn)}</span>` : ""}</td><td style="text-align:center;font-weight:700;">${r.peak}</td></tr>`).join("") +
             `</tbody></table>`;
         }
-
         if (eq.chartImg) {
           html9 += `<figure class="diagram-card cmp-fig-wide" style="margin:6px 0 8px;"><div class="fig-img-viewport"><img src="${eq.chartImg}" alt="Biểu đồ mật độ thiết bị"></div><figcaption class="fig-caption"><span class="cap-vi lang-vi">Biểu đồ Mật độ Thiết bị thi công (Đỉnh đồng thời: ${eq.peakUnits || 0} thiết bị)</span><span class="lang-sep"> / </span><span class="cap-en lang-en">Site Equipment Density Chart</span></figcaption></figure>`;
         }
@@ -3512,8 +3481,7 @@ hs11: {
       }
     }
 
-    // 5) Đồng bộ Danh sách liên lạc khẩn cấp bên ngoài / Đội phản ứng nhanh CBC (#s145-c) từ Phân hệ 1
-    // Lọc đúng các chức danh: Giám đốc dự án, Quản lý dự án, Chỉ huy trưởng, Chỉ huy phó, Quản lý HSE, Giám sát an toàn
+    // 5) Đồng bộ Danh sách liên lạc khẩn cấp bên ngoài (#s145-c) — CỘT XÓA CHỈ RENDER KHI LÀ ADMIN
     if (Array.isArray(sync.orgPersonnel) && sync.orgPersonnel.length) {
       const ertPair = body.querySelector('[data-pair-id="s145-c"]');
       const ertWrap = ertPair ? ertPair.nextElementSibling : null;
@@ -3550,14 +3518,14 @@ hs11: {
           ertWrap.innerHTML =
             `<div class="no-print" style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:4px;">` +
               `<div class="cmp-sync-badge" style="margin-bottom:0;">↻ Đồng bộ tự động từ Phân hệ 1 (${ertPeople.length} nhân sự chủ chốt &amp; an toàn)</div>` +
-              `${hiddenCnt > 0 ? `<button type="button" class="fig-btn" id="btnRestoreCmpErt">↺ Khôi phục ${hiddenCnt} nhân sự đã xóa</button>` : ""}` +
+              `${(canEdit && hiddenCnt > 0) ? `<button type="button" class="fig-btn" id="btnRestoreCmpErt">↺ Khôi phục ${hiddenCnt} nhân sự đã xóa</button>` : ""}` +
             `</div>` +
             `<table class="cmp-sync-table"><thead><tr>` +
-              `<th style="width:7%;text-align:center;">STT</th>` +
-              `<th style="width:28%;">Tên / Name</th>` +
-              `<th style="width:39%;">Chức danh / Position</th>` +
+              `<th style="width:${canEdit ? "7%" : "8%"};text-align:center;">STT</th>` +
+              `<th style="width:${canEdit ? "28%" : "32%"};">Tên / Name</th>` +
+              `<th style="width:${canEdit ? "39%" : "40%"};">Chức danh / Position</th>` +
               `<th style="width:20%;text-align:center;">SĐT / Phone</th>` +
-              `<th class="cmp-ert-act-col no-print" style="width:6%;text-align:center;">Xóa</th>` +
+              `${canEdit ? `<th class="cmp-ert-act-col no-print" style="width:6%;text-align:center;">Xóa</th>` : ""}` +
             `</tr></thead><tbody>` +
             ertPeople.map((item, i) => {
               const p = item.p;
@@ -3566,33 +3534,35 @@ hs11: {
                 `<td style="font-weight:700;color:#0f172a;">${escHtml(p.name || "Chưa bổ nhiệm")}</td>` +
                 `<td><strong>${escHtml(p.title)}</strong></td>` +
                 `<td style="text-align:center;white-space:nowrap;font-weight:600;color:#0369a1;">${escHtml(p.phone || "—")}</td>` +
-                `<td class="cmp-ert-act-col no-print" style="text-align:center;"><button type="button" class="fig-btn btn-danger cmp-ert-del-btn" data-ert-del="${escHtml(item.ertKey)}" title="Xóa khỏi danh sách liên lạc khẩn cấp" style="padding:1px 6px;font-size:10.5px;">✕</button></td>` +
+                `${canEdit ? `<td class="cmp-ert-act-col no-print" style="text-align:center;"><button type="button" class="fig-btn btn-danger cmp-ert-del-btn" data-ert-del="${escHtml(item.ertKey)}" title="Xóa khỏi danh sách liên lạc khẩn cấp" style="padding:1px 6px;font-size:10.5px;">✕</button></td>` : ""}` +
               `</tr>`;
             }).join("") +
-            `<tr><td style="text-align:center;font-weight:700;">${ertPeople.length + 1}</td><td></td><td><strong>Thành viên khác</strong> <span style="color:#64748b;">/ Others</span></td><td style="text-align:center;">—</td><td class="cmp-ert-act-col no-print"></td></tr>` +
+            `<tr><td style="text-align:center;font-weight:700;">${ertPeople.length + 1}</td><td></td><td><strong>Thành viên khác</strong> <span style="color:#64748b;">/ Others</span></td><td style="text-align:center;">—</td>${canEdit ? `<td class="cmp-ert-act-col no-print"></td>` : ""}</tr>` +
             `</tbody></table>`;
 
-          ertWrap.querySelectorAll("[data-ert-del]").forEach(btn => {
-            btn.addEventListener("click", () => {
-              if (document.body.classList.contains("cbc-viewer-only")) return;
-              const k = btn.dataset.ertDel;
-              const cur = loadCmpMediaState();
-              if (!cur.excludedErtKeys.includes(k)) cur.excludedErtKeys.push(k);
-              saveCmpMediaState(cur);
-              applyCmpHostSync(meta);
-              showToast("Đã xóa nhân sự khỏi danh sách liên lạc khẩn cấp.");
+          if (canEdit) {
+            ertWrap.querySelectorAll("[data-ert-del]").forEach(btn => {
+              btn.addEventListener("click", () => {
+                if (document.body.classList.contains("cbc-viewer-only")) return;
+                const k = btn.dataset.ertDel;
+                const cur = loadCmpMediaState();
+                if (!cur.excludedErtKeys.includes(k)) cur.excludedErtKeys.push(k);
+                saveCmpMediaState(cur);
+                applyCmpHostSync(meta);
+                showToast("Đã xóa nhân sự khỏi danh sách liên lạc khẩn cấp.");
+              });
             });
-          });
-          const restoreBtn = ertWrap.querySelector("#btnRestoreCmpErt");
-          if (restoreBtn) {
-            restoreBtn.addEventListener("click", () => {
-              if (document.body.classList.contains("cbc-viewer-only")) return;
-              const cur = loadCmpMediaState();
-              cur.excludedErtKeys = [];
-              saveCmpMediaState(cur);
-              applyCmpHostSync(meta);
-              showToast("Đã khôi phục đầy đủ danh sách liên lạc khẩn cấp!");
-            });
+            const restoreBtn = ertWrap.querySelector("#btnRestoreCmpErt");
+            if (restoreBtn) {
+              restoreBtn.addEventListener("click", () => {
+                if (document.body.classList.contains("cbc-viewer-only")) return;
+                const cur = loadCmpMediaState();
+                cur.excludedErtKeys = [];
+                saveCmpMediaState(cur);
+                applyCmpHostSync(meta);
+                showToast("Đã khôi phục đầy đủ danh sách liên lạc khẩn cấp!");
+              });
+            }
           }
         }
       }

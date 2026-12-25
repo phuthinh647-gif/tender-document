@@ -2695,3 +2695,52 @@ body.cbc-viewer-only #dossier-cmp .cmp-deleted-restore-bar {
     margin: 5px 0 7px !important;
   }
 }
+
+/* CMP Vietnamese-only Inline Editor Bar & Highlight */
+#dossier-cmp .cmp-edit-bar {
+  margin: 0 0 10px;
+  padding: 7px 12px;
+  border-radius: 9px;
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11.5px;
+  color: #1e3a8a;
+}
+body.cbc-viewer-only #dossier-cmp .cmp-edit-bar { display: none !important; }
+body.cmp-edit-vi-on #dossier-cmp .editable-vi,
+body.cmp-edit-vi-on #dossier-cmp .cap-vi {
+  outline: 1.5px dashed #60a5fa;
+  outline-offset: 2px;
+  border-radius: 4px;
+  background: rgba(239, 246, 255, 0.55);
+  cursor: text;
+}
+body.cmp-edit-vi-on #dossier-cmp .editable-vi:focus,
+body.cmp-edit-vi-on #dossier-cmp .cap-vi:focus {
+  outline: 2px solid #2563eb;
+  background: #ffffff;
+}
+@media print {
+  #dossier-cmp .cmp-edit-bar { display: none !important; }
+  body.cmp-edit-vi-on #dossier-cmp .editable-vi,
+  body.cmp-edit-vi-on #dossier-cmp .cap-vi {
+    outline: none !important;
+    background: transparent !important;
+  }
+}
+
+body.cbc-viewer-only #dossier-cmp .cmp-ert-act-col,
+body.cbc-viewer-only #dossier-cmp #btnRestoreCmpErt {
+  display: none !important;
+}
+@media print {
+  #dossier-cmp .cmp-ert-act-col,
+  #dossier-cmp #btnRestoreCmpErt {
+    display: none !important;
+  }
+}
