@@ -1634,6 +1634,8 @@ hs11: {
             run.push(ch);
           }
           // Hidden deleted card is transparent to consecutive grouping
+        } else if (ch.classList && ch.classList.contains("ctt-row-deleted")) {
+          // Hidden deleted text row is transparent so neighboring figures re-pair seamlessly
         } else {
           flushRun();
         }
@@ -2121,20 +2123,39 @@ hs11: {
     originalContentMap[key] = { vi: origVi, en: origEn };
 
     hostEl.classList.add("bi-editable");
+    hostEl.dataset.editKey = key;
     viEl.classList.add("bi-edit-target");
     enEl.classList.add("bi-edit-target");
     viEl.setAttribute("spellcheck", "false");
     enEl.setAttribute("spellcheck", "false");
-    viEl.title = "Bấm để sửa tiếng Việt (tự động dịch sang tiếng Anh kỹ thuật)";
+    viEl.title = "Bấm để sửa tiếng Việt (tự động dịch sang tiếng Anh kỹ thuật; xóa hết chữ để tự xóa dòng)";
     enEl.title = "Bấm để chỉnh sửa trực tiếp bản tiếng Anh";
+
+    if (typeof wireCmpPlainTextPaste === "function") {
+      wireCmpPlainTextPaste(viEl);
+      wireCmpPlainTextPaste(enEl);
+    }
+
+    const rowTarget = imgEl ? barParent : hostEl;
+    const setCttRowDeleted = (del) => {
+      if (rowTarget) rowTarget.classList.toggle("ctt-row-deleted", !!del);
+      if (headingEl && headingEl.id) {
+        const tocLink = document.querySelector('#toc-ctt a[href="#' + headingEl.id + '"]');
+        if (tocLink) tocLink.classList.toggle("ctt-row-deleted", !!del);
+      }
+    };
 
     const saved = customContentMap[key];
     if (saved) {
       viEl.textContent = saved.vi;
       enEl.textContent = saved.en;
       hostEl.classList.add("has-custom-edit");
-      if (imgEl && saved.vi) imgEl.alt = saved.vi;
-      if (headingEl && saved.vi) syncTocLabelIfHeading(headingEl, saved.vi);
+      if (saved.deleted || !String(saved.vi || "").trim()) {
+        setCttRowDeleted(true);
+      } else {
+        if (imgEl && saved.vi) imgEl.alt = saved.vi;
+        if (headingEl && saved.vi) syncTocLabelIfHeading(headingEl, saved.vi);
+      }
     }
 
     const editBar = document.createElement("div");
@@ -2218,8 +2239,18 @@ hs11: {
 
     viEl.addEventListener("blur", () => {
       clearTimeout(debounceTimer);
-      const viNow = viEl.textContent.trim();
-      if (viNow && viNow !== originalContentMap[key].vi) {
+      const viNow = viEl.textContent.replace(/\u00a0/g, " ").trim();
+      if (!viNow) {
+        customContentMap[key] = { vi: "", en: "", deleted: true };
+        saveContentEdits();
+        hostEl.classList.add("has-custom-edit");
+        setCttRowDeleted(true);
+        rebalanceDocumentLayout();
+        updateResetAllButton();
+        showToast("Đã tự động xóa dòng trống & cân chỉnh lại bố cục toàn văn bản");
+        return;
+      }
+      if (viNow !== originalContentMap[key].vi) {
         triggerTranslate(true);
       }
     });
@@ -2260,9 +2291,11 @@ hs11: {
       viEl.textContent = originalContentMap[key].vi;
       enEl.textContent = originalContentMap[key].en;
       hostEl.classList.remove("has-custom-edit");
+      setCttRowDeleted(false);
       if (imgEl) imgEl.alt = originalContentMap[key].vi;
       if (headingEl) syncTocLabelIfHeading(headingEl, originalContentMap[key].vi);
       statusTag.textContent = "";
+      rebalanceDocumentLayout();
       showToast("Đã khôi phục nội dung gốc");
     });
   }
@@ -2821,10 +2854,23 @@ hs11: {
             if (viEl && typeof saved.vi === "string") viEl.textContent = saved.vi;
             if (enEl && typeof saved.en === "string") enEl.textContent = saved.en;
             host.classList.add("has-custom-edit");
+            const isDel = !!(saved.deleted || !String(saved.vi || "").trim());
+            const rt = host.classList.contains("diagram-card") ? host.querySelector("figcaption") : host;
+            if (rt) rt.classList.toggle("ctt-row-deleted", isDel);
+            if (host.id) {
+              const tocLink = document.querySelector('#toc-ctt a[href="#' + host.id + '"]');
+              if (tocLink) tocLink.classList.toggle("ctt-row-deleted", isDel);
+            }
           } else if (orig) {
             if (viEl) viEl.textContent = orig.vi;
             if (enEl) enEl.textContent = orig.en;
             host.classList.remove("has-custom-edit");
+            const rt = host.classList.contains("diagram-card") ? host.querySelector("figcaption") : host;
+            if (rt) rt.classList.remove("ctt-row-deleted");
+            if (host.id) {
+              const tocLink = document.querySelector('#toc-ctt a[href="#' + host.id + '"]');
+              if (tocLink) tocLink.classList.remove("ctt-row-deleted");
+            }
           }
         });
 

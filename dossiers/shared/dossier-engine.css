@@ -2789,7 +2789,8 @@ body.cmp-edit-vi-on .cbc-rich-dossier .editable-raw:focus {
   background: #ffffff;
 }
 .cbc-rich-dossier .cmp-row-deleted,
-.cbc-rich-dossier .cmp-list-empty {
+.cbc-rich-dossier .cmp-list-empty,
+.ctt-row-deleted {
   display: none !important;
 }
 .cbc-rich-dossier .editable-en.is-translating,

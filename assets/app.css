@@ -1142,6 +1142,13 @@
       body[data-print-mode="mob"] #tab-overview {
         page-break-before: always !important;
         break-before: page !important;
+        display: block !important;
+        opacity: 1 !important;
+        visibility: visible !important;
+      }
+      body[data-print-mode="mob"] #tab-overview * {
+        opacity: 1 !important;
+        transform: none !important;
       }
       body[data-print-mode="mob"] #tab-overview > * + * { margin-top: 16px !important; }
       body[data-print-mode="mob"] #mobManpowerChartCard { padding: 16px 20px 14px 20px !important; border-radius: 14px !important; }
