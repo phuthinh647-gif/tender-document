@@ -590,28 +590,25 @@
 
     <!-- ==================== TAB 2: INTERACTIVE MATRIX & HEATMAP ==================== -->
     <section id="tab-matrix" class="tab-panel hidden space-y-4 print-show print-break-before">
-      <div class="matrix-screen-card bg-white rounded-xl p-4 sm:p-5 shadow-sm border border-slate-200/80">
+      <div class="bg-white rounded-xl p-4 sm:p-5 shadow-sm border border-slate-200/80">
         <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 mb-4">
           <div>
-            <div class="flex flex-wrap items-center gap-2">
-              <h3 data-i18n="matrixTitle" class="text-base font-bold text-slate-900">Bảng Chi Tiết Huy Động Nhân Lực / Manpower Detail</h3>
-              <span id="matrixOrgSyncBadge" class="no-print hidden inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                <i data-lucide="link" class="w-3 h-3"></i>
-                <span id="matrixOrgSyncBadgeText">Đồng bộ từ Phân hệ 1</span>
-              </span>
-            </div>
-            <p class="no-print text-xs text-slate-500">Nhấp vào bất kỳ ô số nào để sửa. Danh sách Kỹ sư &amp; BCH tự động đồng bộ từ Phân hệ 1 (Sơ đồ tổ chức).</p>
+            <h3 data-i18n="matrixTitle" class="text-base font-bold text-slate-900">Bảng Chi Tiết Huy Động Nhân Lực / Manpower Detail</h3>
+            <p class="no-print text-xs text-slate-500">Nhấp vào bất kỳ ô số nào để sửa. Màu Heatmap tự động làm nổi bật các giai đoạn tập trung quân.</p>
           </div>
           <div class="admin-only no-print flex flex-wrap items-center gap-2">
+            <span id="matrixOrgSyncBadge" class="hidden inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-[11px] font-semibold">
+              <i data-lucide="link-2" class="w-3 h-3"></i>
+              <span id="matrixOrgSyncBadgeText">Đồng bộ Phân hệ 1</span>
+            </span>
+            <button type="button" onclick="forceSyncStaffFromOrg()" class="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-semibold rounded-lg bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-700 transition" title="Đồng bộ lại danh sách Kỹ sư &amp; BCH từ Phân hệ 1">
+              <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+              <span>Đồng bộ Phân hệ 1</span>
+            </button>
             <span class="text-xs font-semibold text-slate-500">Điều chỉnh quy mô nhanh:</span>
             <button type="button" data-scale="0.9" class="scale-btn px-2.5 py-1.5 text-xs font-semibold rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 transition">-10%</button>
             <button type="button" data-scale="1.1" class="scale-btn px-2.5 py-1.5 text-xs font-semibold rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 transition">+10%</button>
             <button type="button" data-scale="1.2" class="scale-btn px-2.5 py-1.5 text-xs font-semibold rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-800 transition">+20%</button>
-            <button id="btnSyncOrgStaff" type="button" onclick="forceSyncStaffFromOrg()" title="Đồng bộ lại toàn bộ danh sách Kỹ sư & BCH theo đúng Phân hệ 1 (Sơ đồ tổ chức)"
-              class="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-semibold rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 transition">
-              <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
-              <span>Đồng bộ Phân hệ 1</span>
-            </button>
             <button id="btnAddRoleModal" type="button" class="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-semibold rounded-lg bg-sky-600 hover:bg-sky-700 text-white transition">
               <i data-lucide="plus" class="w-3.5 h-3.5"></i>
               <span>Thêm vị trí</span>
@@ -623,14 +620,13 @@
           <table id="matrixTable" class="w-full text-left border-collapse text-xs"></table>
         </div>
       </div>
-      <!-- Bản in A3 tự động chia đều 2 trang khi tăng/giảm dòng (chỉ hiện khi In PDF) -->
       <div id="matrixPrintPages" class="hidden"></div>
     </section>
 
     <!-- ==================== TAB 3: EQUIPMENT GANTT CHART ==================== -->
     <section id="tab-equipment" class="tab-panel hidden space-y-5 print-show print-break-before">
       <!-- Equipment Histogram -->
-      <div class="equip-hist-card print-avoid-break bg-white rounded-xl p-4 sm:p-5 shadow-sm border border-slate-200/80">
+      <div class="print-avoid-break bg-white rounded-xl p-4 sm:p-5 shadow-sm border border-slate-200/80">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
           <div>
             <h3 data-i18n="equipHistTitle" class="text-base font-bold text-slate-900">Mật Độ Thiết Bị Công Trường / Site Equipment Density</h3>
@@ -645,7 +641,7 @@
       </div>
 
       <!-- Vivid Gantt Table -->
-      <div class="gantt-screen-card bg-white rounded-xl p-4 sm:p-5 shadow-sm border border-slate-200/80">
+      <div class="bg-white rounded-xl p-4 sm:p-5 shadow-sm border border-slate-200/80">
         <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-4">
           <div class="flex flex-wrap items-center gap-2">
             <h3 data-i18n="equipGanttTitle" class="text-base font-bold text-slate-900 mr-2">Tiến Độ Huy Động Thiết Bị / Equipment Mobilization Gantt</h3>
@@ -684,7 +680,6 @@
           <div id="ganttContainer" class="min-w-[980px]"></div>
         </div>
       </div>
-      <!-- Bản in A3 tự động chia đều bảng Gantt thiết bị thành các trang cân đối -->
       <div id="ganttPrintPages" class="hidden"></div>
     </section>
 
@@ -5439,6 +5434,8 @@ CREATE POLICY "Admin Write" ON tender_projects FOR ALL TO authenticated USING (t
       </form>
     </div>
   </div>
+
+
 
   <script src="assets/app.js?v=20261225"></script>
 </body>

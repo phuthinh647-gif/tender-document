@@ -714,9 +714,13 @@ hs11: {
     } catch (err) {
       if (seq !== _loadSeq) return;
       if (stage) {
+        const isFileProto = location.protocol === "file:";
+        const detailMsg = isFileProto
+          ? "Vui lòng mở ứng dụng qua máy chủ web (Vercel / HTTP server) thay vì mở trực tiếp bằng đường dẫn file://."
+          : `Lỗi tải tệp items/${escHtml(dId)}.html (${escHtml(String(err && err.message || "Network error"))}). Hãy kiểm tra tệp đã được commit &amp; push đầy đủ lên GitHub/Vercel chưa.`;
         stage.innerHTML = `<div style="max-width:560px;margin:64px auto;background:#fff;border:1px solid #fecaca;border-radius:16px;padding:24px;text-align:center;color:#991b1b;">` +
           `<h3 style="margin:0 0 8px;">Không tải được hồ sơ ${escHtml(DOSSIERS[dId].code)}</h3>` +
-          `<p style="margin:0;font-size:13px;color:#64748b;">Vui lòng mở ứng dụng qua máy chủ web (Vercel / HTTP server) thay vì mở trực tiếp bằng đường dẫn file://.</p></div>`;
+          `<p style="margin:0;font-size:13px;color:#64748b;">${detailMsg}</p></div>`;
       }
     } finally {
       if (seq === _loadSeq) {
