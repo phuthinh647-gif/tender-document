@@ -2990,6 +2990,26 @@
             </button>
           </div>
 
+          <!-- NỘI DUNG 6: KẾ HOẠCH THI CÔNG (CMP) -->
+          <div class="rounded-2xl border border-slate-200/90 bg-slate-50/70 p-2.5 space-y-1.5">
+            <div class="flex items-center justify-between px-1">
+              <span class="text-[11px] font-extrabold uppercase tracking-wider text-cyan-800 flex items-center gap-1.5">
+                <i data-lucide="clipboard-list" class="w-3.5 h-3.5 text-cyan-600"></i>
+                <span>6. Kế hoạch thi công</span>
+              </span>
+              <span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-cyan-100 text-cyan-700">CMP</span>
+            </div>
+            <button type="button" data-embedded-mod="narrative" data-embedded-group="nar-cmp" data-embedded-dossier="cmp"
+              onclick="selectEmbeddedDossier('narrative', 'nar-cmp', 'cmp')"
+              class="cbc-emb-btn w-full text-left px-2.5 py-2 rounded-xl border transition flex items-start gap-2 bg-white text-slate-700 border-slate-200 hover:bg-cyan-50">
+              <span class="px-1.5 py-0.5 rounded text-[10px] font-extrabold bg-cyan-100 text-cyan-800 shrink-0 mt-0.5">CMP</span>
+              <span class="min-w-0">
+                <span class="block text-xs font-bold leading-snug">Kế hoạch Quản lý Thi công</span>
+                <span class="block text-[10px] text-slate-500 truncate">Construction Management Plan • 41 trang gốc</span>
+              </span>
+            </button>
+          </div>
+
           <!-- TÀI LIỆU TẢI LÊN BỔ SUNG -->
           <div class="pt-2 border-t border-slate-200/80 space-y-2">
             <div class="flex items-center justify-between px-1">
@@ -5420,6 +5440,6 @@ CREATE POLICY "Admin Write" ON tender_projects FOR ALL TO authenticated USING (t
     </div>
   </div>
 
-  <script src="assets/app.js?v=20261224o"></script>
+  <script src="assets/app.js?v=20261225"></script>
 </body>
 </html>

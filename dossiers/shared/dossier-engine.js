@@ -97,8 +97,15 @@
       tocHeading: "Mục lục · CTT",
       hasMatrix: false,
       items: []
-    }
-,
+    },
+    cmp: {
+      code: "CMP",
+      shortTitle: "CMP: Kế Hoạch Quản Lý Thi Công (Construction Management Plan)",
+      pagesLabel: "41 trang gốc",
+      tocHeading: "Mục lục · CMP",
+      hasMatrix: false,
+      items: []
+    },
 hs11: {
       code: "HS-11",
       shortTitle: "HS-11: BPTC Chống Sét & Nối Đất",
@@ -850,11 +857,38 @@ hs11: {
   document.getElementById("btnSearchNext").addEventListener("click", () => jumpMatch(matchIdx + 1));
   document.getElementById("btnSearchPrev").addEventListener("click", () => jumpMatch(matchIdx - 1));
 
-  // ---- Print Active Dossier ----
-  document.getElementById("btnPrint").addEventListener("click", () => {
+  // ---- Print Active Dossier (preload & decode all lazy images before printing) ----
+  async function preloadActiveDossierImagesForPrint() {
+    const activePanel = document.querySelector(".dossier-panel.active") || document.getElementById("mainStage") || document.body;
+    const imgs = Array.from(activePanel.querySelectorAll("img")).filter(im => {
+      const attr = (im.getAttribute("src") || "").trim();
+      return attr && attr !== "#" && !attr.startsWith("about:");
+    });
+    if (!imgs.length) return;
+    imgs.forEach(im => { try { im.loading = "eager"; im.decoding = "sync"; } catch (e) {} });
+    const uniqueSrcs = Array.from(new Set(imgs.map(im => im.src).filter(Boolean)));
+    await Promise.all(uniqueSrcs.map(src => new Promise(resolve => {
+      let done = false;
+      const finish = () => { if (!done) { done = true; resolve(); } };
+      const tm = setTimeout(finish, 4000);
+      const pre = new Image();
+      pre.decoding = "sync";
+      const onReady = () => {
+        if (typeof pre.decode === "function") pre.decode().catch(() => {}).finally(() => { clearTimeout(tm); finish(); });
+        else { clearTimeout(tm); finish(); }
+      };
+      pre.onload = onReady;
+      pre.onerror = () => { clearTimeout(tm); finish(); };
+      pre.src = src;
+      if (pre.complete && pre.naturalWidth > 0) onReady();
+    })));
+  }
+
+  document.getElementById("btnPrint").addEventListener("click", async () => {
     if (document.body.classList.contains("cbc-viewer-only")) return;
     clearHighlights();
-    window.print();
+    await preloadActiveDossierImagesForPrint();
+    requestAnimationFrame(() => setTimeout(() => window.print(), 80));
   });
 
   // ---- Editable Project Metadata, Client Logo & Cover Photo (Synced Across ALL Dossiers) ----

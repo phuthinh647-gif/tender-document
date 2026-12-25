@@ -128,6 +128,20 @@
         }
       ]
     },
+    "nar-cmp": {
+      "mod": "narrative",
+      "label": "Nội dung 6: Kế hoạch thi công",
+      "badgeClass": "bg-cyan-100 text-cyan-800",
+      "dossiers": [
+        {
+          "id": "cmp",
+          "code": "CMP",
+          "title": "CMP: Kế hoạch Quản lý Thi công (Construction Management Plan)",
+          "pagesLabel": "41 trang gốc",
+          "file": "items/cmp.html"
+        }
+      ]
+    },
     "me-elec": {
       "mod": "me",
       "label": "1. Hồ sơ Điện",
