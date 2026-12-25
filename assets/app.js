@@ -15621,9 +15621,9 @@ Trả về JSON array: [{"id":"ID vị trí","jdDuties":"Nhiệm vụ trích xu�
           if (i > 0) {
             axisTicksHtml.push(`<div class="ax-gt-tick" style="left:${p0.toFixed(3)}%;"></div>`);
           }
-          // Only show centered month label when column is wide enough (> 6.5%) and doesn't collide with start/end anchor badges
+          // Show every month label across the full axis (no start/end anchor badges to avoid)
           const midPct = (p0 + p1) / 2;
-          if (wPct >= 6.5 && midPct >= 8.5 && midPct <= 91.5) {
+          if (wPct >= 2.2) {
             const md = new Date((b0 + b1) / 2);
             const mm = String(md.getMonth() + 1).padStart(2, '0');
             const yyyy = md.getFullYear();
@@ -15637,10 +15637,12 @@ Trả về JSON array: [{"id":"ID vị trí","jdDuties":"Nhiệm vụ trích xu�
               }
             }
             const wkTxt = wMin ? (wMin === wMax ? wMin : `${wMin.split('-')[0]}–${wMax.split('-').pop()}`) : '';
+            const safeMid = Math.max(2.2, Math.min(97.8, midPct));
+            const lblText = wPct >= 5.2 ? `T${mm}/${yyyy}` : `T${mm}/${String(yyyy).slice(-2)}`;
             axisLabelsHtml.push(`
-              <div class="ax-gt-month-lbl" style="left:${midPct.toFixed(3)}%;">
-                T${mm}/${yyyy}
-                ${wkTxt ? `<small>${escapeHtml(wkTxt)}</small>` : ''}
+              <div class="ax-gt-month-lbl" style="left:${safeMid.toFixed(3)}%;">
+                ${lblText}
+                ${(wkTxt && wPct >= 4.2) ? `<small>${escapeHtml(wkTxt)}</small>` : ''}
               </div>
             `);
           }
